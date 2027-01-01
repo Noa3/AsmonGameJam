@@ -1,0 +1,107 @@
+extends SceneTree
+## Boss models: godot --headless --path game -s tests/run_model_tests.gd
+
+var failures := 0
+
+func _initialize() -> void:
+	MechInput.ensure_actions()
+	_run.call_deferred()
+
+func _check(ok: bool, msg: String) -> void:
+	print(("PASS  " if ok else "FAIL  ") + msg)
+	if not ok:
+		failures += 1
+
+func _ticks(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _run() -> void:
+	var f := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(400, 2, 400)
+	col.shape = box
+	f.add_child(col)
+	f.position.y = -1.0
+	root.add_child(f)
+	var mech := Klinge.new()
+	mech.external_input = true
+	root.add_child(mech)
+	mech.global_position = Vector3(0, 0.1, 20)
+	for cls in [IronPaladin, FoundryColossus, CrimsonClaw, BlueRapier]:
+		var b: BossBase = cls.new()
+		b.auto_start = false
+		b.offer_reward = false
+		b.mark_seen = false
+		b.honor_save = false
+		b.cinematic_scale = 0.05
+		root.add_child(b)
+		b.global_position = Vector3(0, 0.1, 0)
+		await _ticks(3)
+		var name := b.boss_name
+		_check(b.model != null and b.model_skeleton != null, "%s uses its real model" % name)
+		var missing: Array[String] = []
+		for limb: StringName in b._limb_parts:
+			for pn: String in b._limb_parts[limb]:
+				if not b._parts.has(pn):
+					missing.append(pn)
+		_check(missing.is_empty(), "%s: every limb part exists in the file %s" % [name, missing])
+		var bad_bones: Array[String] = []
+		for limb: StringName in b._limb_bones:
+			if b.model_skeleton.find_bone(String(b._limb_bones[limb])) < 0:
+				bad_bones.append(String(b._limb_bones[limb]))
+		_check(bad_bones.is_empty(), "%s: swing bones exist %s" % [name, bad_bones])
+		# the tell lights the attacking limb and swings its bone
+		b._set_state(BossBase.State.CHASE)
+		b._cooldown = 99.0
+		var defs := b._attack_defs(1)
+		var arm_attack: Dictionary = {}
+		for d in defs:
+			if b._limb_bones.has(d["limb"]):
+				arm_attack = d
+				break
+		if not arm_attack.is_empty():
+			var limb: StringName = arm_attack["limb"]
+			var bone := b.model_skeleton.find_bone(String(b._limb_bones[limb]))
+			var rest := b.model_skeleton.get_bone_pose_rotation(bone)
+			b.start_attack(arm_attack["id"])
+			await _ticks(25)
+			var first_part: String = b._limb_parts[limb][0]
+			var tc: Color = (b._parts[first_part] as MeshInstance3D).get_instance_shader_parameter("tell_color")
+			_check(tc.a > 0.2, "%s: tell lights %s (alpha %.2f)" % [name, first_part, tc.a])
+			_check(b.model_skeleton.get_bone_pose_rotation(bone).angle_to(rest) > 0.2, "%s: arm bone swings during the tell" % name)
+		# the model stands on the floor and has the boss's size
+		var top := 0.0
+		for i in b.model_skeleton.get_bone_count():
+			var p := b.model_skeleton.to_global(b.model_skeleton.get_bone_global_rest(i).origin)
+			top = maxf(top, p.y)
+		_check(top > b.height_m * 0.7 and top < b.height_m * 1.4, "%s: model height %.1f m fits the boss (%.1f m)" % [name, top, b.height_m])
+		# faces the game's forward (-Z)? the head/weapon side must be towards -Z of the boss
+		b.queue_free()
+		await _ticks(2)
+	# colossus weak points and their broken parts
+	var c := FoundryColossus.new()
+	c.auto_start = false
+	c.offer_reward = false
+	root.add_child(c)
+	c.global_position = Vector3(0, 0.1, 0)
+	await _ticks(3)
+	_check(c.weak_points.size() == 8, "Colossus model: 4 knees + 4 pipes are weak points (%d)" % c.weak_points.size())
+	var w: Dictionary = c.weak_points[0]
+	c._break_weak(w)
+	var whole := c._parts[w["part"]] as MeshInstance3D
+	var torn := c._parts[w["part"] + "_broken"] as MeshInstance3D
+	_check(not whole.visible and torn.visible, "a burst weak point shows its broken model")
+	c.queue_free()
+	var p := IronPaladin.new()
+	p.auto_start = false
+	p.offer_reward = false
+	root.add_child(p)
+	await _ticks(3)
+	p._on_phase_enter(2)
+	_check(not (p._parts["shield_1_part"] as MeshInstance3D).visible and (p._parts["torso_broken"] as MeshInstance3D).visible, "Paladin phase 2: shield gone, torn armour shown")
+	p.queue_free()
+	await _ticks(2)
+	print("--- %d failure(s)" % failures)
+	quit(1 if failures > 0 else 0)

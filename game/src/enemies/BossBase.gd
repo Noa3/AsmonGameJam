@@ -48,6 +48,7 @@ const TELL_TIME := 0.6   ## minimum telegraph, GDD §8.2 tell system
 @export var honor_save: bool = true                  ## a seen entrance is not replayed after a retry
 @export var reward_id: StringName = &""             ## BossRewards id; offers 1 of 2 parts after the victory
 @export var offer_reward: bool = true                ## test arenas switch this off (the choice is saved)
+@export var use_model: bool = true                   ## real 3D model when the file exists, else boxes
 @export var quick_entrance: bool = false            ## name card only, no long scene (second boss of a duo)
 @export var victory_on_defeat: bool = true           ## false for bosses that are only part of a finale
 @export var enrage_mult: float = 1.3                 ## damage and speed bonus once enraged
@@ -68,6 +69,12 @@ var attacks_started: int = 0
 var phase_changes: int = 0
 var gravity: float = 24.0
 
+var model: Node3D                   ## the imported boss model (null while the placeholder is used)
+var model_skeleton: Skeleton3D
+var _parts: Dictionary = {}         ## mesh name -> MeshInstance3D
+var _limb_parts: Dictionary = {}    ## limb -> Array[String] of part names
+var _limb_bones: Dictionary = {}    ## limb -> bone name animated for wind-up / strike
+var _bone_angle: Dictionary = {}
 var _limb_mats: Dictionary = {}     ## limb name -> Array[StandardMaterial3D]
 var _state_time: float = 0.0
 var _cooldown: float = 0.6
@@ -149,11 +156,84 @@ func _add_pivot(parent: Node3D, pos: Vector3, limb: StringName) -> Node3D:
 	return n
 
 func _set_glow(limb: StringName, amount: float) -> void:
+	if model != null:
+		for pn: String in _limb_parts.get(limb, []):
+			set_part_tell(pn, amount)
 	if _limb_mats.has(limb):
 		for m: StandardMaterial3D in _limb_mats[limb]:
 			m.emission_enabled = amount > 0.01
 			m.emission = Color(1.0, 0.3, 0.08)
 			m.emission_energy_multiplier = amount * 4.0
+
+# ------------------------------------------------------------------ real model
+## Loads a boss glb (docs/MODELING_GUIDE.md: one skinned mesh per part, `<part>_broken` variants,
+## `tell_color` instance parameter). The model faces +Z, the game's forward is -Z, so it is turned.
+## limb_parts: limb -> mesh names that glow and belong to it. limb_bones: limb -> bone that swings.
+func _load_model(path: String, model_scale: float, limb_parts: Dictionary, limb_bones: Dictionary) -> bool:
+	if not use_model or not ResourceLoader.exists(path):
+		return false
+	var ps := load(path) as PackedScene
+	if ps == null:
+		return false
+	model = ps.instantiate() as Node3D
+	model.rotation.y = PI
+	model.scale = Vector3.ONE * model_scale
+	_visual.add_child(model)
+	var sk := model.find_children("*", "Skeleton3D", true, false)
+	model_skeleton = sk[0] if not sk.is_empty() else null
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		_parts[String(mi.name)] = mi
+		if String(mi.name).ends_with("_broken"):
+			mi.visible = false
+	_limb_parts = limb_parts
+	_limb_bones = limb_bones
+	for limb: StringName in limb_parts:
+		limbs[limb] = model   # something to exist in `limbs`; the animation uses the bones
+	return true
+
+func set_part_tell(part: String, amount: float) -> void:
+	var mi := _parts.get(part) as MeshInstance3D
+	if mi != null:
+		mi.set_instance_shader_parameter("tell_color", Color(1.0, 0.25, 0.08, clampf(amount, 0.0, 1.0)))
+
+## Swaps a part for its torn-open `<part>_broken` version (or back).
+func show_broken(part: String, broken: bool) -> void:
+	var whole := _parts.get(part) as MeshInstance3D
+	var torn := _parts.get(part + "_broken") as MeshInstance3D
+	if torn == null:   # "head_part" and "head_broken" (a part must not be named like its bone)
+		torn = _parts.get(part.trim_suffix("_part") + "_broken") as MeshInstance3D
+	if whole != null and torn != null:
+		whole.visible = not broken
+		torn.visible = broken
+
+func hide_part(part: String) -> void:
+	var mi := _parts.get(part) as MeshInstance3D
+	if mi != null:
+		mi.visible = false
+
+## Model-space position of a bone (for weak points, effects). Parent node is the model.
+func bone_marker(bone: String) -> Node3D:
+	var m := Node3D.new()
+	model.add_child(m)
+	if model_skeleton != null:
+		var i := model_skeleton.find_bone(bone)
+		if i >= 0:
+			m.position = model_skeleton.get_bone_global_rest(i).origin
+	return m
+
+func _swing_bone(limb: StringName, angle: float) -> void:
+	var skel := model_skeleton
+	if skel == null:
+		return
+	var i := skel.find_bone(String(_limb_bones[limb]))
+	if i < 0:
+		return
+	var rest_g := skel.get_bone_global_rest(i)
+	var parent := skel.get_bone_parent(i)
+	var parent_b := skel.get_bone_global_rest(parent).basis if parent >= 0 else Basis.IDENTITY
+	# the model is mirrored to the game (turned by PI), so a swing about the game's X is -X here
+	var new_g := Basis(Vector3.RIGHT, -angle) * rest_g.basis
+	skel.set_bone_pose_rotation(i, (parent_b.inverse() * new_g).get_rotation_quaternion())
 
 func _clear_glow() -> void:
 	if _glow_limb != &"":
@@ -708,26 +788,34 @@ func _explode() -> void:
 	cam.flash(Color(1, 0.9, 0.7), 0.5)
 	CinematicCamera.shake(get_tree(), 0.9, 0.8)
 	_visual.visible = false
-	_shatter(_chest(), 26, 1.6)
+	_shatter(_chest(), 26, 1.6, "res://assets/models/enemies/shatter_%02d.glb", 20)
 	_spawn_shockwave(14.0 * height_m / 6.0)
 
 ## Flying placeholder shrapnel. Real VFX replaces it later; the call sites stay the same.
-func _shatter(pos: Vector3, count: int, scale: float) -> void:
+func _shatter(pos: Vector3, count: int, scale: float, pattern: String = "", pattern_max: int = 0) -> void:
 	var holder := Node3D.new()
 	holder.top_level = true
 	add_child(holder)
 	holder.global_position = Vector3.ZERO
 	for i in count:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.3, 0.2, 0.4) * scale * rng.randf_range(0.5, 1.4)
-		mi.mesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.55, 0.55, 0.6) if i % 3 != 0 else Color(0.85, 0.65, 0.2)
-		mat.metallic = 0.7
-		mat.emission_enabled = i % 4 == 0
-		mat.emission = Color(1.0, 0.5, 0.15)
-		mi.material_override = mat
+		var mi: Node3D = null
+		if model != null and pattern != "" and pattern_max > 0:
+			var path := pattern % (i % pattern_max + 1)
+			if ResourceLoader.exists(path):
+				mi = (load(path) as PackedScene).instantiate() as Node3D
+				mi.scale = Vector3.ONE * scale * 0.7
+		if mi == null:
+			var box := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.3, 0.2, 0.4) * scale * rng.randf_range(0.5, 1.4)
+			box.mesh = bm
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.55, 0.55, 0.6) if i % 3 != 0 else Color(0.85, 0.65, 0.2)
+			mat.metallic = 0.7
+			mat.emission_enabled = i % 4 == 0
+			mat.emission = Color(1.0, 0.5, 0.15)
+			box.material_override = mat
+			mi = box
 		holder.add_child(mi)
 		mi.global_position = pos
 		var vel := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.3, 1.4), rng.randf_range(-1, 1)).normalized() * rng.randf_range(6.0, 16.0)
@@ -757,7 +845,14 @@ func _animate(delta: float) -> void:
 				want[limb] = lerpf(wind, strike, ph)
 			State.RECOVER:
 				want[limb] = lerpf(strike, 0.0, clampf(_state_time / maxf(float(d.get("recover", 1.0)), 0.1), 0.0, 1.0))
+	for name: StringName in _limb_bones:
+		var cur: float = _bone_angle.get(name, 0.0)
+		cur = lerpf(cur, float(want.get(name, 0.0)), clampf(16.0 * delta, 0.0, 1.0))
+		_bone_angle[name] = cur
+		_swing_bone(name, cur)
 	for name: StringName in limbs:
+		if model != null:
+			break
 		var n: Node3D = limbs[name]
 		var goal: float = want.get(name, 0.0)
 		n.rotation.x = lerpf(n.rotation.x, goal, clampf(16.0 * delta, 0.0, 1.0))

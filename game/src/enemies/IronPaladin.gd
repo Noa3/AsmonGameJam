@@ -61,12 +61,31 @@ func _on_phase_enter(new_phase: int) -> void:
 		shield_up = false
 		for n in _shield_nodes:
 			n.visible = false
+		for sp in SHIELD_PARTS:
+			hide_part(sp)
+		show_broken("head_part", true)
+		show_broken("torso", true)
 		var shield_pos := global_position + Vector3(0, height_m * 0.5, 0) - global_transform.basis.x * 1.5
-		_shatter(shield_pos, 22, 1.4)   # shield shrapnel (GDD R7)
+		_shatter(shield_pos, 22, 1.4, "res://assets/models/enemies/shield_shard_%d.glb", 7)   # shield shrapnel (GDD R7)
 		# berserk look: the visor and trim start to glow steadily
 		_set_glow(&"eyes", 1.0)
 
+const MODEL := "res://assets/models/enemies/iron_paladin.glb"
+const MODEL_SCALE := 1.13   ## model is about 5.3 m, the boss is 6 m
+const SHIELD_PARTS: Array[String] = ["shield_1_part", "shield_2_part", "shield_3_part", "shield_4_part",
+		"shield_5_part", "shield_6_part", "shield_7_part"]
+
 func _build_visuals() -> void:
+	var left: Array = ["arm_l"]
+	left.append_array(SHIELD_PARTS)
+	if _load_model(MODEL, MODEL_SCALE, {
+			&"right_arm": ["arm_r", "mace"], &"left_arm": left, &"legs": ["leg_l", "leg_r"],
+			&"eyes": ["head_part"], &"body": ["torso"]},
+			{&"right_arm": "upper_arm.R", &"left_arm": "upper_arm.L"}):
+		return
+	_build_placeholder()
+
+func _build_placeholder() -> void:
 	var steel := Color(0.36, 0.38, 0.44)
 	var dark := Color(0.2, 0.21, 0.25)
 	var gold := Color(0.78, 0.58, 0.18)
