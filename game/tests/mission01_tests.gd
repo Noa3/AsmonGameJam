@@ -47,7 +47,7 @@ func _run() -> void:
 		if m.section != Mission01.Section.ZONE_A:
 			break
 	_check(total_killed == 34 and m.section == Mission01.Section.TRAVERSE, "Zone A: 34 enemies over 3 waves, then TRAVERSE (killed %d)" % total_killed)
-	m.player.global_position = Vector3(0, 0.3, ValleyTerrain.RIVER_Z - 45)
+	m.player.global_position = Vector3(150, 0.3, ValleyTerrain.RIVER_Z - 45)   # gate spans the full width
 	await _ticks(10)
 	_check(m.section == Mission01.Section.ZONE_B and ss.current_checkpoint(&"m1_valley") == &"zone_b", "crossing river -> Zone B + checkpoint")
 	total_killed = 0

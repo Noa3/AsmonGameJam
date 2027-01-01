@@ -47,3 +47,8 @@ static func bounds(n: Node3D) -> AABB:
 		out = bb if first else out.merge(bb)
 		first = false
 	return out
+
+## Exact collision from the model's own triangles (bridges, ramps). Use sparingly: static only.
+static func add_mesh_collision(n: Node3D) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).create_trimesh_collision()
