@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="904" viewBox="0 0 1600 904">
+<rect width="1600" height="904" fill="#10151c"/>
+<text x="70.0" y="38.0" font-family="DejaVu Sans, sans-serif" font-size="30" fill="#e8edf2" text-anchor="start" font-weight="bold">Mission 3 — The Thirteenth Strike</text>
+<text x="70.0" y="68.0" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#9aa7b4" text-anchor="start">Built blockout (FortressTerrain.gd, Mission03.gd) plus proposed fixes. Target about 13 min.</text>
+<rect x="70.0" y="90.0" width="1323.0" height="364.0" fill="#1b2436" stroke="none" stroke-width="1.5" opacity="1.0" rx="0"/>
+<rect x="91.0" y="209.0" width="126.0" height="126.0" fill="#6b7488" stroke="#d5dbe6" stroke-width="1.5" opacity="1.0" rx="6"/>
+<rect x="210.0" y="118.0" width="280.0" height="308.0" fill="#6b7488" stroke="#d5dbe6" stroke-width="1.5" opacity="1.0" rx="6"/>
+<circle cx="350.0" cy="272.0" r="98.0" fill="#b8433a" stroke="#ff8a7a" stroke-width="2" opacity="0.35"/>
+<text x="350.0" y="221.6" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">Zone A · 44 enemies (plan: 80)</text>
+<path d="M252.0,157.2H266.0M259.0,150.2V164.2" stroke="#6fc3ff" stroke-width="3.5"/>
+<path d="M343.0,157.2H357.0M350.0,150.2V164.2" stroke="#6fc3ff" stroke-width="3.5"/>
+<path d="M434.0,157.2H448.0M441.0,150.2V164.2" stroke="#6fc3ff" stroke-width="3.5"/>
+<path d="M252.0,386.79999999999995H266.0M259.0,379.79999999999995V393.79999999999995" stroke="#6fc3ff" stroke-width="3.5"/>
+<path d="M343.0,386.79999999999995H357.0M350.0,379.79999999999995V393.79999999999995" stroke="#6fc3ff" stroke-width="3.5"/>
+<path d="M434.0,386.79999999999995H448.0M441.0,379.79999999999995V393.79999999999995" stroke="#6fc3ff" stroke-width="3.5"/>
+<text x="350.0" y="406.4" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">towers = hooks</text>
+<rect x="532.0" y="244.0" width="84.0" height="56.0" fill="none" stroke="#ff6b6b" stroke-width="2.5" opacity="1.0" rx="2" stroke-dasharray="3 4"/>
+<rect x="665.0" y="279.0" width="70.0" height="70.0" fill="none" stroke="#ff6b6b" stroke-width="2.5" opacity="1.0" rx="2" stroke-dasharray="3 4"/>
+<rect x="777.0" y="209.0" width="70.0" height="70.0" fill="none" stroke="#ff6b6b" stroke-width="2.5" opacity="1.0" rx="2" stroke-dasharray="3 4"/>
+<rect x="518.0" y="227.2" width="81.2" height="89.6" fill="#3f6b55" stroke="#ffe27a" stroke-width="2.5" opacity="1.0" rx="3" stroke-dasharray="7 5"/>
+<text x="557.2" y="342.0" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">resupply: swap mech</text>
+<rect x="627.2" y="265.0" width="65.8" height="70.0" fill="#6b7488" stroke="#ffe27a" stroke-width="2.5" opacity="1.0" rx="3" stroke-dasharray="7 5"/>
+<text x="660.8" y="358.8" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">+6 m</text>
+<rect x="721.0" y="223.0" width="50.4" height="70.0" fill="#6b7488" stroke="#ffe27a" stroke-width="2.5" opacity="1.0" rx="3" stroke-dasharray="7 5"/>
+<rect x="798.0" y="132.0" width="280.0" height="280.0" fill="#59617a" stroke="#d5dbe6" stroke-width="4" opacity="1.0" rx="4"/>
+<circle cx="938.0" cy="272.0" r="84.0" fill="#b8433a" stroke="#ff8a7a" stroke-width="2" opacity="0.35"/>
+<text x="938.0" y="224.4" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">Zone B: courtyard (new waves)</text>
+<rect x="1002.4" y="252.4" width="56.0" height="39.2" fill="none" stroke="#ff6b6b" stroke-width="2.5" opacity="1.0" rx="2" stroke-dasharray="3 4"/>
+<text x="1030.4" y="224.4" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">finale today</text>
+<rect x="1078.0" y="259.4" width="107.8" height="25.2" fill="#8b8474" stroke="#ffe27a" stroke-width="2.5" opacity="1.0" rx="1" stroke-dasharray="7 5"/>
+<circle cx="1274.0" cy="272.0" r="91.0" fill="#4a4260" stroke="#ffe27a" stroke-width="2.5" opacity="1.0" stroke-dasharray="7 5"/>
+<rect x="1216.6" y="211.8" width="8.4" height="8.4" fill="#d5dbe6" stroke="none" stroke-width="1.5" opacity="1.0" rx="0"/>
+<rect x="1216.6" y="323.8" width="8.4" height="8.4" fill="#d5dbe6" stroke="none" stroke-width="1.5" opacity="1.0" rx="0"/>
+<rect x="1269.8" y="195.0" width="8.4" height="8.4" fill="#d5dbe6" stroke="none" stroke-width="1.5" opacity="1.0" rx="0"/>
+<rect x="1269.8" y="340.6" width="8.4" height="8.4" fill="#d5dbe6" stroke="none" stroke-width="1.5" opacity="1.0" rx="0"/>
+<rect x="1337.0" y="217.4" width="8.4" height="8.4" fill="#d5dbe6" stroke="none" stroke-width="1.5" opacity="1.0" rx="0"/>
+<rect x="1337.0" y="318.2" width="8.4" height="8.4" fill="#d5dbe6" stroke="none" stroke-width="1.5" opacity="1.0" rx="0"/>
+<circle cx="1296.4" cy="272.0" r="7.0" fill="#6fc3ff" stroke="#ffffff" stroke-width="2" opacity="1.0"/>
+<text x="1274.0" y="230.0" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">Claw + Rapier</text>
+<text x="1274.0" y="314.0" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">then the core</text>
+<polyline points="557.2,209.0 557.2,335.0" fill="none" stroke="#5ee08a" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="840.0,132.0 840.0,412.0" fill="none" stroke="#5ee08a" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="1173.2,230.0 1173.2,314.0" fill="none" stroke="#5ee08a" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="168.0,272.0 504.0,272.0 557.2,272.0 658.0,300.0 746.2,258.0 826.0,272.0 1078.0,272.0 1197.0,272.0 1246.0,272.0" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>
+<polygon points="1246.0,272.0 1233.0,279.0 1233.0,265.0" fill="#ffffff"/>
+<polyline points="420.0,321.0 483.0,377.0 812.0,377.0" fill="none" stroke="#f2c14e" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 7"/>
+<polygon points="812.0,377.0 799.0,384.0 799.0,370.0" fill="#f2c14e"/>
+<polyline points="294.0,216.0 350.0,157.2 441.0,157.2 525.0,209.0" fill="none" stroke="#6fc3ff" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 7"/>
+<polygon points="525.0,209.0 510.3,208.1 517.6,196.2" fill="#6fc3ff"/>
+<polyline points="364.0,244.0 427.0,188.0 469.0,148.8" fill="none" stroke="#ff6b6b" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 7"/>
+<polygon points="469.0,148.8 464.3,162.8 454.7,152.6" fill="#ff6b6b"/>
+<text x="470.4" y="146.6" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#f2c14e" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">★</text>
+<text x="455.0" y="118.0" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#e8edf2" text-anchor="middle" stroke="#10151c" stroke-width="4" paint-order="stroke">cannon (new)</text>
+<polygon points="168.0,261.0 179.0,272.0 168.0,283.0 157.0,272.0" fill="#5ee08a" stroke="#10151c" stroke-width="2"/>
+<polygon points="557.2,261.0 568.2,272.0 557.2,283.0 546.2,272.0" fill="#5ee08a" stroke="#10151c" stroke-width="2"/>
+<polygon points="840.0,261.0 851.0,272.0 840.0,283.0 829.0,272.0" fill="#5ee08a" stroke="#10151c" stroke-width="2"/>
+<polygon points="1173.1999999999998,261.0 1184.1999999999998,272.0 1173.1999999999998,283.0 1162.1999999999998,272.0" fill="#5ee08a" stroke="#10151c" stroke-width="2"/>
+<circle cx="140.0" cy="232.8" r="15" fill="#10151c" stroke="#e8edf2" stroke-width="2.5"/>
+<text x="140.0" y="238.8" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="231.0" cy="151.6" r="15" fill="#10151c" stroke="#e8edf2" stroke-width="2.5"/>
+<text x="231.0" y="157.6" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="602.0" cy="213.2" r="15" fill="#10151c" stroke="#e8edf2" stroke-width="2.5"/>
+<text x="602.0" y="219.2" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="693.0" cy="199.2" r="15" fill="#10151c" stroke="#e8edf2" stroke-width="2.5"/>
+<text x="693.0" y="205.2" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="868.0" cy="185.2" r="15" fill="#10151c" stroke="#e8edf2" stroke-width="2.5"/>
+<text x="868.0" y="191.2" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="bold">5</text>
+<circle cx="1204.0" cy="210.4" r="15" fill="#10151c" stroke="#e8edf2" stroke-width="2.5"/>
+<text x="1204.0" y="216.4" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="bold">6</text>
+<path d="M154.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="154.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">0 m</text>
+<path d="M294.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="294.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">100 m</text>
+<path d="M434.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="434.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">200 m</text>
+<path d="M574.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="574.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">300 m</text>
+<path d="M714.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="714.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">400 m</text>
+<path d="M854.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="854.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">500 m</text>
+<path d="M994.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="994.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">600 m</text>
+<path d="M1134.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="1134.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">700 m</text>
+<path d="M1274.0,454.0v8" stroke="#9aa7b4" stroke-width="1.5"/>
+<text x="1274.0" y="482.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="middle">800 m</text>
+<text x="1393.0" y="80.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="end">flight direction →   (bottom = player's right)</text>
+<text x="70.0" y="516.0" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#9aa7b4" text-anchor="start">Height of the critical path (m)</text>
+<path d="M70,644.0H1393" stroke="#2c3947" stroke-width="1"/>
+<rect x="91.0" y="644.0" width="399.0" height="3.0" fill="#5b6b7c"/>
+<rect x="518.0" y="644.0" width="81.2" height="3.0" fill="#5b6b7c"/>
+<rect x="627.2" y="633.5" width="65.8" height="13.5" fill="#5b6b7c"/>
+<rect x="721.0" y="644.0" width="50.4" height="3.0" fill="#5b6b7c"/>
+<rect x="798.0" y="644.0" width="280.0" height="3.0" fill="#5b6b7c"/>
+<rect x="1078.0" y="637.0" width="107.8" height="10.0" fill="#5b6b7c"/>
+<rect x="1185.8" y="630.0" width="179.2" height="17.0" fill="#5b6b7c"/>
+<text x="154.0" y="583.5" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#e8edf2" text-anchor="middle">drop from 200 m ↓</text>
+<text x="658.0" y="618.5" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#e8edf2" text-anchor="middle">+6</text>
+<text x="938.0" y="625.5" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#e8edf2" text-anchor="middle">courtyard</text>
+<text x="1274.0" y="613.2" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#e8edf2" text-anchor="middle">core +8</text>
+<path d="M70,696.0h34" stroke="#ffffff" stroke-width="5"/>
+<text x="112.0" y="702.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">critical path (every mech)</text>
+<path d="M365.6,696.0h34" stroke="#f2c14e" stroke-width="5"/>
+<text x="407.6" y="702.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">Klinge shortcut</text>
+<path d="M566.6,696.0h34" stroke="#6fc3ff" stroke-width="5"/>
+<text x="608.6" y="702.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">Falke hook route</text>
+<path d="M776.2,696.0h34" stroke="#ff6b6b" stroke-width="5"/>
+<text x="818.2" y="702.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">Bastion break-through</text>
+<path d="M1028.8,696.0h34" stroke="#5ee08a" stroke-width="5"/>
+<text x="1070.8" y="702.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">gate trigger / ◆ checkpoint</text>
+<path d="M70,726.0h34" stroke="#ffe27a" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="112.0" y="732.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">proposed change</text>
+<path d="M271.0,726.0h34" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="3 4"/>
+<text x="313.0" y="732.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">built today, to be changed</text>
+<path d="M566.6,726.0h34" stroke="#9aa7b4" stroke-width="3"/>
+<text x="608.6" y="732.0" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#9aa7b4" text-anchor="start">everything else: as built</text>
+<text x="70.0" y="772.0" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#e8edf2" text-anchor="start">1  Drop onto the first dock</text>
+<text x="70.0" y="802.0" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#e8edf2" text-anchor="start">2  Zone A: docks, optional cannon</text>
+<text x="70.0" y="832.0" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#e8edf2" text-anchor="start">3  Resupply: change mech, checkpoint</text>
+<text x="830.0" y="772.0" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#e8edf2" text-anchor="start">4  Bridge chain: 20 m gaps, one step of 6 m</text>
+<text x="830.0" y="802.0" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#e8edf2" text-anchor="start">5  Zone B: courtyard with every enemy type</text>
+<text x="830.0" y="832.0" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#e8edf2" text-anchor="start">6  Finale on its own platform</text>
+</svg>
