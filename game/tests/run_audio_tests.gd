@@ -71,7 +71,7 @@ func _run() -> void:
 	_check(hi > 0.5 and r3.intensity > hi * 0.6, "intensity rises quickly and falls slowly (%.2f -> %.2f)" % [hi, r3.intensity])
 
 	# --- stem levels
-	var ms := MusicSet.default_set()
+	var ms := MusicSet.stem_set()
 	var lv := ms.stem_levels(&"combat", S.COMBAT, 0.0)
 	_check(lv[0] == 1.0 and lv[4] == 0.0, "combat at 0 intensity: only base layer")
 	lv = ms.stem_levels(&"combat", S.COMBAT, 1.0)
@@ -103,6 +103,8 @@ func _run() -> void:
 		vr.append(pool._pick_stream(&"hit_light"))
 	_check(vr[0] != vr[1] and vr[0] == vr[3], "variants alternate")
 
+	_check(MusicSet.default_set().themes[&"boss"].has("track"), "mission 1 uses finished tracks")
+	_check(MusicSet.default_set().stem_levels(&"boss", S.BOSS_2, 0.5) == [1.0], "track theme: single level")
 	# --- every asset file used by the set exists
 	var missing := []
 	for th in ms.themes:
