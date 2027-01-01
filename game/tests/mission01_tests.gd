@@ -73,13 +73,13 @@ func _run() -> void:
 	_check(ss.is_mission_done(&"m1_valley") and m.section == Mission01.Section.DONE, "boss defeated completes mission")
 	# --- flow: after the intro drop the mission starts on the ground in Zone A (no second drop)
 	ss.reset()
-	GameFlow.drop_handoff = {"from_drop": true, "mech": "klinge"}
-	var m2: Mission01 = load("res://scenes/mission_01/Mission01.tscn").instantiate()
-	root.add_child(m2)
+	GameFlow.drop_handoff = {"from_drop": true, "mech": "klinge", "pos": Vector3(12, 0.3, -25)}
+	var mh: Mission01 = load("res://scenes/mission_01/Mission01.tscn").instantiate()
+	root.add_child(mh)
 	await _ticks(3)
-	_check(m2.section == Mission01.Section.ZONE_A and m2.player.global_position.y < 5.0, "drop handoff: Zone A, player on the ground")
+	_check(mh.section == Mission01.Section.ZONE_A and mh.player.global_position.distance_to(Vector3(12, 0.3, -25)) < 3.0, "drop handoff: Zone A, player where the mech landed")
 	_check(GameFlow.drop_handoff.is_empty(), "handoff is consumed exactly once")
-	m2.queue_free()
+	mh.queue_free()
 	ss.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_m1.json"))
 	print("FAILURES: %d" % failures)

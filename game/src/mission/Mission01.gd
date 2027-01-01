@@ -27,6 +27,11 @@ const MISSION_ID := &"m1_valley"
 ## e.g. Vector3(0, DROP_HEIGHT, 0), and the DROP section ends on MechBody.landed.
 const LANDING_POINT := Vector3(0, 0, -20)
 const DROP_HEIGHT := 260.0
+## Same world for the intro drop (Noa: no new arena after the jump): DropSequence builds
+## ValleyTerrain at these coordinates, the airship hovers at DROP_SHIP_POS (above the valley, inside
+## the 420 m wide gorge, 90 m walls), the mech falls to LANDING_POINT and the mission carries on there.
+const DROP_SHIP_POS := Vector3(0, 430, 150)
+const LANDING_YAW := 0.0   # facing -Z, toward the castle on the far hill
 const ZONE_A_WAVES := [{"mobs": 8, "elites": 0}, {"mobs": 9, "elites": 3}, {"mobs": 10, "elites": 4}]
 const ZONE_B_WAVES := [{"mobs": 12, "elites": 2}, {"mobs": 12, "elites": 4}, {"mobs": 14, "elites": 6}]
 const FTUE_PASSIVE_SECONDS := 90.0   # GDD 9: first 90 s enemies do not attack
@@ -61,8 +66,10 @@ func _ready() -> void:
 		&"boss": _enter(Section.BOSS, true)
 		_:
 			if handoff.get("from_drop", false):
-				player.global_position = LANDING_POINT + Vector3(0, 0.3, 0)
+				# same world as the intro drop: continue exactly where the mech landed
+				player.global_position = handoff.get("pos", LANDING_POINT + Vector3(0, 0.3, 0))
 				player.velocity = Vector3.ZERO
+				camera.yaw = float(handoff.get("cam_yaw", LANDING_YAW))
 				_enter(Section.ZONE_A)
 			else:
 				_enter(Section.DROP)
