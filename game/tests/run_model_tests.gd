@@ -124,6 +124,22 @@ func _run() -> void:
 				_check((alt.meshes[slot] as MeshInstance3D).mesh != (plain.meshes[slot] as MeshInstance3D).mesh, "%s %s: own %s" % [cls, variant, slot])
 			_check(not alt.meshes.has("l_shoulder_boiler"), "%s %s: no copper boilers" % [cls, variant])
 			alt.queue_free()
+		# flight poses: the arms spread and never turn into the body
+		var owner_body: MechBody = {"klinge": Klinge, "falke": Falke, "bastion": Bastion}[cls].new()
+		owner_body.external_input = true
+		root.add_child(owner_body)
+		owner_body.set_physics_process(false)
+		plain.body = owner_body
+		plain.set_process(false)
+		var span := {}
+		for state: int in [MechBody.State.GROUND, MechBody.State.GLIDE, MechBody.State.HOVER]:
+			for i in 90:
+				plain.animate(0.016, state, 22.0 if state == MechBody.State.GLIDE else 0.0, 0.0)
+			var l := plain.skeleton.get_bone_global_pose(plain.skeleton.find_bone("hand.L")).origin
+			var r := plain.skeleton.get_bone_global_pose(plain.skeleton.find_bone("hand.R")).origin
+			span[state] = l.x - r.x
+		_check(span[MechBody.State.GLIDE] > span[MechBody.State.GROUND] * 1.15 and span[MechBody.State.HOVER] > span[MechBody.State.GROUND], "%s: arms spread in flight (stand %.1f m, glide %.1f m, hover %.1f m)" % [cls, span[MechBody.State.GROUND], span[MechBody.State.GLIDE], span[MechBody.State.HOVER]])
+		owner_body.queue_free()
 		plain.queue_free()
 		odd.queue_free()
 	# Aether core: real model, chained drum, claws break with the armour points, 24 shards

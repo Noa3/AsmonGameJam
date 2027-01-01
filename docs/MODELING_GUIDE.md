@@ -251,6 +251,11 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - Trophy mounts are bones of the shared skeleton: the seats must be in the same place. Check `check_mounts.py -- klinge:alt1` and `connectors.py` (all parts share the loops).
 - Review: `mech=klinge variant=alt1`, single parts `mix=helm:alt1,l_shoulder:alt1`. Game: `MechModel.build(cls, "alt1")` or `build(cls, "default", {"helm": "alt1"})`.
 - Bastion's copper boilers belong to the standard shoulders only.
+- **Falke `alt1`, Storm rigger** (`falke_alt1.py`): no wings; storm hat, shoulder cape of scallops, open coat of hinged lames, sea boots.
+  - The lower row of the shoulder cape hangs on `upper_arm.L/.R`, because the game never turns `shoulder.*`. It is drawn for the hanging arm and turned into the rest pose with `stand_to_rest()`.
+  - Coat panels are rows in `COAT` (angles, seams, offset) on the bone `thigh.*`. Rear panels end at 3.15 m to leave room for the bent calf. They still cut the unmoved cape when the leg swings back, as the standard skirt does; shortening them further did not change that.
+  - Helpers for other sets: `rope()` (three strands), `carabiner()`, `scallop()`, `sheet()` (leather, cloth, tar cloth), `bleach()` (pale salt edge through `COLOR.g`), `burns()` (line burns).
+  - Leather below a steel lame must not be `armour`, or a tear opens both and shows the sky.
 
 ## Siege cannon and catwalk turret (`blender/enemies/guns.py`, `siegegun.py`, `vulture.py`, helpers in `gunkit.py`)
 
