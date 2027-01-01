@@ -31,6 +31,11 @@ var glide_drag: float = 1.0         ## higher = slower to change glide velocity
 var mass_kg: float = 1.0            ## relative weight; affects sink and landing
 var max_thrust: float = 100.0
 var can_glide: bool = true          ## Bastion blocks this while shield is up
+var _stride: float = 0.0
+var _foot_left: bool = false
+var speed_scale: float = 1.0        ## temporary speed factor (Bastion shield = 0.5)
+var action_locked: bool = false     ## true during recoveries (parry miss); combat ignores presses
+var breaks_shields: bool = false    ## Bastion heavy attacks strip enemy shields
 
 # ---- THRUST economy (per second) ----
 var cost_launch: float = 30.0
@@ -72,6 +77,23 @@ func _ready() -> void:
 func _configure() -> void:
 	pass
 
+## Footprints while running on the ground, a crater on hard landings (marks show power).
+func _leave_trail(vy_before: float) -> void:
+	if not is_inside_tree() or not is_on_floor():
+		return
+	if state == State.GROUND:
+		var speed := Vector2(velocity.x, velocity.z).length()
+		_stride += speed * get_physics_process_delta_time()
+		var step_len := height_m * 0.5
+		if speed > 2.0 and _stride >= step_len:
+			_stride = 0.0
+			_foot_left = not _foot_left
+			var side := Vector3(cos(rotation.y), 0.0, -sin(rotation.y)) * (height_m * 0.08) * (-1.0 if _foot_left else 1.0)
+			TrailDecals.place_on_ground(self, TrailDecals.Kind.FOOTPRINT, global_position + side, height_m / 5.0, rotation.y)
+	elif state == State.LAND and state_time < 0.05 and -vy_before > 8.0:
+		TrailDecals.place_on_ground(self, TrailDecals.Kind.CRATER, global_position,
+				height_m / 5.0 * clampf(-vy_before / 14.0, 0.6, 2.0), randf() * TAU)
+
 ## Hook for enemy attacks. AP/health arrives with the HUD task.
 func take_damage(amount: float, _from: Vector3 = Vector3.ZERO) -> void:
 	ap = maxf(0.0, ap - amount)
@@ -99,6 +121,10 @@ func _update_repair(delta: float) -> void:
 		elif Input.is_action_just_released(&"repair") or state != State.GROUND:
 			parts.cancel_repair()
 	parts.tick(delta)
+
+## Subclasses (Falke hook) return true to take over velocity this tick.
+func _motion_override(_delta: float) -> bool:
+	return false
 
 func _read_input() -> void:
 	in_move = Input.get_vector(&"move_left", &"move_right", &"move_back", &"move_forward")
@@ -164,7 +190,9 @@ func _update_state() -> void:
 # ---------------------------------------------------------------- motion
 func _apply_motion(delta: float) -> void:
 	var wish := _wish_dir()
-	var sm: float = parts.speed_mult() if parts != null else 1.0
+	var sm: float = (parts.speed_mult() if parts != null else 1.0) * speed_scale
+	if _motion_override(delta):
+		return
 	var horiz := Vector3(velocity.x, 0.0, velocity.z)
 	match state:
 		State.GROUND:
@@ -211,6 +239,7 @@ func _update_thrust(delta: float) -> void:
 	thrust = clampf(thrust, 0.0, max_thrust * (parts.thrust_mult() if parts != null else 1.0))
 
 func _after_move(vy_before: float) -> void:
+	_leave_trail(vy_before)
 	if _air() and is_on_floor() and state_time > 0.05:
 		landed.emit(maxf(0.0, -vy_before))
 		_set_state(State.LAND)
