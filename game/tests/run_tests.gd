@@ -224,10 +224,11 @@ func _run() -> void:
 	ss.reset()
 	ss.load_game()
 	_check(ss.has_ability(&"ember_blade") and not ss.has_ability(&"boiler_pressure") and not ss.reward_pending(&"foundry_colossus"), "chosen ability persists")
+	ss.save_game()   # .bak now holds the state above; the next line corrupts the main file
 	var bad := FileAccess.open(ss.save_path, FileAccess.WRITE)
 	bad.store_string("{broken")
 	bad.close()
-	_check(ss.load_game() and ss.current_checkpoint(&"m1_valley") == &"before_boss", "corrupt save falls back to the previous save (.bak)")
+	_check(ss.load_game() and ss.has_ability(&"ember_blade") and ss.is_mission_done(&"m1_valley"), "corrupt save falls back to the backup copy")
 	DirAccess.remove_absolute(ss.save_path)
 	DirAccess.remove_absolute(ss.save_path + ".bak")
 	ss.save_path = "user://save.json"
