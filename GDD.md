@@ -541,12 +541,12 @@ players see what's possible before they can make it (avoids "invisible content" 
 ## 11. Audio Design
 
 > **Audio decision (v0.2)**: Own original composition + ElevenLabs voices in a later pass.
-> GodotN's `audio_mixer` module (snapshots + named parameters) replaces a custom MusicController.
+> A **Music Director** (§11.1) picks the music from the game situation.
 > Music streams from disk (`Load Mode: Streamed From Disk`) — keeps install size small.
 
 | Layer | GodotN implementation |
 |---|---|
-| **Adaptive music** | `AudioMixerSnapshot` per zone: `exploration`, `combat`, `boss`. Call `snapshot.blend_to(2.0)` on proximity/trigger. No pop, no custom crossfade code. |
+| **Adaptive music** | Music Director, see §11.1 |
 | **Music streaming** | OGG with `Load Mode = Streamed From Disk` (saves RAM, not disk space). Install size depends on bitrate and length. |
 | **Spatial audio / HRTF** | `AudioStreamPlayer3D` (standard) + `AudioShapePlayer3D` (module `spatial_audio`) for area sources (river, rain, ambient forest) — one node per zone, not hundreds of point sources. |
 | **Doppler** | `AudioStreamPlayer3D.doppler_tracking = DOPPLER_TRACKING_PHYSICS_STEP` |
@@ -560,7 +560,51 @@ players see what's possible before they can make it (avoids "invisible content" 
 | **SFX variation** | Every SFX: ±5 % pitch, 3–4 alternating samples via `AudioMixer` named parameter |
 | **Voices (later pass)** | English only. ElevenLabs generated, imported as OGG streamed, triggered by cutscene/dialogue events |
 
+### 11.1 Music Director
 
+The director watches the situation and changes the music without cuts. It only reads game state
+and never changes gameplay. All numbers here are *(proposal)* and get tuned by ear.
+
+**States** (the higher row wins)
+
+| State | Trigger | Music |
+|---|---|---|
+| Cutscene | boarding, airship drop, boss entrance | composed cue that fits the scene |
+| Victory / Defeat | boss or mission ends, AP reaches 0 | short cue, then the next state |
+| Boss phase 2 | boss below 50 % AP | boss theme, all layers |
+| Boss phase 1 | boss active | boss theme |
+| Combat | player hits or is hit, or enemies attack | combat theme, layers follow intensity |
+| Tension | enemies within 60 m, not yet fighting | exploration with a pulse layer |
+| Flight | gliding or boosting, no enemies | exploration with a soaring layer |
+| Exploration | default | calm theme |
+| Hangar | main menu, workshop | hangar theme |
+
+**Intensity** (0–1, inside Combat): from number and tier of nearby enemies, recent hits and the
+K.O. rate. It raises the layers: drums → bass → melody → choir/brass.
+
+**Rules against nervous switching**
+- Up quickly (next bar), down slowly: leave Combat only after 8 s without contact.
+- A state holds at least 8 s, except for boss, cutscene, victory and defeat.
+- Clips change on the next beat or bar, never in the middle of a phrase.
+
+**Extras**
+- Stingers on the beat: successful parry, every 50 K.O., boss phase change, hard landing.
+- Low AP (< 20 %): music is muffled by a mixer snapshot.
+- Voices duck the music (`AudioEffectDuck`).
+- One extra layer per mech (Klinge strings, Falke horns, Bastion percussion) *(proposal, later)*.
+
+**How it is built**
+- `AudioStreamInteractive` holds one clip per state and the transitions between them.
+- A clip with layers is an `AudioStreamSynchronized` (up to 32 stems); the director fades stem volumes.
+- `MusicRules.gd` decides the state and intensity (pure logic, testable without audio);
+  `MusicDirector.gd` only plays what the rules say.
+- Each mission has its own music set resource, so new missions need no new code.
+
+**Delivery format for composing**
+- All stems of one clip: same tempo, key, length and loop points; loops end on a full bar.
+- OGG, with BPM, beat count and beats per bar set in the import settings.
+- Size: stereo at 128 kbit/s is about 1 MB per minute **per stem**. Around 40 stem-minutes
+  (hangar, exploration, combat, boss) are about 40 MB of the 512 MB ZIP.
 
 ---
 
@@ -681,7 +725,8 @@ standard Godot. Use these directly:
 | `terrain` | `BBTerrain`, `BBTerrainData`, `BBTerrainFoliage` | Mission 1 Valley terrain with LOD, 4 texture layers, grass foliage |
 | `water` | `BBWater` | River in Mission 1 (waves, refraction, sky reflection, foam) |
 | `atmosphere` | `AtmosphereSkyMaterial` | Physical sky — Rayleigh + Mie + ozone, multiple scattering, Hillaire 2020 |
-| `audio_mixer` | `AudioMixer`, `AudioMixerSnapshot` | Adaptive music: `exploration` / `combat` / `boss` snapshots, `blend_to(2.0)` |
+| `audio_mixer` | `AudioMixer.transition_to_snapshot()`, `AudioEffectDuck` | Muffled low-AP and menu mix; music ducks under voices |
+| `interactive_music` | `AudioStreamInteractive`, `AudioStreamSynchronized` | Music Director: clip changes on the bar, layered stems |
 | `spatial_audio` | `AudioShapePlayer3D`, `AudioOcclusion3D` | Area-based ambient sources (river, forest); wall occlusion LPF |
 | `shader_warmup` | `ShaderWarmupScreen` | First-run shader warmup behind loading screen; PSO trace cache |
 | `texture_streaming` | Import setting `Texture2D Streamed` | VRAM budget-controlled mip streaming for terrain + environment textures |
@@ -735,7 +780,7 @@ AsmonGameJam/
 │   │   ├── enemies/                ← MobSoldier.gd, GruntMech.gd, IronPaladin.gd
 │   │   ├── ui/                     ← MechHUD.gd, WorkshopUI.gd, MainMenu.gd
 │   │   ├── mission/                ← WaveDirector.gd, MissionState.gd
-│   │   ├── audio/                  ← SFXPool.gd  (AudioMixer replaces MusicController)
+│   │   ├── audio/                  ← MusicDirector.gd, MusicRules.gd, SFXPool.gd
 │   │   └── systems/                ← InventorySystem.gd, CraftingSystem.gd, SaveSystem.gd, QualityManager.gd
 │   ├── assets/
 │   │   ├── models/                 ← .glb (classical modelling; Blender → glTF export)
@@ -1043,10 +1088,12 @@ Verify: all settings persist across restart via `user://settings.cfg`.
 
 ### Milestone 5 — Audio
 
-**Task 5.1 — MusicController**  
-File: `game/src/audio/MusicController.gd`  
-3 OGG stems. Crossfade on enemy proximity + boss scene flag. Crossfade ≤ 2 s, no pop.  
-Verify: stems crossfade without audio pop (listen; waveform inspect in Audacity optional).
+**Task 5.1 — Music Director**  
+Files: `game/src/audio/MusicRules.gd`, `game/src/audio/MusicDirector.gd`  
+Test first (headless, no audio): enemies at 50 m → Tension; hit → Combat; 7 s without contact →
+still Combat; 8 s → Exploration; boss active beats Combat; boss below 50 % → phase 2.  
+Then play it with placeholder stems and check by ear: changes land on the bar, stems stay in sync
+(also with streamed-from-disk OGG, which is untested in this combination).
 
 **Task 5.2 — SFXPool (voice limiter)**  
 File: `game/src/audio/SFXPool.gd`  
