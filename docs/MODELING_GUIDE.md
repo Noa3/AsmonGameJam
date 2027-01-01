@@ -1,0 +1,83 @@
+# AEGIS modelling guide
+
+How the 3D models are made, checked and looked at. Read this before adding a model. The list of
+models, sizes and budgets is `docs/model-list.md` (copy of Noa's list) and `docs/model-status.csv`.
+
+## Principle
+
+Classical hard-surface modelling in Blender, written as Python builders: the same script always gives
+the same file, so a fix never means starting over. Results are finished assets (`.glb` and `.blend`);
+the game never builds shapes at run time.
+
+No image files are shipped for machines. Each vertex carries its surface, and one shader reads it:
+
+| Vertex data | Meaning |
+|---|---|
+| `COLOR.r` | ray-traced ambient occlusion (dirt collects there) |
+| `COLOR.g` | 1 on chamfers: worn, bright edges |
+| `COLOR.b` | surface id / 255, see `blender/lib/aegis/palette.py` |
+| `COLOR.a` | random value per piece |
+| `UV` | metres on the surface (tiling textures) |
+| `UV2` | plate size in metres; draws the gold inlay line along the border. 0 = no line |
+
+The tiling textures come from Material Maker graphs (`game/assets/textures/recipes/*.ptex`, a few KB
+each, written by `tools/textures/build_recipes.py`). `SurfaceLibrary` lets the `noa_textures` add-on
+render them on the player's GPU at the first start and keeps them in `user://`.
+
+## Files
+
+```
+blender/lib/aegis/geo.py       primitives: plate, wrap, net, loft, lathe, tube, hose, box, prism, piston, hub, gem
+blender/lib/aegis/mech.py      feather, ball joint, nozzle, tank, pipe, hand, sabaton, cape
+blender/lib/aegis/rig.py       class skeletons, connector loops of the player mechs
+blender/lib/aegis/palette.py   surfaces (ids, colours). Run it after a change: writes the shader include
+blender/lib/aegis/ship.py      AO, export, report read back from the exported file
+blender/lib/aegis/assets.py    generic builder for everything that is no player mech
+blender/mechs/klinge.py        best example of a finished design
+game/assets/shaders/mech_part.gdshader, game/assets/materials/{mech_part,machine}.tres
+```
+
+## Commands (from the repository root)
+
+```
+blender/run.sh blender/mechs/build_class.py -- klinge [slot ...]      # player mech
+blender/run.sh blender/mechs/connectors.py                            # shared loops identical?
+blender/run.sh blender/build_assets.py -- <category>/<module> [asset ...]
+IMPORT=1 tools/review.sh out=/abs/dir mech=klinge views=q,180 rarity=1
+IMPORT=1 tools/review.sh out=/abs/dir files=res://assets/models/items/x.glb person=1 views=q,back size=1200x900
+```
+`review.sh` imports changed files into GodotN and saves pictures without opening a window (about 5 s).
+Options: `views=` front, q, ql, side, back, qb or any yaw in degrees; `pitch=`, `zoom=`, `at=x;y;z`
+(Godot axes: y up, z towards the viewer), `pose=rest|stand|stride`, `rarity=0..2`, `wear=0..1`,
+`thrust=0..1`, `primary=#hex secondary= tertiary=`, `name=` file name. One run at a time (lock).
+
+## Axes and rules
+
+- Metres, Z up, the figure faces **-Y**, its left hand is **+X**. Origin on the ground between the feet.
+- Every piece hangs on exactly one bone (`with b.bone("head"):`). Only capes, tails and cloth blend.
+- Player mechs use material `mech_part` (recolourable: ivory = primary, gold and filigree = secondary,
+  cloth_red = tertiary). Everything else uses `machine`. Enemies use iron, dark, gun, brass, gold.
+- Mirror with `with b.mirrored():`; plates in a left/right loop need `flip=s < 0` when u runs the other way.
+
+## How the plates work
+
+`plate(P, us, vs, ...)` lays a quad grid on a patch `P(u, v)`: u to the character's left, v down. It adds
+thickness, a raised metal border of constant width, chamfers and a back side. Put creases into `us`/`vs`.
+- `wrap(surf, (a0, a1), top, bot, off)` puts the patch on a body surface. Angles in degrees: 0 front,
+  90 character's left, 180 back. `top`/`bot` may be lists `[(u, s), ...]`: points, notches, chevrons.
+- `body_surf(sections, n)` is that surface: `(s, z, half width, front depth, back depth[, cx, cy, keel])`,
+  `n` 2 = round, 3+ = boxy.
+- `net(rows)` is a patch from a control net: rows top to bottom, each from the character's right to left.
+  A net listed from left to right needs `flip=True`. Inside-out plates look dark and lose their border.
+
+## What good looks like
+
+1. Silhouette first. Compare with the reference at the same yaw, then the big plates, then details.
+2. Layers: dark frame, mechanics (pistons, hoses, hubs), armour plates above with overlap, trim, rivets.
+3. Nothing floats, nothing ends in the air: brackets, hinges and hubs carry every plate.
+4. Real geometry for everything that shows in the silhouette. Chamfers 3-8 mm on a 5 m machine, scale up.
+5. Look at every picture yourself, at full size, from front, three-quarter and back, and in `pose=stride`.
+   Fix what you see, then look again: at least three rounds.
+
+Typical faults: closed-off normals (dark plate, missing border), plates that cut through each other,
+bare tubes as limbs, gaps at ankle, elbow and neck, details of one size only, everything the same colour.

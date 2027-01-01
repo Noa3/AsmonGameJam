@@ -14,12 +14,30 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 
 GameState="*res://src/systems/GameState.gd"
 HitFeedback="*res://src/systems/HitFeedback.gd"
+mm_logger="*res://addons/noa_textures/engine/logger.gd"
+mm_io_types="*res://addons/noa_textures/engine/io_types.gd"
+mm_loader="*res://addons/noa_textures/engine/loader.gd"
+mm_deps="*res://addons/noa_textures/engine/dependencies.gd"
+mm_renderer="*res://addons/noa_textures/engine/multi_renderer.gd"
+mm_preprocessor="*res://addons/noa_textures/engine/preprocessor.gd"
+TextureGraphs="*res://addons/noa_textures/runtime/texture_graphs.gd"
+SurfaceLibrary="*res://src/systems/SurfaceLibrary.gd"
 
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/noa_textures/plugin.cfg")
+
+[importer_defaults]
+
+scene={
+"import_script/path": "res://assets/import/assign_materials.gd"
+}
 
 [physics]
 

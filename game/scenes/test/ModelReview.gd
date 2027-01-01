@@ -1,0 +1,207 @@
+extends Node3D
+## Shows delivered models in the engine and saves pictures of them.
+##
+## godot --path game res://scenes/test/ModelReview.tscn -- out=/tmp/shots mech=klinge
+## godot --path game res://scenes/test/ModelReview.tscn -- out=/tmp/shots files=res://a.glb,res://b.glb
+## Options: views=front,q,back  rarity=0..2  wear=0..1  thrust=0..1  pose=rest|stand|stride  lod=1
+
+const PART_SLOTS := ["helm", "torso", "l_shoulder", "r_shoulder", "l_arm", "r_arm", "l_leg", "r_leg"]
+const HEIGHT := {"klinge": 5.0, "falke": 7.0, "bastion": 9.0}
+const YAW := {"front": 0.0, "q": -30.0, "ql": 35.0, "side": 90.0, "back": 180.0, "qb": 150.0, "qbr": 210.0}
+
+var opt := {}
+var material: ShaderMaterial   # player mechs
+var machine: ShaderMaterial    # everything else made of metal
+var stage: SubViewport
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	stage = SubViewport.new()
+	var size: PackedStringArray = str(opt.get("size", "1100x1400")).split("x")
+	stage.size = Vector2i(int(size[0]), int(size[1]))
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	stage.own_world_3d = true
+	stage.msaa_3d = Viewport.MSAA_4X
+	add_child(stage)
+	_stage()
+	if not SurfaceLibrary.is_ready:
+		await SurfaceLibrary.ready_to_use
+	material = load("res://assets/materials/mech_part.tres")
+	machine = load("res://assets/materials/machine.tres")
+	for m: ShaderMaterial in [material, machine]:
+		m.set_shader_parameter("rarity", float(opt.get("rarity", "1")))
+		m.set_shader_parameter("wear_ratio", float(opt.get("wear", "0")))
+		m.set_shader_parameter("thrust_level", float(opt.get("thrust", "0")))
+	for c in ["primary", "secondary", "tertiary"]:
+		if opt.has(c):
+			material.set_shader_parameter(c + "_color", Color(opt[c]))
+	var box := AABB()
+	if opt.has("mech"):
+		for part in opt["mech"].split(","):
+			var m := build_mech(part, opt.get("variant", "default"))
+			stage.add_child(m)
+			m.position.x = box.end.x + HEIGHT[part] * 0.32 if box.size != Vector3.ZERO else 0.0
+			var b := AABB(m.position - Vector3(HEIGHT[part] * 0.3, 0, 0.5), Vector3(HEIGHT[part] * 0.6, HEIGHT[part], 1))
+			box = b if box.size == Vector3.ZERO else box.merge(b)
+	elif opt.has("files"):
+		var x := 0.0
+		for f in opt["files"].split(","):
+			var n: Node3D = (load(f) as PackedScene).instantiate()
+			stage.add_child(n)
+			var b := _bounds(n)
+			n.position.x = x - b.position.x
+			x += b.size.x + maxf(0.25, b.size.x * 0.15)
+			b.position.x += n.position.x
+			box = b if box.size == Vector3.ZERO else box.merge(b)
+		if opt.has("person"):   # 1.75 m scale figure
+			var who := MeshInstance3D.new()
+			var cap := CapsuleMesh.new()
+			cap.radius = 0.25
+			cap.height = 1.75
+			who.mesh = cap
+			who.position = Vector3(box.position.x - 0.8, 0.875, box.end.z)
+			stage.add_child(who)
+			box = box.merge(AABB(who.position - Vector3(0.3, 0.875, 0.3), Vector3(0.6, 1.75, 0.6)))
+	await _shoot(box)
+	get_tree().quit()
+
+
+## The same swap as MechAssembler (GDD 5.2.3): one skeleton, the part only gives mesh and skin.
+func build_mech(cls: String, variant: String) -> Node3D:
+	var base := "res://assets/parts/%s/" % cls
+	var root := Node3D.new()
+	root.name = cls
+	var scene: Node = (load(base + "%s_skeleton.glb" % cls) as PackedScene).instantiate()
+	root.add_child(scene)
+	var sk: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
+	var files := {}
+	for slot in PART_SLOTS:
+		files[slot] = base + "%s/%s.glb" % [slot, variant]
+	files["cape"] = base + "torso/%s_cape.glb" % variant
+	for slot in files:
+		if not ResourceLoader.exists(files[slot]):
+			files[slot] = files[slot].replace(variant, "default")
+		var src: Node = (load(files[slot]) as PackedScene).instantiate()
+		var mi: MeshInstance3D = src.find_children("*", "MeshInstance3D", true, false)[0]
+		var part := MeshInstance3D.new()
+		part.name = slot
+		part.mesh = mi.mesh
+		part.skin = mi.skin
+		part.material_override = material
+		sk.add_child(part)
+		part.skeleton = part.get_path_to(sk)
+		src.free()
+	var weapons := {"klinge": {"sword": "socket_weapon_R", "scabbard": "socket_hip_R"},
+			"falke": {"spear": "socket_weapon_R", "winch": "socket_winch_L"},
+			"bastion": {"hammer": "socket_weapon_R", "shield": "socket_shield_L"}}
+	for w in weapons[cls]:
+		var f := base + "weapon/%s.glb" % w
+		if ResourceLoader.exists(f) and sk.find_bone(weapons[cls][w]) >= 0:
+			var at := BoneAttachment3D.new()
+			sk.add_child(at)
+			at.bone_name = weapons[cls][w]
+			var n: Node3D = (load(f) as PackedScene).instantiate()
+			at.add_child(n)
+	root.ready.connect(_pose.bind(sk, opt.get("pose", "stand")))
+	return root
+
+
+func _pose(sk: Skeleton3D, pose: String) -> void:
+	if pose == "rest":
+		return
+	var t := {"upper_arm.L": Vector3(0, 0, -26), "upper_arm.R": Vector3(0, 0, 26),
+			"forearm.L": Vector3(-14, 0, 0), "forearm.R": Vector3(-14, 0, 0)}
+	if pose == "stride":
+		t = {"upper_arm.L": Vector3(40, 0, -22), "upper_arm.R": Vector3(-62, 0, 20),
+			"forearm.L": Vector3(-50, 0, 0), "forearm.R": Vector3(-38, 0, 0), "thigh.L": Vector3(-38, 0, 0),
+			"shin.L": Vector3(42, 0, 0), "thigh.R": Vector3(26, 0, 0), "shin.R": Vector3(34, 0, 0),
+			"foot.R": Vector3(-22, 0, 0), "spine_upper": Vector3(8, 14, 0), "head": Vector3(-6, -18, 0)}
+	# turns are given about the model's axes, in the order parent before child
+	for i in sk.get_bone_count():
+		var n := sk.get_bone_name(i)
+		if not t.has(n):
+			continue
+		var e: Vector3 = t[n]
+		var q := Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
+		var g := sk.get_bone_global_rest(i).basis.get_rotation_quaternion()
+		sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i) * (g.inverse() * q * g))
+
+
+func _bounds(n: Node3D) -> AABB:
+	var out := AABB()
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var b := mi.global_transform * mi.get_aabb()
+		out = b if out.size == Vector3.ZERO else out.merge(b)
+	return out
+
+
+func _stage() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	var sky := ProceduralSkyMaterial.new()
+	sky.sky_top_color = Color(0.50, 0.54, 0.60)
+	sky.sky_horizon_color = Color(0.74, 0.76, 0.78)
+	sky.ground_bottom_color = Color(0.16, 0.15, 0.14)
+	sky.ground_horizon_color = Color(0.50, 0.50, 0.50)
+	env.sky.sky_material = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.9
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.1
+	var we := WorldEnvironment.new()
+	we.environment = env
+	stage.add_child(we)
+	for l in [[Vector3(-42, -38, 0), 1.9, Color(1.0, 0.94, 0.85), true], [Vector3(-28, 150, 0), 0.6, Color(0.86, 0.92, 1.0), false]]:
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = l[0]
+		sun.light_energy = l[1]
+		sun.light_color = l[2]
+		sun.shadow_enabled = l[3]
+		sun.directional_shadow_max_distance = 60.0
+		stage.add_child(sun)
+	var floor_mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(400, 400)
+	floor_mi.mesh = pm
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = Color(0.20, 0.21, 0.19)
+	fm.roughness = 0.9
+	floor_mi.material_override = fm
+	stage.add_child(floor_mi)
+
+
+func _shoot(box: AABB) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	stage.add_child(cam)
+	cam.make_current()
+	var c := box.get_center()
+	var aspect := Vector2(stage.size).aspect()
+	var zoom := float(opt.get("zoom", "1"))
+	if opt.has("at"):
+		var v: PackedStringArray = opt["at"].split(";")
+		c = Vector3(float(v[0]), float(v[1]), float(v[2]))
+	for view in str(opt.get("views", "q,back")).split(","):
+		var yaw := deg_to_rad(YAW[view] if YAW.has(view) else float(view))
+		var need := maxf(box.size.y * 1.10, maxf(box.size.x, box.size.z) * 1.10 / aspect)
+		var dist := need * 0.5 / tan(deg_to_rad(cam.fov * 0.5)) / zoom + box.size.z * 0.5
+		var pitch := deg_to_rad(float(opt.get("pitch", "4")))
+		cam.position = c + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist
+		cam.look_at(c)
+		cam.far = dist * 20.0
+		for i in 12:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var img := stage.get_texture().get_image()
+		var path := "%s/%s_%s.png" % [opt.get("out", "user://"), opt.get("name", opt.get("mech", "models")), view]
+		img.save_png(path)
+		print("SHOT %s prims=%d draws=%d" % [path, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])

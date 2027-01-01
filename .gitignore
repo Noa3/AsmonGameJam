@@ -20,3 +20,7 @@ Thumbs.db
 # Local scratch and worktrees (keep inside the project folder)
 .tmp/
 .worktrees/
+
+# Lock of tools/review.sh
+game/.review.lock
+__pycache__/
