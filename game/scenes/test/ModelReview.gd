@@ -136,16 +136,19 @@ func build_mech(cls: String, variant: String) -> Node3D:
 	root.add_child(scene)
 	var sk: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
 	var files := {}
+	var mix := {}   # mix=helm:alt1,l_shoulder:alt1 fits single parts of another armour set
+	for row in str(opt.get("mix", "")).split(",", false):
+		mix[row.get_slice(":", 0)] = row.get_slice(":", 1)
 	for slot in PART_SLOTS:
-		files[slot] = base + "%s/%s.glb" % [slot, variant]
+		files[slot] = base + "%s/%s.glb" % [slot, mix.get(slot, variant)]
 	files["cape"] = base + "torso/%s_cape.glb" % variant
 	if opt.get("boilers", "1") != "0":   # Bastion's shoulder boilers are separate pieces
 		for slot in ["l_shoulder", "r_shoulder"]:
-			if ResourceLoader.exists(base + slot + "/default_boiler.glb"):
+			if (str(files[slot]).ends_with("/default.glb") or not ResourceLoader.exists(files[slot])) and ResourceLoader.exists(base + slot + "/default_boiler.glb"):
 				files[slot + "_boiler"] = base + slot + "/default_boiler.glb"
 	for slot in files:
 		if not ResourceLoader.exists(files[slot]):
-			files[slot] = files[slot].replace(variant, "default")
+			files[slot] = str(files[slot]).get_base_dir() + ("/default_cape.glb" if slot == "cape" else "/default.glb")
 		var src: Node = (load(files[slot]) as PackedScene).instantiate()
 		var mi: MeshInstance3D = src.find_children("*", "MeshInstance3D", true, false)[0]
 		var part := MeshInstance3D.new()

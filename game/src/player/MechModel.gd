@@ -33,7 +33,8 @@ static func available(class_id: String) -> bool:
 	return ResourceLoader.exists((BASE % class_id) + "%s_skeleton.glb" % class_id)
 
 ## Builds the mech; returns false when the files are missing (caller keeps the placeholder).
-func build(class_id: String, variant: String = "default") -> bool:
+## `variant` is the armour set of all slots, `parts` overrides single slots: {"helm": "alt1"}. Missing files fall back to default.
+func build(class_id: String, variant: String = "default", parts: Dictionary = {}) -> bool:
 	if not available(class_id):
 		return false
 	cls = class_id
@@ -57,16 +58,15 @@ func build(class_id: String, variant: String = "default") -> bool:
 			lib.detail_ready.connect(func(): lib.apply_to(material), CONNECT_ONE_SHOT)
 	var files := {}
 	for slot in SLOTS:
-		files[slot] = base + "%s/%s.glb" % [slot, variant]
-	files["cape"] = base + "torso/%s_cape.glb" % variant
+		files[slot] = _first_existing(base + slot, [str(parts.get(slot, variant)), "default"])
+	files["cape"] = _first_existing(base + "torso", [variant + "_cape", "default_cape"])
 	for slot in ["l_shoulder", "r_shoulder"]:
-		if ResourceLoader.exists(base + slot + "/default_boiler.glb"):
-			files[slot + "_boiler"] = base + slot + "/default_boiler.glb"
+		# the copper boilers belong to the standard shoulders of Bastion only
+		if String(files[slot]).ends_with("/default.glb"):
+			files[slot + "_boiler"] = _first_existing(base + slot, ["default_boiler"])
 	for slot: String in files:
 		var path: String = files[slot]
-		if not ResourceLoader.exists(path):
-			path = path.replace(variant, "default")
-		if not ResourceLoader.exists(path):
+		if path.is_empty():
 			continue
 		var src: Node = (load(path) as PackedScene).instantiate()
 		var found := src.find_children("*", "MeshInstance3D", true, false)
@@ -91,6 +91,12 @@ func build(class_id: String, variant: String = "default") -> bool:
 			at.add_child((load(f) as PackedScene).instantiate())
 	_pose_stand()
 	return true
+
+static func _first_existing(dir: String, names: Array) -> String:
+	for n: String in names:
+		if ResourceLoader.exists("%s/%s.glb" % [dir, n]):
+			return "%s/%s.glb" % [dir, n]
+	return ""
 
 func set_colors(primary: Color, secondary: Color, tertiary: Color = Color(0.44, 0.10, 0.11)) -> void:
 	if material == null:

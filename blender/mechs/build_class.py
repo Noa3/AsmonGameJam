@@ -2,6 +2,10 @@
 
 usage: blender/run.sh blender/mechs/build_class.py -- klinge [slot ...]
 Writes game/assets/parts/<class>/..., blender/mechs/<class>.blend and docs/reports/<class>.json
+
+Alternative armour set: `-- klinge:alt1 [slot ...]` takes the eight part functions from klinge_alt1.py and writes
+<slot>/alt1.glb, klinge_alt1.blend and klinge_alt1.json. Skeleton, cape, weapons, loose plates and the trophy mounts stay
+those of the class, so the seats of the mounts must be in the same place.
 """
 import importlib
 import json
@@ -45,16 +49,16 @@ def make(name, fn, mirror=False, sp=None, guards=(), mounts=None, wounds=True):
     return b.to_object()
 
 
-def part_table(mod):
+def part_table(mod, base_mod=None):
     """slot -> (function, mirrored). A module may define its own *_l / *_r versions."""
     def torso(b):
         mod.torso(b)
-        mod.torso_arm_rings(b)
+        getattr(mod, "torso_arm_rings", getattr(base_mod, "torso_arm_rings", None))(b)
     g = lambda n, d: getattr(mod, n, d)
     return {"helm": (mod.helm, False), "torso": (torso, False),
-            "l_shoulder": (g("shoulder_l", mod.shoulder), False), "r_shoulder": (g("shoulder_r", mod.shoulder), True),
-            "l_arm": (g("arm_l", mod.arm), False), "r_arm": (g("arm_r", mod.arm), True),
-            "l_leg": (g("leg_l", mod.leg), False), "r_leg": (g("leg_r", mod.leg), True)}
+            "l_shoulder": (g("shoulder_l", g("shoulder", None)), False), "r_shoulder": (g("shoulder_r", g("shoulder", None)), True),
+            "l_arm": (g("arm_l", g("arm", None)), False), "r_arm": (g("arm_r", g("arm", None)), True),
+            "l_leg": (g("leg_l", g("leg", None)), False), "r_leg": (g("leg_r", g("leg", None)), True)}
 
 
 def cape_weights(ob, sp):
@@ -79,26 +83,34 @@ def cape_weights(ob, sp):
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
-    cls, only = args[0], args[1:]
+    (cls, _, variant), only = args[0].partition(":"), args[1:]
+    variant = variant or "default"
+    alt = variant != "default"
     t0 = time.time()
-    mod, sp = importlib.import_module(cls), RIG.SPECS[cls]
+    base_mod, sp = importlib.import_module(cls), RIG.SPECS[cls]
+    mod = importlib.import_module(f"{cls}_{variant}") if alt else base_mod
     k = sp.height / 5
     RV.reset()
-    mounts = getattr(mod, "mounts", lambda: {})()
+    mounts = getattr(base_mod, "mounts", lambda: {})()     # bones of the shared skeleton
     guards = RIG.guard_zones(sp)
     rig = RIG.build_rig(sp, mounts=mounts)
     reports = []
     base = f"{SH.GAME}/parts/{cls}"
-    for slot, (fn, mir) in part_table(mod).items():
+    for slot, (fn, mir) in part_table(mod, base_mod).items():
         if only and slot not in only:
             continue
-        ob = make(f"{cls}_{slot}_default", fn, mir, sp, guards, mounts)
+        ob = make(f"{cls}_{slot}_{variant}", fn, mir, sp, guards, mounts)
         ob.modifiers.new("rig", "ARMATURE").object = rig
         ob.parent = rig
         SH.bake_ao(ob, dist=.45 * k, lift=.004 * k)
         SH.single_material(ob)
-        SH.export_glb(f"{base}/{slot}/default.glb", [ob], rig)
-        reports.append(SH.report(f"{base}/{slot}/default.glb"))
+        SH.export_glb(f"{base}/{slot}/{variant}.glb", [ob], rig)
+        reports.append(SH.report(f"{base}/{slot}/{variant}.glb"))
+    if alt:
+        if not only:
+            SH.save_blend(f"mechs/{cls}_{variant}")
+        finish(reports, f"{cls}_{variant}", only, t0)
+        return
     if not only or "cape" in only:
         ob = make(f"{cls}_cape_default", mod.cape, sp=sp, wounds=False)
         cape_weights(ob, sp)
@@ -148,9 +160,13 @@ def main():
     if not only:
         SH.export_glb(f"{base}/{cls}_skeleton.glb", [rig], rig)
         SH.save_blend(f"mechs/{cls}")
+    finish(reports, cls, only, t0)
+
+
+def finish(reports, name, only, t0):
     os.makedirs(f"{SH.ROOT}/docs/reports", exist_ok=True)
     if not only:
-        json.dump(reports, open(f"{SH.ROOT}/docs/reports/{cls}.json", "w"), indent=1)
+        json.dump(reports, open(f"{SH.ROOT}/docs/reports/{name}.json", "w"), indent=1)
     for r in reports:
         print("REPORT", r["file"], r["tris"], "tris", r["verts"], "verts", r["bytes"] // 1024, "KB size", r["size"], "minmax z", r["min"][1], r["max"][1], r["used_bones"])
     print("TOTAL tris", sum(r["tris"] for r in reports), "KB", sum(r["bytes"] for r in reports) // 1024, "sec", round(time.time() - t0))

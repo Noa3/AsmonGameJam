@@ -1,6 +1,6 @@
 """Measures the trophy mounts of a player mech in the exported files.
 
-usage: blender/run.sh blender/mechs/check_mounts.py -- klinge [falke bastion]
+usage: blender/run.sh blender/mechs/check_mounts.py -- klinge [falke bastion klinge:alt1]
 The axes of a bone are always at right angles, so they alone prove nothing: a wrong `up` turns the bone away from the
 surface instead. This compares bone +Z and +Y with the seat in the part's mesh, and the bone's place with its surface.
 """
@@ -60,11 +60,12 @@ def first_hit(t, o, d):
 
 bad = 0
 for cls in sys.argv[sys.argv.index("--") + 1:]:
+    cls, _, variant = cls.partition(":")
     k = RIG.SPECS[cls].height / 5
     B = bones(f"{SH.GAME}/parts/{cls}/{cls}_skeleton.glb")
     for slot in RIG.TROPHY_PARENT:
         M = B[f"trophy_mount_{slot}"]
-        t = triangles(f"{SH.GAME}/parts/{cls}/{slot}/default.glb")
+        t = triangles(f"{SH.GAME}/parts/{cls}/{slot}/{variant or 'default'}.glb")
         x, y, z, o = (M[:3, i] for i in range(4))
         hits = [first_hit(t, o + (x * a + y * b) * .07 * k + z * .12 * k, -z) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
         if any(h is None for h in hits):

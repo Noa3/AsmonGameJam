@@ -102,6 +102,28 @@ func _run() -> void:
 	p._on_phase_enter(2)
 	_check(not (p._parts["shield_1_part"] as MeshInstance3D).visible and (p._parts["torso_broken"] as MeshInstance3D).visible, "Paladin phase 2: shield gone, torn armour shown")
 	p.queue_free()
+	# armour sets of the player mechs: single parts can be swapped, missing files fall back to the standard part
+	for cls: String in ["klinge", "falke", "bastion"]:
+		var plain := MechModel.new()
+		root.add_child(plain)
+		_check(plain.build(cls) and plain.meshes.size() >= 9, "%s: eight parts and cape" % cls)
+		var boilers := plain.meshes.keys().filter(func(s: String) -> bool: return s.ends_with("_boiler")).size()
+		_check(boilers == (2 if cls == "bastion" else 0), "%s: %d boilers on the standard shoulders" % [cls, boilers])
+		var odd := MechModel.new()
+		root.add_child(odd)
+		_check(odd.build(cls, "default", {"helm": "no_such_set"}) and (odd.meshes["helm"] as MeshInstance3D).mesh == (plain.meshes["helm"] as MeshInstance3D).mesh, "%s: a missing part falls back to the standard one" % cls)
+		for variant: String in ["alt1", "alt2"]:
+			if not ResourceLoader.exists("res://assets/parts/%s/helm/%s.glb" % [cls, variant]):
+				continue
+			var alt := MechModel.new()
+			root.add_child(alt)
+			_check(alt.build(cls, variant), "%s %s builds" % [cls, variant])
+			for slot in MechModel.SLOTS:
+				_check((alt.meshes[slot] as MeshInstance3D).mesh != (plain.meshes[slot] as MeshInstance3D).mesh, "%s %s: own %s" % [cls, variant, slot])
+			_check(not alt.meshes.has("l_shoulder_boiler"), "%s %s: no copper boilers" % [cls, variant])
+			alt.queue_free()
+		plain.queue_free()
+		odd.queue_free()
 	# Aether core: real model, chained drum, claws break with the armour points, 24 shards
 	var k := AetherCore.new()
 	k.auto_start = false

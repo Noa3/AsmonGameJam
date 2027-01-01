@@ -230,6 +230,14 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - Silk is a second surface (`piece["film"] = True`, material `membrane`); its shader must not get instance uniforms.
 - Far version: hang the one mesh of `_lod1` on the near skeleton and set the same distance on ALL near meshes (`_guests` in `ValleyReview.gd`, option `guests=steam_lancer:5,wasp_drone:6`).
 
+## Alternative armour sets of the player mechs (`alt1`, `alt2`)
+
+- `blender/run.sh blender/mechs/build_class.py -- klinge:alt1 [slot ...]` builds `blender/mechs/klinge_alt1.py` into `parts/klinge/<slot>/alt1.glb`. The module has the
+  same eight functions as the class module (`helm`, `torso`, `shoulder` or `shoulder_l` / `shoulder_r`, ...); skeleton, cape, weapons and loose plates stay shared.
+- Trophy mounts are bones of the shared skeleton: the seats must be in the same place. Check `check_mounts.py -- klinge:alt1` and `connectors.py` (all parts share the loops).
+- Review: `mech=klinge variant=alt1`, single parts `mix=helm:alt1,l_shoulder:alt1`. Game: `MechModel.build(cls, "alt1")` or `build(cls, "default", {"helm": "alt1"})`.
+- Bastion's copper boilers belong to the standard shoulders only.
+
 ## Wrecks of player mechs
 
 `blender/enemies/hulks.py` (ENM-HULK) poses the part functions of a mech module into one static mesh of 15,000 triangles.
