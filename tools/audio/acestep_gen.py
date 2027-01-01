@@ -16,6 +16,12 @@ PROMPTS = {
                 "drums with double kick, gritty analog synth bass, glitchy cyberpunk textures, relentless and ominous, "
                 "no orchestra, no choir, modern mecha boss fight, instrumental",
         bpm=160, keyscale="C minor", duration=64, seed=4242),
+    "boss_v4": dict(
+        caption="aggressive industrial metal with cinematic hybrid score, crisp tight and punchy, heavy chugging distorted "
+                "guitars, blast-beat double kick drums, sharp staccato synth ostinato, gritty sidechained sub bass, "
+                "distorted metallic percussion, shredding guitar lead, cold dark minor key, relentless fast-paced "
+                "boss fight energy, no choir, instrumental",
+        bpm=170, keyscale="E minor", duration=64, seed=2077),
     "boss": dict(
         caption="epic orchestral boss battle, driving taiko and low brass ostinato, aggressive staccato strings, "
                 "choir stabs, dark heroic mecha anime action, intense and relentless, instrumental",
