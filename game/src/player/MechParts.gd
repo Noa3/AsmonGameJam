@@ -9,7 +9,7 @@ extends Node
 ##      arms/shoulders  -> weaker attacks     legs -> slower movement
 ##      torso           -> less max THRUST    helm -> HUD glitches (effect handled by HUD)
 ##  * ÄTHER-GEL (de: "Äther-Gel", en: "Aether Gel"): limited canisters per mission.
-##    Hold the repair button 1.5 s; the most damaged part is restored to INTACT.
+##    Hold the repair button 1.5 s; ONE canister restores ALL parts to INTACT.
 ##    Taking a hit while repairing cancels it without using a canister.
 ##    Canisters refill at checkpoints and between missions.
 ## Whether damage also lowers AP is decided by MechBody.take_damage (AP stays the death pool).
@@ -17,7 +17,7 @@ extends Node
 enum Condition { INTACT, DAMAGED, BROKEN }
 
 signal condition_changed(slot: MechPartData.SlotType, condition: Condition)
-signal repaired(slot: MechPartData.SlotType, gel_left: int)
+signal repaired(gel_left: int)   # one canister repairs ALL parts (Noa)
 signal repair_failed(reason: StringName)   # &"no_gel", &"nothing_to_repair"
 
 const SLOT_COUNT := 8
@@ -132,17 +132,15 @@ func tick(delta: float) -> void:
 		return
 	repair_progress += delta
 	if repair_progress >= repair_time:
-		var slot := worst_slot()
 		repairing = false
 		repair_progress = 0.0
-		if slot < 0:
-			return
-		var before := condition(slot)
-		hp[slot] = MAX_PART_HP
+		for slot in SLOT_COUNT:
+			var before := condition(slot)
+			hp[slot] = MAX_PART_HP
+			if before != Condition.INTACT:
+				condition_changed.emit(slot, Condition.INTACT)
 		gel -= 1
-		if before != Condition.INTACT:
-			condition_changed.emit(slot, Condition.INTACT)
-		repaired.emit(slot, gel)
+		repaired.emit(gel)
 
 func refill_gel() -> void:
 	gel = max_gel

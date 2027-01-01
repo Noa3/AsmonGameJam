@@ -176,12 +176,16 @@ func _run() -> void:
 	pm.external_input = true
 	for i in 100:
 		pp.tick(0.02)
-	_check(pp.gel == 2 and pp.condition(pp.worst_slot() if pp.worst_slot() >= 0 else 0) != null, "repair used one gel (left %d)" % pp.gel)
+	var all_ok := true
+	for sl in MechParts.SLOT_COUNT:
+		all_ok = all_ok and pp.condition(sl) == MechParts.Condition.INTACT
+	_check(pp.gel == 2 and all_ok, "one gel repairs ALL parts (left %d)" % pp.gel)
 	pp.damage_part(MechPartData.SlotType.L_ARM, 10.0)
 	pp.start_repair()
 	pp.damage_part(MechPartData.SlotType.R_ARM, 5.0)
 	_check(not pp.repairing and pp.gel == 2, "hit during repair cancels it without using gel")
 	for i in 2:
+		pp.damage_part(MechPartData.SlotType.TORSO, 20.0)
 		pp.start_repair()
 		for j in 100:
 			pp.tick(0.02)
