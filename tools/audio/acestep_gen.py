@@ -11,6 +11,11 @@ PROMPTS = {
                 "drums, sharp staccato synth ostinato, distorted metallic percussion, dark cold minor key, aggressive, "
                 "tense, AAA game boss fight, trailer impact hits, instrumental",
         bpm=140, keyscale="E minor", duration=64, seed=2077),
+    "boss_v3": dict(
+        caption="dark electronic rock fusion, heavy down-tuned djent guitar riffs, tight palm-muted chugs, crisp punchy live "
+                "drums with double kick, gritty analog synth bass, glitchy cyberpunk textures, relentless and ominous, "
+                "no orchestra, no choir, modern mecha boss fight, instrumental",
+        bpm=160, keyscale="C minor", duration=64, seed=4242),
     "boss": dict(
         caption="epic orchestral boss battle, driving taiko and low brass ostinato, aggressive staccato strings, "
                 "choir stabs, dark heroic mecha anime action, intense and relentless, instrumental",
