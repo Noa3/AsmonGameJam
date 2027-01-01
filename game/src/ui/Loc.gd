@@ -75,6 +75,7 @@ const S := {
 	"SET_HINTS": ["Show tips", "Hinweise anzeigen"],
 	"SET_SUBTITLES": ["Subtitles", "Untertitel"],
 	"SET_FULLSCREEN": ["Fullscreen", "Vollbild"],
+	"SET_RESOLUTION": ["Window size", "Fenstergröße"],
 	"SET_QUALITY": ["Quality", "Qualität"],
 	"SET_RESET_TIPS": ["Show all tips again", "Alle Hinweise erneut zeigen"],
 	"QUALITY_LOW": ["Low", "Niedrig"],
@@ -110,6 +111,10 @@ const S := {
 	"WS_EQUIP": ["Equip", "Ausrüsten"],
 	"WS_NO_BOSS_PARTS": ["No special part for this slot yet. Defeat a boss to earn one.", "Noch kein Spezialteil für diesen Platz. Besiege einen Boss, um eins zu bekommen."],
 	"WS_PICK_SLOT": ["Select a slot", "Wähle einen Platz"],
+	"WS_MECH": ["Mech", "Mech"],
+	"MECH_klinge": ["Klinge · Duelist", "Klinge · Duellantin"],
+	"MECH_falke": ["Falke · Skirmisher", "Falke · Plänklerin"],
+	"MECH_bastion": ["Bastion · Siege tank", "Bastion · Belagerungspanzer"],
 	"MENU_WORKSHOP": ["Workshop", "Werkstatt"],
 	# --- controls
 	"MENU_CONTROLS": ["Controls", "Steuerung"],

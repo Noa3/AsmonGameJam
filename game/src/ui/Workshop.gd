@@ -16,6 +16,7 @@ var _options_box: VBoxContainer
 var _preview_mech: MechBody
 var _pivot: Node3D
 var _first: Button
+var _mech_buttons: Array[Button] = []
 
 func _ready() -> void:
 	Loc.install()
@@ -49,6 +50,7 @@ func _ready() -> void:
 	back.pressed.connect(func(): closed.emit())
 	col.add_child(back)
 	_refresh_slots()
+	_refresh_mech_buttons()
 	_first.call_deferred("grab_focus")
 
 func _sv() -> Node:
@@ -75,6 +77,18 @@ func _build_preview() -> Control:
 	vp.add_child(sun)
 	_pivot = Node3D.new()
 	vp.add_child(_pivot)
+	_spawn_preview()
+	_cam = Camera3D.new()
+	_cam.fov = 38.0
+	vp.add_child(_cam)
+	_frame_camera()
+	return svc
+
+var _cam: Camera3D
+
+func _spawn_preview() -> void:
+	if _preview_mech != null:
+		_preview_mech.queue_free()
 	var cls: Script = Klinge
 	match str(_sv().data.get("mech", "klinge")):
 		"falke": cls = Falke
@@ -83,14 +97,25 @@ func _build_preview() -> Control:
 	_preview_mech.external_input = true
 	_pivot.add_child(_preview_mech)
 	_preview_mech.set_physics_process(false)
-	var cam := Camera3D.new()
-	cam.fov = 38.0
-	vp.add_child(cam)
-	var h := _preview_mech.height_m
-	cam.position = Vector3(0, h * 0.6, h * 1.9)
-	cam.look_at_from_position(cam.position, Vector3(0, h * 0.5, 0))
 	_apply_colors()
-	return svc
+
+func _frame_camera() -> void:
+	var h := _preview_mech.height_m
+	_cam.look_at_from_position(Vector3(0, h * 0.6, h * 1.9), Vector3(0, h * 0.5, 0))
+
+func _set_mech(id: String) -> void:
+	_sv().data["mech"] = id
+	_sv().save_game()
+	_spawn_preview()
+	_frame_camera()
+	_refresh_mech_buttons()
+
+func _refresh_mech_buttons() -> void:
+	var ids := ["klinge", "falke", "bastion"]
+	for i in 3:
+		var on: bool = str(_sv().data.get("mech", "klinge")) == ids[i]
+		_mech_buttons[i].add_theme_color_override("font_color", HudStyle.c_gold() if on else Color(1, 1, 1))
+		_mech_buttons[i].text = ("✓ " if on else "") + Loc.t("MECH_" + ids[i])
 
 func _apply_colors() -> void:
 	var c: Dictionary = _sv().data.get("colors", {})
@@ -119,6 +144,16 @@ func _build_right() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(HudStyle.make_label(Loc.t("WS_MECH"), 26, HudStyle.c_gold()))
+	var mr := HBoxContainer.new()
+	for id in ["klinge", "falke", "bastion"]:
+		var mb := Button.new()
+		UiInput.style_button(mb, 20)
+		mb.custom_minimum_size = Vector2(250, 48)
+		mb.pressed.connect(_set_mech.bind(id))
+		mr.add_child(mb)
+		_mech_buttons.append(mb)
+	v.add_child(mr)
 	_options_box = VBoxContainer.new()
 	_options_box.add_theme_constant_override("separation", 8)
 	v.add_child(_options_box)

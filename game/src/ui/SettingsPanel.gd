@@ -46,6 +46,10 @@ func _rebuild() -> void:
 	_row_check(Loc.t("SET_HINTS"), s.hints_enabled, func(b: bool): s.set_option(&"hints_enabled", b))
 	_row_check(Loc.t("SET_SUBTITLES"), s.subtitles, func(b: bool): s.set_option(&"subtitles", b))
 	_row_check(Loc.t("SET_FULLSCREEN"), s.fullscreen, func(b: bool): s.set_option(&"fullscreen", b))
+	var res_names: Array = []
+	for r: Vector2i in s.RESOLUTIONS:
+		res_names.append("%d × %d" % [r.x, r.y])
+	_row_option(Loc.t("SET_RESOLUTION"), res_names, s.resolution, func(i: int): s.set_option(&"resolution", i))
 	_row_option(Loc.t("SET_QUALITY"), [Loc.t("QUALITY_LOW"), Loc.t("QUALITY_MEDIUM"), Loc.t("QUALITY_HIGH"), Loc.t("QUALITY_ULTRA")], s.quality, func(i: int): s.set_option(&"quality", i))
 	var ctrl := Button.new()
 	ctrl.text = Loc.t("MENU_CONTROLS")

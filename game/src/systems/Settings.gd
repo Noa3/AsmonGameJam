@@ -5,6 +5,7 @@ extends Node
 signal changed(key: StringName)
 
 const PATH := "user://settings.cfg"
+const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const QUALITY_SCALE := [0.67, 0.83, 1.0, 1.0]
 
 var path: String = PATH
@@ -19,6 +20,7 @@ var hints_enabled: bool = true
 var subtitles: bool = true
 var fullscreen: bool = false
 var quality: int = 2
+var resolution: int = 2             ## index into RESOLUTIONS (windowed mode only)
 var hints_seen: Array = []
 var bindings: Dictionary = {}       ## Remap.serialize() of user changes, empty = defaults
 
@@ -46,6 +48,7 @@ func load_settings() -> void:
 	subtitles = cf.get_value("ui", "subtitles", subtitles)
 	fullscreen = cf.get_value("video", "fullscreen", fullscreen)
 	quality = clampi(cf.get_value("video", "quality", quality), 0, 3)
+	resolution = clampi(cf.get_value("video", "resolution", resolution), 0, RESOLUTIONS.size() - 1)
 	hints_seen = cf.get_value("ui", "hints_seen", hints_seen)
 	bindings = cf.get_value("input", "bindings", bindings)
 
@@ -62,6 +65,7 @@ func save_settings() -> void:
 	cf.set_value("ui", "subtitles", subtitles)
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("video", "quality", quality)
+	cf.set_value("video", "resolution", resolution)
 	cf.set_value("ui", "hints_seen", hints_seen)
 	cf.set_value("input", "bindings", bindings)
 	cf.save(path)
@@ -83,6 +87,8 @@ func apply_all() -> void:
 		win.scaling_3d_scale = QUALITY_SCALE[quality]
 		if DisplayServer.get_name() != "headless":
 			win.mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
+			if not fullscreen and win.size != RESOLUTIONS[resolution]:
+				win.size = RESOLUTIONS[resolution]
 
 func _set_bus(bus: StringName, linear: float) -> void:
 	var idx := AudioServer.get_bus_index(bus)
