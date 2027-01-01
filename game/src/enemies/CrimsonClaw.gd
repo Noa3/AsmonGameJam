@@ -10,7 +10,7 @@ func _init() -> void:
 	boss_name = "CRIMSON CLAW"
 	boss_subtitle = "Commander of the Thirteenth Strike"
 	max_ap = 1700
-	height_m = 6.5
+	height_m = 5.5
 	move_speed = 8.5
 	stop_distance = 3.5
 	phase_thresholds = []
@@ -33,7 +33,23 @@ func _attack_defs(_p: int) -> Array[Dictionary]:
 			"recover": 0.9, "weight": 1.5, "wind": 0.0, "strike": 0.0},
 	]
 
+const MODEL := "res://assets/models/enemies/crimson_claw.glb"
+
 func _build_visuals() -> void:
+	if _load_model(MODEL, 1.1, {
+			&"right_arm": ["arm_r", "claws_r"], &"left_arm": ["arm_l", "claws_l"],
+			&"legs": ["leg_l", "leg_r"], &"eyes": ["head", "horns"], &"torso": ["torso"]},
+			{&"right_arm": "upper_arm.R", &"left_arm": "upper_arm.L"}):
+		return
+	_build_placeholder()
+
+## Damage state when the partner falls: torn-open parts (the model's `_broken` versions).
+func enrage() -> void:
+	super()
+	for p in ["torso", "claws_r", "horns", "tail"]:
+		show_broken(p, true)
+
+func _build_placeholder() -> void:
 	var red := Color(0.6, 0.08, 0.1)
 	var dark := Color(0.15, 0.1, 0.12)
 	var bone := Color(0.85, 0.8, 0.7)
