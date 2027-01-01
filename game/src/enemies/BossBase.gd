@@ -399,7 +399,7 @@ func _tick_hits(d: Dictionary) -> void:
 			_deal_damage(d)
 		if String(d["kind"]) == "stomp":
 			_spawn_shockwave(float(d["reach"]))
-		get_tree().call_group(&"mech_camera", &"shake", 0.25, 0.25)
+		CinematicCamera.shake(get_tree(), 0.25, 0.25)
 
 func _end_attack() -> void:
 	velocity.x = 0.0
@@ -524,7 +524,7 @@ func notify_parried() -> bool:
 		return false
 	TimeScaleFX.hitstop(get_tree(), 0.09)
 	CinematicCamera.shared(get_tree()).flash(Color(1, 1, 1), 0.15)
-	get_tree().call_group(&"mech_camera", &"shake", 0.3, 0.3)
+	CinematicCamera.shake(get_tree(), 0.3, 0.3)
 	_enter_stagger(1.8)
 	parried.emit()
 	return true
@@ -594,7 +594,7 @@ func begin_entrance() -> void:
 	var idx_handler := func(i: int) -> void:
 		if i == 1:
 			# the roar
-			get_tree().call_group(&"mech_camera", &"shake", 0.5, 0.6)
+			CinematicCamera.shake(get_tree(), 0.5, 0.6)
 			_spawn_shockwave(11.0 * k)
 			cam.flash(Color(1, 0.85, 0.6), 0.2)
 			cam.show_title(boss_name, boss_subtitle, _cs(3.4))
@@ -628,7 +628,7 @@ func _run_phase_change() -> void:
 	_on_phase_enter(phase)   # e.g. shield shatters
 	phase_changed.emit(phase)
 	TimeScaleFX.dip(get_tree(), 0.05, _cs(1.0), _cs(0.35))
-	get_tree().call_group(&"mech_camera", &"shake", 0.6, 0.5)
+	CinematicCamera.shake(get_tree(), 0.6, 0.5)
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color(1, 0.9, 0.7), 0.25)
 	var k := height_m / 6.0
@@ -671,7 +671,7 @@ func _run_finisher() -> void:
 	TimeScaleFX.dip(get_tree(), 0.12, _cs(1.7), _cs(0.5))
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color.WHITE, 0.3)
-	get_tree().call_group(&"mech_camera", &"shake", 0.5, 0.5)
+	CinematicCamera.shake(get_tree(), 0.5, 0.5)
 	var k := height_m / 6.0
 	var away := -_dir_to_player()
 	var start_deg := rad_to_deg(atan2(-away.x, -away.z)) + 180.0
@@ -694,8 +694,10 @@ func _run_finisher() -> void:
 ## Shows the "choose 1 of 2 parts" screen, then emits reward_done. Missions end on reward_done.
 func _offer_reward() -> void:
 	var chosen_id: StringName = &""
-	var scene := get_tree().current_scene if get_tree() != null else null
-	if offer_reward and reward_id != &"" and scene != null and ClassDB.class_exists(&"Node"):
+	var scene := get_tree().current_scene
+	if scene == null:
+		scene = get_tree().root
+	if offer_reward and reward_id != &"":
 		var rc = RewardChoice.open(scene, reward_id)
 		if rc != null:
 			chosen_id = await rc.chosen
@@ -704,7 +706,7 @@ func _offer_reward() -> void:
 func _explode() -> void:
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color(1, 0.9, 0.7), 0.5)
-	get_tree().call_group(&"mech_camera", &"shake", 0.9, 0.8)
+	CinematicCamera.shake(get_tree(), 0.9, 0.8)
 	_visual.visible = false
 	_shatter(_chest(), 26, 1.6)
 	_spawn_shockwave(14.0 * height_m / 6.0)

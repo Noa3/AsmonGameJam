@@ -35,6 +35,14 @@ func _floor() -> StaticBody3D:
 func _run() -> void:
 	await _test_time_scale()
 	await _test_cinematic_camera()
+	var st := root.get_node_or_null("Settings")
+	if st != null:
+		var old: bool = st.motion_comfort
+		st.motion_comfort = true
+		_check(CinematicCamera.comfort_scale(self) < 1.0, "motion comfort lowers boss camera shake")
+		st.motion_comfort = false
+		_check(is_equal_approx(CinematicCamera.comfort_scale(self), 1.0), "normal shake without comfort")
+		st.motion_comfort = old
 	await _test_boss()
 	print("--- %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
