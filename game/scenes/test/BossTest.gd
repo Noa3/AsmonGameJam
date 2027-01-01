@@ -5,7 +5,7 @@ extends Node3D
 
 var mech: MechBody
 var cam: MechCamera
-var boss: IronPaladin
+var boss: BossBase
 var hud: Label
 var bar: ProgressBar
 var bar_name: Label
@@ -51,16 +51,22 @@ func _start_fight() -> void:
 	combat.body = mech
 	mech.add_child(combat)
 	cam.target = mech
-	boss = IronPaladin.new()
+	boss = _make_boss()
 	add_child(boss)
-	boss.global_position = Vector3(0, 0.2, -10)
+	boss.global_position = _boss_position()
 	boss.defeated.connect(_on_defeated)
 	boss.phase_changed.connect(func(p): banner.text = "PHASE %d" % p; get_tree().create_timer(1.5, true, false, true).timeout.connect(func(): banner.text = ""))
 	if banner != null:
 		banner.text = ""
 
+func _make_boss() -> BossBase:
+	return IronPaladin.new()
+
+func _boss_position() -> Vector3:
+	return Vector3(0, 0.2, -10)
+
 func _on_defeated(_id: StringName) -> void:
-	banner.text = "IRON PALADIN DEFEATED"
+	banner.text = boss.boss_name + " DEFEATED"
 	_over = true
 
 func _build_world() -> void:
@@ -111,7 +117,7 @@ func _process(_delta: float) -> void:
 		return
 	if is_instance_valid(boss) and boss.state != BossBase.State.DORMANT and boss.state != BossBase.State.DEAD:
 		if Input.is_key_pressed(KEY_F6) and boss.phase == 1 and boss.state == BossBase.State.CHASE:
-			boss.ap = boss.max_ap * 0.51
+			boss.ap = boss.max_ap * boss.phase_thresholds[0] + 10.0
 		if Input.is_key_pressed(KEY_F7) and boss.state == BossBase.State.CHASE:
 			boss.ap = boss.max_ap * 0.05
 	if is_instance_valid(boss):
