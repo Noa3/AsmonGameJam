@@ -13,7 +13,11 @@ signal landed(impact_speed: float)
 # ---- class stats (set in _configure) ----
 var mech_name: StringName = &"Mech"
 var height_m: float = 5.0
-var placeholder_color: Color = Color(0.6, 0.6, 0.65)
+## Player colours: metallic ivory with gold (Noa's decision); the player can recolour later.
+var primary_color: Color = Color(0.93, 0.89, 0.78)
+var accent_color: Color = Color(0.85, 0.66, 0.2)
+var _primary_mat: StandardMaterial3D
+var _accent_mat: StandardMaterial3D
 var run_speed: float = 9.0
 var glide_speed: float = 22.0
 var max_boost_speed: float = 40.0   ## GDD §6.2 feel target
@@ -191,6 +195,15 @@ func _after_move(vy_before: float) -> void:
 		landed.emit(maxf(0.0, -vy_before))
 		_set_state(State.LAND)
 
+## Player recolouring. Later this drives the mech_part shader parameters instead.
+func set_colors(primary: Color, accent: Color) -> void:
+	primary_color = primary
+	accent_color = accent
+	if _primary_mat != null:
+		_primary_mat.albedo_color = primary
+	if _accent_mat != null:
+		_accent_mat.albedo_color = accent
+
 # ---------------------------------------------------------------- placeholder visuals
 func _build_placeholder() -> void:
 	if has_node("Visual"):
@@ -207,9 +220,10 @@ func _build_placeholder() -> void:
 	vis.name = "Visual"
 	add_child(vis)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = placeholder_color
-	mat.metallic = 0.6
-	mat.roughness = 0.5
+	mat.albedo_color = primary_color
+	mat.metallic = 0.85
+	mat.roughness = 0.35
+	_primary_mat = mat
 	var torso := MeshInstance3D.new()
 	var cm := CapsuleMesh.new()
 	cm.radius = body_h * 0.2
@@ -222,17 +236,19 @@ func _build_placeholder() -> void:
 	var bm := BoxMesh.new()
 	bm.size = Vector3(body_h * 0.3, body_h * 0.35, body_h * 0.15)
 	pack.mesh = bm
-	pack.material_override = mat
+	var gmat := StandardMaterial3D.new()
+	gmat.albedo_color = accent_color
+	gmat.metallic = 1.0
+	gmat.roughness = 0.3
+	_accent_mat = gmat
+	pack.material_override = gmat
 	pack.position = Vector3(0, body_h * 0.6, body_h * 0.22)   # back = +Z (forward is -Z)
 	vis.add_child(pack)
 	var nose := MeshInstance3D.new()           # shows facing direction
 	var nm := BoxMesh.new()
 	nm.size = Vector3(body_h * 0.12, body_h * 0.08, body_h * 0.2)
 	nose.mesh = nm
-	var nmat := StandardMaterial3D.new()
-	nmat.albedo_color = Color(0.3, 0.9, 1.0)
-	nmat.emission_enabled = true
-	nmat.emission = Color(0.3, 0.9, 1.0)
-	nose.material_override = nmat
+	nmat.albedo_color = accent_color
+	nose.material_override = gmat
 	nose.position = Vector3(0, body_h * 0.82, -body_h * 0.2)
 	vis.add_child(nose)

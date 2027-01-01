@@ -5,7 +5,6 @@ extends MechBody
 func _configure() -> void:
 	mech_name = &"Bastion"
 	height_m = 9.0
-	placeholder_color = Color(0.45, 0.5, 0.42)
 	run_speed = 7.0
 	glide_speed = 12.0
 	max_boost_speed = 18.0
