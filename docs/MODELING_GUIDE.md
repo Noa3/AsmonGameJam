@@ -271,6 +271,11 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
   - Coat panels are rows in `COAT` (angles, seams, offset) on the bone `thigh.*`. Rear panels end at 3.15 m to leave room for the bent calf. They still cut the unmoved cape when the leg swings back, as the standard skirt does; shortening them further did not change that.
   - Helpers for other sets: `rope()` (three strands), `carabiner()`, `scallop()`, `sheet()` (leather, cloth, tar cloth), `bleach()` (pale salt edge through `COLOR.g`), `burns()` (line burns).
   - Leather below a steel lame must not be `armour`, or a tear opens both and shows the sky.
+- **Bastion `alt2`, Anvil loot** (`bastion_alt2.py`): refitted parts of the Forge Colossus; polygon tools from `bastion_alt1.py`, chain, hook, rivet and web from `colossus.py`.
+  - Black iron, castings, steel and chalk are fixed colours; ivory, gold and cloth stay recolourable (about half of the visible surface with the mantle). Keep that share when plates change.
+  - `loot()` / `lsheet()` are `armour()` / `sheet()` with the broad riveted iron border of the Colossus. Large solid castings use `gun`, not `iron`: the rarity rim turns iron undersides blue.
+  - Workshop traces for other sets: `odd` (bolts that do not match), `weld_on`, `chalk`, `numerals`, `filed`, `wedge`, `tongue` (bent bracket), `slag`, `drip`, `mud`.
+  - The left anvil is turned 11 degrees to the rear for the raised shield. In the heavy swing (upper arm -125 degrees) the right upper arm cuts shoulder plate and anvil foot; the horns stay free.
 
 ## Siege cannon and catwalk turret (`blender/enemies/guns.py`, `siegegun.py`, `vulture.py`, helpers in `gunkit.py`)
 
