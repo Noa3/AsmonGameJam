@@ -9,7 +9,7 @@ from charkit import (A, both, box, curve, face_normals, folds, frame, gauss, gri
                      spline, sstep, strip, tube, unit)
 from kite_body import BRASS, GUN, SILVER, arm_s, arm_w, buckle_at, fw, orient, torso_w
 
-RED, RED_DK, RED_LT, LINING, RIB, RIB_DK = "#cf2836", "#a81a26", "#e2413a", "#8c1420", "#b01d28", "#7c101c"
+RED, RED_DK, RED_LT, LINING, RIB, RIB_DK = "#bb2c31", "#93222a", "#d23c38", "#64121c", "#a3262d", "#6c151d"
 STRAP, STRAP_DK, TAPE = "#45434a", "#2c2b31", "#1b1a20"
 
 SEC = curve([  # height at the side, half width, front, back, centre forward
@@ -32,6 +32,7 @@ def surf(a, z, x_front=None):
     x, f = rx * s * q, c + np.where(k >= 0, rf, rb) * k * q
     f = f + np.where(k > 0, .016 * np.exp(-((x - .085) / .05) ** 2 - ((z - 1.285) / .06) ** 2), 0)
     drop = sstep(1.38, 1.48, z) * (.050 * np.clip(k, 0, 1) ** .8 - .004 * np.clip(-k, 0, 1))
+    drop = drop + .016 * sstep(.072, .150, np.abs(x)) * sstep(1.36, 1.45, z)          # shoulders slope: neck stays free
     return fw(x, f, z - drop)
 
 
@@ -81,10 +82,12 @@ def body(rig):
     nrm = unit(v - A(0, 0, 1) * v[:, 2:3] - A(0, .003, 0))
     a = np.degrees(np.arctan2(v[:, 0], -v[:, 1]))
     z = v[:, 2]
-    lines = [((74, 1.312), (36, 1.268), .0100, .0052), ((78, 1.270), (40, 1.215), .0110, .0056), ((66, 1.228), (32, 1.178), .0090, .0040),
-             ((110, 1.318), (150, 1.282), .0110, .0050), ((106, 1.275), (158, 1.222), .0120, .0056), ((128, 1.228), (168, 1.190), .0100, .0040),
-             ((34, 1.140), (41, 1.186), .0085, .0046), ((54, 1.140), (64, 1.200), .0095, .0054), ((77, 1.140), (86, 1.196), .0095, .0054), ((98, 1.140), (108, 1.204), .0100, .0054),
-             ((122, 1.140), (130, 1.190), .0095, .0050), ((146, 1.140), (152, 1.196), .0095, .0050), ((168, 1.140), (172, 1.180), .0085, .0044)]
+    lines = [((74, 1.312), (36, 1.268), .0135, .0092), ((78, 1.270), (40, 1.215), .0150, .0105), ((66, 1.228), (32, 1.178), .0125, .0074),
+             ((110, 1.318), (150, 1.282), .0135, .0090), ((106, 1.275), (158, 1.222), .0155, .0105), ((128, 1.228), (168, 1.190), .0130, .0074),
+             ((128, 1.362), (162, 1.302), .0130, .0110), ((136, 1.336), (178, 1.276), .0140, .0115), ((112, 1.362), (130, 1.322), .0120, .0095),
+             ((150, 1.205), (178, 1.152), .0105, .0060), ((96, 1.338), (88, 1.242), .0120, .0078),
+             ((34, 1.140), (41, 1.186), .0110, .0078), ((54, 1.140), (64, 1.200), .0120, .0092), ((77, 1.140), (86, 1.196), .0120, .0092), ((98, 1.140), (108, 1.204), .0125, .0092),
+             ((122, 1.140), (130, 1.190), .0120, .0082), ((146, 1.140), (152, 1.196), .0120, .0082), ((168, 1.140), (172, 1.180), .0105, .0072)]
     k = A(.0029, 1.)                                          # degrees to metres
     d, crease = folds(np.stack([a, z], 1) * k, [(np.array(p) * k, np.array(q) * k, w_, h_) for p, q, w_, h_ in lines])
     d[fixed & (z > 1.3)] = 0
@@ -109,8 +112,8 @@ def collar(v, idx, nc, nr):
     """Stand-up collar from the neck row: outside up, rolled edge, inside down."""
     base = np.array([v[idx(i, nr - 1)] for i in range(nc)])
     k = np.linspace(0, 1, nc)                              # 0 front edge, 1 middle of the back
-    top = np.stack([curve([(0, .126), (.2, .137), (.45, .130), (.7, .092), (1, 0)])(k), -curve([(0, .096), (.2, .060), (.45, .004), (.7, -.060), (1, -.106)])(k),
-                    curve([(0, 1.497), (.2, 1.512), (.45, 1.518), (.7, 1.522), (1, 1.524)])(k)], 1)
+    top = np.stack([curve([(0, .136), (.2, .145), (.45, .135), (.7, .096), (1, 0)])(k), -curve([(0, .104), (.2, .064), (.45, .002), (.7, -.066), (1, -.114)])(k),
+                    curve([(0, 1.504), (.2, 1.521), (.45, 1.531), (.7, 1.536), (1, 1.538)])(k)], 1)
     top[-1, 0] = 0
     out = unit(top - base * A(1, 1, 0) - A(0, 0, 1) * top[:, 2:3] + A(0, 0, .0))
     rows = []
@@ -140,19 +143,19 @@ def jacket(rig):
     uv = np.stack([np.radians(a) * .17, v[:, 2]], 1)
     shade = .35 * sstep(1.17, 1.14, v[:, 2])
     out = []
-    o = piece(v[keep], fo, "toon_cloth", mix(RED, RED_DK, shade[keep]), w[keep], ink=1, resp=.55, uv=uv[keep], crease=.62 * crease[keep])
+    o = piece(v[keep], fo, "toon_softleather", mix(RED, RED_DK, shade[keep]), w[keep], ink=1, resp=.45 * sstep(178, 140, np.abs(a[keep])), uv=uv[keep], crease=.34 * crease[keep])
     if (face_normals(o["v"], o["f"])[3] @ (o["v"][o["f"][3][0]] * A(1, 1, 0))) < 0:
         o["f"] = [q[::-1] for q in o["f"]]
     out.append(both(o, rig, seam=True))
     # lining only where the open front and the hem show it
-    seen = lambda q: (np.abs(a[keep][list(q)]) < 112).all() or (v[keep][list(q), 2] < 1.18).all()
-    i_ = piece(inner[keep] * A(1, 1, 1), [q[::-1] for q in o["f"] if seen(q)], "toon_cloth", LINING, w[keep], ink=0, resp=.2, uv=uv[keep])
+    seen = lambda q: (np.abs(a[keep][list(q)]) < 92).all() or (v[keep][list(q), 2] < 1.18).all()
+    i_ = piece(inner[keep] * A(1, 1, 1), [q[::-1] for q in o["f"] if seen(q)], "toon_softleather", LINING, w[keep], ink=0, resp=.2, uv=uv[keep])
     i_["v"][np.abs(v[keep][:, 0]) < 1e-9, 0] = 0
     out.append(both(i_, rig, seam=True))
     # front edge: folded border between shell and lining
     e = [idx(0, j) for j in range(nr)]
     rim = np.stack([v[e], inner[e]], 1).reshape(-1, 3)
-    r = piece(rim, grid_faces(2, nr), "toon_cloth", RED_DK, np.repeat(w[e], 2, 0), ink=0, resp=.4)
+    r = piece(rim, grid_faces(2, nr), "toon_softleather", RED_DK, np.repeat(w[e], 2, 0), ink=0, resp=.4)
     fn = face_normals(r["v"], r["f"])
     if fn.sum(0)[0] > 0:
         r["f"] = [q[::-1] for q in r["f"]]
@@ -187,11 +190,11 @@ def jacket(rig):
     jn = np.repeat(np.arange(L), nc)
     kk = np.tile(np.linspace(0, 1, nc), L)
     hgt = np.array([0, .18, .40, .62, .82, .96, 1, .96, .62, .18, 0])[jn]
-    cc = mix(RED, RED_DK, np.where(jn < half, .25 * (hgt < .05), .35 + .25 * (1 - hgt)))
+    cc = np.where((jn < half)[:, None], mix(RED, RED_DK, .35 * (1 - hgt) ** 2), mix("#8c1a24", "#4a0c14", sstep(.95, .2, hgt)))
     bw = np.tile(w[[idx(i, nr - 1) for i in range(nc)]], (L, 1))
     lift = (hgt * .55)[:, None]
     cw = bw * (1 - lift) + rig.chain(["collar_l"], np.ones(len(cv))) * lift * sstep(.95, .5, kk)[:, None] + rig.one("UpperChest") * lift * (1 - sstep(.95, .5, kk))[:, None]
-    out.append(both(piece(cv, f, "toon_cloth", cc, cw, ink=1, resp=.55, uv=np.stack([kk * .24, hgt * .09], 1), smooth=60), rig, seam=True))
+    out.append(both(piece(cv, f, "toon_softleather", cc, cw, ink=1, resp=.35, uv=np.stack([kk * .24, hgt * .09], 1), smooth=60), rig, seam=True))
 
     # ---- zip: tape and teeth along the front edge and up the collar
     zp = [v[idx(0, j)] for j in range(0, nr)] + [lay[j][0] for j in range(1, half)] + [top[0]]
@@ -211,24 +214,24 @@ def jacket(rig):
     def zw(s_):
         W = np.stack([np.interp(s_, L_, wz[:, b]) for b in range(wz.shape[1])], 1)
         return W / W.sum(1, keepdims=True)
-    st = np.linspace(.0, L_[-1] - .002, 40)
+    st = np.linspace(.0, L_[-1] - .002, 24)
     p, nn, sd, tg = along(st)
     vv, ff = strip(p + sd * .0035, .0058, nn, .0, .0016)
-    t_ = piece(vv, ff, "toon_cloth", TAPE, zw(np.repeat(st, 4)), ink=.4, smooth=35)
+    t_ = piece(vv, ff, "toon_softleather", TAPE, zw(np.repeat(st, 4)), ink=.4, smooth=35)
     out.append(both(orient(t_), rig))
-    nt = 48
+    nt = 46
     st = np.linspace(.006, L_[-1] - .006, nt)
     p, nn, sd, tg = along(st)
     tv, tf = [], []
     for i in range(nt):
         q = p[i] + sd[i] * .0078 + nn[i] * .0008
-        a_, b_, c_ = sd[i] * .0044, tg[i] * .0024, nn[i] * .0030
+        a_, b_, c_ = sd[i] * .0046, tg[i] * .0031, nn[i] * .0022
         bb = len(tv)
         tv += [q - a_ - b_, q + a_ - b_, q + a_ + b_, q - a_ + b_, q - a_ * .8 - b_ * .8 + c_, q + a_ * .7 - b_ * .8 + c_, q + a_ * .7 + b_ * .8 + c_, q - a_ * .8 + b_ * .8 + c_]
-        fs = [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        fs = [(4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6)]
         hand = np.cross(a_, b_) @ c_
         tf += [tuple(bb + x for x in (r_ if hand > 0 else r_[::-1])) for r_ in fs]
-    out.append(both(piece(np.array(tv), tf, "toon_metal", SILVER, zw(np.repeat(st, 8)), ink=0, resp=1, smooth=20, ao=1), rig))
+    out.append(both(piece(np.array(tv), tf, "toon_metal", "#b0b4ba", zw(np.repeat(st, 8)), ink=0, resp=1, smooth=20, ao=1), rig))
     # slider at the hem of her left side, as in the picture
     q, n0, s0 = zin[1], zn[1], side[1]
     M = frame(q + s0 * .008 + n0 * .0038 + A(0, 0, .002), n0, (0, 0, 1))
@@ -239,14 +242,14 @@ def jacket(rig):
         out.append(piece(vv, ff, "toon_metal", c0, rig.one("jacket_l_2"), ink=.5, resp=1, smooth=30))
 
     # ---- hem: ribbed band, closed with a flap and a snap
-    nrib = 28
+    nrib = 20
     h0 = v[[idx(i, 0) for i in range(nc)]]
     path = resample(h0, nrib * 2 + 1)
     cen = A(0, .003, 0)
     on = unit((path - cen) * A(1, 1, 0))
     rows, cs = [], []
     wave = np.where(np.arange(nrib * 2 + 1) % 2 == 0, 1., 0.)
-    flat = np.arange(nrib * 2 + 1) < 11
+    flat = np.arange(nrib * 2 + 1) < 8
     wave = np.where(flat, .75, wave)
     for z_, d, amp in ((.003, -.003, 0), (-.001, .0012, 1), (-.031, .0008, 1), (-.0345, -.003, .3), (-.028, -.0075, 0)):
         rows.append(path + on * (d - .0026 * (1 - wave) * amp)[:, None] + A(0, 0, z_))
@@ -255,7 +258,7 @@ def jacket(rig):
     hv[np.tile(np.arange(len(path)) == len(path) - 1, len(rows)), 0] = 0
     f = grid_faces(len(path), len(rows))
     f.append(tuple(i * len(path) for i in range(len(rows))))
-    hp = piece(hv, f, "toon_cloth", np.concatenate(cs), 0 * hv[:, :1] + rig.one("Spine"), ink=.9, resp=.3, smooth=50)
+    hp = piece(hv, f, "toon_softleather", np.concatenate(cs), 0 * hv[:, :1] + rig.one("Spine"), ink=.9, resp=.3, smooth=50)
     fn = face_normals(hv, f)
     if fn[len(path) + 20] @ on[20] < 0:
         hp["f"] = [x[::-1] for x in hp["f"]]
@@ -280,14 +283,14 @@ def sleeve(rig, v, border, w):
     m = len(border)
     P = sleeve_path()
     L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-    tt = np.concatenate([[.03, .07, .12, .17, .225, .28, .335, .385, .43, .465, .50, .535, .575, .62, .665, .71, .75, .785, .82, .85, .88, .90]])
+    tt = np.array([.03, .08, .15, .24, .34, .44, .53, .61, .69, .76, .82, .862, .892, .905])
     p = np.stack([np.interp(tt * L[-1], L, P[:, k]) for k in range(3)], 1)
     T = unit(np.stack([np.interp(tt * L[-1], L, np.gradient(P, axis=0)[:, k]) for k in range(3)], 1))
     ax0 = unit(A(.93, 0, -.37))
     T[0] = unit(T[0] + ax0)
     eu = A(0, 0, 1.)
-    R = curve([(0, .066, .069), (.07, .066, .068), (.17, .0645, .0645), (.30, .0625, .0610), (.42, .0630, .0605), (.50, .0645, .0615), (.60, .0670, .0650), (.70, .0705, .0690),
-               (.78, .0715, .0705), (.84, .0650, .0640), (.885, .0520, .0510), (.90, .0455, .0445)])
+    R = curve([(0, .066, .069), (.07, .066, .068), (.17, .0640, .0640), (.30, .0614, .0598), (.42, .0614, .0592), (.50, .0636, .0606), (.60, .0690, .0665), (.70, .0755, .0730),
+               (.79, .0800, .0785), (.845, .0780, .0765), (.875, .0690, .0680), (.895, .0540, .0530), (.905, .0455, .0445)])
     # the order of the border runs front-bottom -> back: angle of each border point around the axis
     C = A(.168, .010, 1.386)
     up0 = unit(eu - ax0 * (eu @ ax0))
@@ -314,8 +317,9 @@ def sleeve(rig, v, border, w):
         deg = (np.degrees(a) + 100) % 360 - 100           # -100 .. 260, seam under the arm
         g, e = folds(np.stack([np.full(m, t), deg], 1) * k2, lines)
         g *= sstep(.02, .12, t)
+        g += .0062 * np.sin(a * 8 + 1.3) * sstep(.74, .85, t) * sstep(.905, .875, t)      # gathered above the cuff
         cr.append(e)
-        sag = -.007 * gauss(t - .74, .10) * np.clip(-s, 0, 1)   # cloth hangs under the forearm
+        sag = -.011 * gauss(t - .79, .09) * np.clip(-s, 0, 1)   # cloth hangs under the forearm
         q = p[i] + fr * ((rf + g - sag) * c)[:, None] + up * ((ru + g - sag) * s)[:, None]
         if t < .15:
             q = lerp(ring0 + (p[i] - C), q, sstep(0, .15, t))
@@ -331,15 +335,15 @@ def sleeve(rig, v, border, w):
     k = sstep(0, .16, ss)[:, None]
     W = wr * (1 - k) + wa * k
     col = mix(RED, RED_DK, .30 * sstep(.86, .90, ss))
-    uv = np.stack([np.tile(np.arange(m) / m * .42, len(rows)), ss * L[-1]], 1)
-    out = [orient(piece(sv, f, "toon_cloth", col, W, ink=1, resp=.55, uv=uv, crease=.62 * np.concatenate(cr)))]
+    uv = np.stack([np.tile(.42 * (.5 - np.abs(np.arange(m) / m - .5)), len(rows)), ss * L[-1]], 1)      # mirrored round the arm: no jump in the drawn folds
+    out = [orient(piece(sv, f, "toon_softleather", col, W, ink=1, resp=lerp(.45, .95, sstep(.18, .48, ss)), uv=uv, crease=.34 * np.concatenate(cr)))]
     # seam round the armhole
     sm = np.vstack([ring0, ring0[:1]])
     N = unit(sm - C + ax0 * .05)
     vv, ff = tube(sm + N * .0005, .0016, 4, N, caps=False)
-    out.append(orient(piece(vv, ff, "toon_cloth", RED_DK, np.repeat(np.vstack([w[border], w[border][:1]]), 4, 0), ink=.3, resp=.2)))
+    out.append(orient(piece(vv, ff, "toon_softleather", RED_DK, np.repeat(np.vstack([w[border], w[border][:1]]), 4, 0), ink=.3, resp=.2)))
     # ribbed cuff
-    nr_ = 18
+    nr_ = 13
     i = -1
     up = unit(eu - T[i] * (eu @ T[i]))
     fr = np.cross(up, T[i])
@@ -356,7 +360,7 @@ def sleeve(rig, v, border, w):
     cv = np.concatenate(rw)
     q = (arm_s(cv) - 1.9) / .2
     h = np.clip(q, 0, 1) * .7
-    out.append(orient(piece(cv, grid_faces(nr_ * 2, len(rw), True), "toon_cloth", np.concatenate(cs), rig.mixw([("LeftLowerArm", 1 - h), ("LeftHand", h)]), ink=.9, resp=.3, smooth=50)))
+    out.append(orient(piece(cv, grid_faces(nr_ * 2, len(rw), True), "toon_softleather", np.concatenate(cs), rig.mixw([("LeftLowerArm", 1 - h), ("LeftHand", h)]), ink=.9, resp=.3, smooth=50)))
     return out
 
 
@@ -462,9 +466,9 @@ def trim(rig, C):
     P, N = C.path([front(.118, 1.262), front(.128, 1.235), front(.140, 1.205), front(.150, 1.180)], 20)
     W = C.weights(P)
     vv, ff = strip(P, .0068, N, .0004, .0022)
-    out.append(orient(piece(vv, ff, "toon_cloth", RED_DK, np.repeat(W, 4, 0), ink=.5, smooth=35)))
+    out.append(orient(piece(vv, ff, "toon_softleather", RED_DK, np.repeat(W, 4, 0), ink=.5, smooth=35)))
     vv, ff = strip(P[1:-1] + N[1:-1] * .0026, .0042, N[1:-1], 0, .0006)
-    out.append(orient(piece(vv, ff, "toon_cloth", TAPE, np.repeat(W[1:-1], 4, 0), ink=0, smooth=35)))
+    out.append(orient(piece(vv, ff, "toon_softleather", TAPE, np.repeat(W[1:-1], 4, 0), ink=0, smooth=35)))
     T2 = resample(P, 34)[2:-2]
     N2 = np.stack([np.interp(np.linspace(0, 1, 30), np.linspace(0, 1, 20), N[:, j]) for j in range(3)], 1)
     vv, ff = strip(T2 + N2 * .0036, .0020 * (1 + .5 * (np.arange(30) % 2)), N2)
@@ -510,22 +514,26 @@ def trim(rig, C):
         fs_ = face_normals(vv, side)
         side = [q if (n0 @ (vv[list(q)].mean(0) - cen)) > 0 else q[::-1] for q, n0 in zip(side, fs_)]
         return piece(vv, ff + side, mat, col, arm_w(rig, vv), ink=.8, resp=.8, smooth=45, uv=np.stack([vv[:, 1], vv[:, 2]], 1)), pts.reshape(rows_, cols, 3), nr_.reshape(rows_, cols, 3)
-    p1, g1, n1 = patch(.60, 1.02, .50, .0006, .0085, RED, "toon_cloth", 6, 7)
+    p1, g1, n1 = patch(.60, 1.02, .50, .0006, .0085, RED, "toon_softleather", 6, 7)
     p2, g2, n2 = patch(.44, .64, .60, .0035, .0110, "#34343a", "toon_leather", 4, 7)
     out += [p1, p2]
     # dark pleat in the pocket, stud on the flap
     mid = np.array([g1[j, 3] + n1[j, 3] * .0098 for j in range(1, 6)])
     vv, ff = strip(mid, .0045, n1[1:6, 3], 0, .0004)
-    out.append(piece(vv, ff, "toon_cloth", "#3a0a12", arm_w(rig, vv), ink=0, smooth=30))
+    out.append(piece(vv, ff, "toon_softleather", "#3a0a12", arm_w(rig, vv), ink=0, smooth=30))
     vv, ff = lathe([(.0042, 0), (.0042, .001), (.0028, .0022), (0, .0026)], 8, frame(g2[2, 3] + n2[2, 3] * .0142, n2[2, 3]))
     out.append(piece(vv, ff, "toon_metal", SILVER, arm_w(rig, vv), ink=.3, resp=1, smooth=50))
     # panel seams: beside the zip, yoke and middle of the back
+    back = lambda x_, z_: (A(x_, .8, z_), A(0, -1, 0))
     for rays, n_ in (([front(EDGE_X(z_) + .027, z_) for z_ in (1.405, 1.37, 1.335, 1.30, 1.265, 1.23, 1.195, 1.165, 1.142)], 26),
-                     ([(A(x_, 1, 1.395 - .15 * x_ * x_), A(0, -1, 0)) for x_ in (.002, .04, .08, .12, .145)], 12)):
+                     ([(A(x_, 1, 1.395 - .15 * x_ * x_), A(0, -1, 0)) for x_ in (.002, .04, .08, .12, .145)], 12),
+                     ([back(x_, 1.352 + .30 * x_ * x_) for x_ in np.linspace(0., .115, 7)], 22),          # yoke across the back
+                     ([back(0., z_) for z_ in (1.398, 1.36, 1.31, 1.265, 1.22, 1.175, 1.145)], 18),        # centre back
+                     ([back(.070, z_) for z_ in (1.345, 1.30, 1.26, 1.22, 1.18, 1.145)], 16)):               # back panels
         P, N = C.path(rays, n_)
-        P = P + N * .0012
-        vv, ff = strip(P, .0011, N, .0006)
-        out.append(piece(vv, ff, "toon_cloth", "#7c0f1b", np.repeat(C.weights(P), 2, 0), ink=0))
+        P = P + N * .0016
+        vv, ff = strip(P, .0014, N, .0007)
+        out.append(piece(vv, ff, "toon_softleather", "#7c0f1b", np.repeat(C.weights(P), 2, 0), ink=0))
     return [both(p, rig) for p in out]
 
 

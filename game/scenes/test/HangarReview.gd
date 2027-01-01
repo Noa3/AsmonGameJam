@@ -3,7 +3,7 @@ extends "res://scenes/test/ModelReview.gd"
 ##
 ## tools/review_hangar.sh out=/abs/dir shots=wide,gate   (names of SHOTS, or name:x;y;z:tx;ty;tz in metres)
 ## Options: doors=0..1 (leaves open), ramp=0..1 (ramp down), mechs=klinge,falke,bastion or none, clamps=degrees,
-##          bridge=degrees, props=0, size=1600x900, fov=70
+##          bridge=degrees, props=0, station=0, size=1600x900, fov=70
 ##          room=cargo shows the stern bay with Bastion instead (shots as name:camera:target, ramp=0..1)
 ##          fit=1 prints where a mech cuts through its stand, leak=1 counts pixels that show the outside (doors closed)
 ## Placement and lamp positions are the ones the hub scene can copy (LAMPS, CRADLES).
@@ -35,7 +35,11 @@ const SHOTS := {
 	"bastion": [Vector3(-2.6, 4.2, -7.0), Vector3(-15.6, 5.3, -12.0)],
 	"gallery": [Vector3(-19.6, 6.9, 18.9), Vector3(-5.0, 4.0, -6.0)],
 	"floor": [Vector3(-3.0, 1.7, 3.0), Vector3(-15.0, 2.5, -6.0)],
+	"station": [Vector3(-10.4, 2.6, 15.4), Vector3(-14.3, 2.3, 11.9)],
+	"station_side": [Vector3(-13.9, 2.9, 7.4), Vector3(-14.4, 2.5, 12.0)],
 }
+## Repair station at work in front of Klinge's cradle: the nozzle ends 0.1 m in front of the chest crystal (station=0 leaves it out).
+const STATION := [Vector3(-13.4, 0, 11.85), -90.0]
 
 
 func _ready() -> void:
@@ -82,10 +86,20 @@ func _ready() -> void:
 			await get_tree().process_frame
 		for c: String in CRADLES:
 			_fit(c)
+		if opt.get("station", "1") != "0":
+			var unit := _put("repair_station", STATION[0])
+			unit.rotation.y = deg_to_rad(STATION[1])
+			for i in 3:
+				await get_tree().process_frame
+			for other in ["klinge", "cradle_klinge"]:
+				_crossings(unit, stage.get_node(other))
+			unit.free()
 	if opt.get("props", "1") != "0":
 		for row in PROPS:
 			if ResourceLoader.exists(DIR + "prop_%s.glb" % row[0]):
 				_put("prop_" + row[0], row[1]).rotation.y = deg_to_rad(row[2])
+		if opt.get("station", "1") != "0":
+			_put("repair_station", STATION[0]).rotation.y = deg_to_rad(STATION[1])
 	for mi: MeshInstance3D in stage.find_children("*", "MeshInstance3D", true, false):
 		if mi.material_override == null:
 			mi.set_instance_shader_parameter("part_rarity", 0.0)   # no blue rarity rim on the ship
@@ -174,6 +188,30 @@ func _fit(c: String) -> void:
 			if v.y > pad.position.y and v.y < pad.end.y and v.z > pad.position.z and v.z < pad.end.z:
 				near = minf(near, (pad.position.x - v.x) if n == "clamp_l" else (v.x - pad.end.x))
 		print("SHOT FIT %s %s: %.3f m air between pad and armour" % [c, n, near])
+
+
+## Edges of a prop that cross another model and the other way round.
+func _crossings(a: Node3D, b: Node3D) -> void:
+	var fa := _triangles(a, Transform3D.IDENTITY)
+	var fb := _triangles(b, Transform3D.IDENTITY)
+	var hits := 0
+	var last := Vector3.ZERO
+	for pair: Array in [[fa, fb], [fb, fa]]:
+		var tm := TriangleMesh.new()
+		tm.create_from_faces(pair[1])
+		var f: PackedVector3Array = pair[0]
+		for i in range(0, f.size(), 3):
+			for k in 3:
+				var hit := tm.intersect_segment(f[i + k], f[i + (k + 1) % 3])
+				if not hit.is_empty():
+					hits += 1
+					last = hit.position
+	var near := INF
+	for i in range(0, fa.size(), 3):
+		if fa[i].y > 3.2:
+			for j in range(0, fb.size(), 3):
+				near = minf(near, fa[i].distance_squared_to(fb[j]))
+	print("SHOT FIT %s / %s: %d crossings%s, nearest vertices above 3.2 m: %.3f m" % [a.name, b.name, hits, "" if hits == 0 else " near %s" % last, sqrt(near)])
 
 
 func _triangles(root: Node, inv: Transform3D) -> PackedVector3Array:

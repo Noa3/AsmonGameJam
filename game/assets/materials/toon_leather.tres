@@ -20,5 +20,5 @@ shader_parameter/roughness_base = 0.42
 shader_parameter/flat_ambient = 0.35
 shader_parameter/detail_layer = 2.0
 shader_parameter/detail_tiles = 14.0
-shader_parameter/detail_depth = 0.45
-shader_parameter/detail_tone = 0.1
+shader_parameter/detail_depth = 0.25
+shader_parameter/detail_tone = 0.06

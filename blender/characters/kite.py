@@ -1,6 +1,6 @@
 """KITE, pilot of the three mechs (CHR-KITE, 1.75 m) and her headset (CHR-KITE-HEADSET).
 
-Run: blender/run.sh blender/characters/kite.py [-- fast]
+Run: blender/run.sh blender/characters/kite.py [-- fast | draft]   (fast: no expressions, coarse occlusion; draft: over budget allowed)
 Writes game/assets/models/characters/kite.glb (headset as its own mesh) and kite_headset.glb.
 """
 import json
@@ -59,7 +59,7 @@ def main():
     rep["budget"] = 40000
     rep["parts"] = {m: kit.tris(m) for m in kit.meshes}
     rep["tris_without_headset"] = rep["tris"] - rep["parts"].get("kite_headset", 0)
-    assert rep["tris_without_headset"] <= rep["budget"], rep["tris_without_headset"]
+    assert rep["tris_without_headset"] <= rep["budget"] or "draft" in args, rep["tris_without_headset"]
     crown = FACE.world((0, -8, 146))[0][2]
     assert abs(crown - 1.75) < .01, f"height {crown}"
     out = [rep]

@@ -1,0 +1,57 @@
+[
+ {
+  "file": "game/assets/models/ship/repair_station.glb",
+  "bytes": 1307636,
+  "tris": 7998,
+  "verts": 14911,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [
+   "arm_1",
+   "arm_2",
+   "base",
+   "hose_1",
+   "hose_2",
+   "hose_3",
+   "hose_4",
+   "hose_5",
+   "hose_6",
+   "nozzle",
+   "root"
+  ],
+  "size": [
+   1.105,
+   4.003,
+   2.019
+  ],
+  "min": [
+   -0.525,
+   0.0,
+   -0.404
+  ],
+  "max": [
+   0.58,
+   4.003,
+   1.615
+  ],
+  "used_bones": [
+   "arm_1",
+   "arm_2",
+   "base",
+   "hose_1",
+   "hose_2",
+   "hose_3",
+   "hose_4",
+   "hose_5",
+   "hose_6",
+   "nozzle",
+   "root"
+  ],
+  "budget": 8000,
+  "parts": {
+   "station": 7954,
+   "tank_gel": 44
+  },
+  "flags": []
+ }
+]

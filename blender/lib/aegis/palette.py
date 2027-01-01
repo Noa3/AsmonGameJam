@@ -55,8 +55,9 @@ SURFACES = {
     "oxide":     (37, "paint", "#57292b", "#391a1c", "#8a7f76", "#140c0a", (.46, .76), .10, 1.25, 0, 0),   # Crimson Claw: old red lead
     "cloth_wine": (38, "cloth", "#42191d", "#240d11", "#6a3c3a", "#0e0506", (.78, .95), 0, .10, 0, 3),   # Crimson Claw: cape
     "old_iron":  (39, "soft", "#423c37", "#54301f", "#8b7f70", "#140c08", (.52, .88), .25, .55, 0, 2),   # pitted iron, half rusted
+    "enamel":    (40, "paint", "#19352a", "#10231b", "#7d6a48", "#0a0f0c", (.28, .58), 0, 1.0, 0, 0),   # aged machine enamel, bottle green
 }
-COUNT = 40
+COUNT = 41
 # Colour areas the player can change (model list 4.7a): 1 primary, 2 secondary, 3 tertiary.
 # Only the player material switches recolouring on; enemies use the same ids in fixed colours.
 GROUP = {"ivory": 1, "ivory2": 1, "gold": 2, "filigree": 2, "cloth_red": 3}

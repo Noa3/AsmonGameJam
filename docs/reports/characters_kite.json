@@ -1,10 +1,10 @@
 [
  {
   "file": "game/assets/models/characters/kite.glb",
-  "bytes": 2870956,
-  "tris": 42670,
-  "verts": 35885,
-  "surfaces": 15,
+  "bytes": 2924780,
+  "tris": 42560,
+  "verts": 35998,
+  "surfaces": 16,
   "images": 0,
   "bones": [
    "Chest",
@@ -104,19 +104,19 @@
    "visor"
   ],
   "size": [
-   1.196,
-   1.795,
-   0.369
+   1.198,
+   1.814,
+   0.331
   ],
   "min": [
-   -0.598,
+   -0.599,
    0.0,
-   -0.185
+   -0.157
   ],
   "max": [
-   0.598,
-   1.795,
-   0.184
+   0.599,
+   1.814,
+   0.174
   ],
   "used_bones": [
    "Chest",
@@ -182,9 +182,6 @@
    "hair_back_l_1",
    "hair_back_l_2",
    "hair_back_l_3",
-   "hair_back_r_1",
-   "hair_back_r_2",
-   "hair_back_r_3",
    "hair_bang_1",
    "hair_bang_2",
    "hair_bang_3",
@@ -216,20 +213,20 @@
   ],
   "budget": 40000,
   "parts": {
-   "kite_head": 5008,
-   "kite_hair": 7448,
-   "kite_body": 10944,
-   "kite_jacket": 11362,
-   "kite_gear": 4976,
-   "kite_headset": 2932
+   "kite_head": 5096,
+   "kite_hair": 9090,
+   "kite_body": 10748,
+   "kite_jacket": 9698,
+   "kite_gear": 5052,
+   "kite_headset": 2876
   },
-  "tris_without_headset": 39738
+  "tris_without_headset": 39684
  },
  {
   "file": "game/assets/models/characters/kite_headset.glb",
-  "bytes": 184584,
-  "tris": 2932,
-  "verts": 2373,
+  "bytes": 181528,
+  "tris": 2876,
+  "verts": 2333,
   "surfaces": 2,
   "images": 0,
   "bones": [
@@ -243,19 +240,19 @@
    "visor"
   ],
   "size": [
-   0.314,
-   0.259,
-   0.153
+   0.329,
+   0.271,
+   0.122
   ],
   "min": [
-   -0.157,
-   1.521,
-   -0.054
+   -0.164,
+   1.513,
+   -0.05
   ],
   "max": [
-   0.157,
-   1.779,
-   0.099
+   0.164,
+   1.784,
+   0.072
   ],
   "used_bones": [
    "Head",

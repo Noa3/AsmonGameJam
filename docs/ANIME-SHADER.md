@@ -1,4 +1,7 @@
-# Anime shader for Kite and NPCs
+# Anime shader for Kite and NPCs (old set)
+
+> Superseded by `docs/CHARACTER_SHADING.md`: Kite and NPCs use `toon_part`, `toon_outline` and `toon_filmic`.
+> This set stays only until the intro uses the real model. `AnimeFaceDriver` is still in use.
 
 Only people are anime (GDD §2). Mechs, world and airship stay realistic PBR. Style reference is
 the look of games like Zenless Zone Zero; nothing is copied, the shader is our own.

@@ -1,0 +1,164 @@
+[
+ {
+  "file": "game/assets/models/trophies/tro_hammerschlag.glb",
+  "bytes": 144092,
+  "tris": 1231,
+  "verts": 2107,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.389,
+   0.562,
+   0.13
+  ],
+  "min": [
+   -0.2,
+   -0.278,
+   -0.004
+  ],
+  "max": [
+   0.189,
+   0.284,
+   0.125
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/trophies/tro_aufwind.glb",
+  "bytes": 164136,
+  "tris": 1470,
+  "verts": 2398,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.417,
+   0.576,
+   0.082
+  ],
+  "min": [
+   -0.208,
+   -0.262,
+   -0.004
+  ],
+  "max": [
+   0.208,
+   0.314,
+   0.078
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/trophies/tro_glutklinge.glb",
+  "bytes": 139184,
+  "tris": 1172,
+  "verts": 2036,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.276,
+   0.601,
+   0.086
+  ],
+  "min": [
+   -0.138,
+   -0.252,
+   -0.004
+  ],
+  "max": [
+   0.138,
+   0.349,
+   0.081
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/trophies/tro_kesseldruck.glb",
+  "bytes": 238784,
+  "tris": 1952,
+  "verts": 3519,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.474,
+   0.375,
+   0.068
+  ],
+  "min": [
+   -0.237,
+   -0.203,
+   -0.004
+  ],
+  "max": [
+   0.237,
+   0.172,
+   0.064
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/trophies/tro_funke.glb",
+  "bytes": 264536,
+  "tris": 1980,
+  "verts": 3919,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.349,
+   0.425,
+   0.082
+  ],
+  "min": [
+   -0.175,
+   -0.194,
+   -0.004
+  ],
+  "max": [
+   0.175,
+   0.23,
+   0.078
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/trophies/tro_klingentanz.glb",
+  "bytes": 126620,
+  "tris": 1200,
+  "verts": 1837,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.398,
+   0.386,
+   0.099
+  ],
+  "min": [
+   -0.199,
+   -0.306,
+   -0.004
+  ],
+  "max": [
+   0.199,
+   0.08,
+   0.095
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "flags": []
+ }
+]

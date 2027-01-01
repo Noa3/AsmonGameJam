@@ -19,6 +19,9 @@ const YAW := {"front": 0.0, "q": -30.0, "ql": 35.0, "side": 90.0, "back": 180.0,
 const TROPHIES := {"torso": "tro_kesseldruck", "l_shoulder": "tro_funke", "l_arm": "tro_klingentanz",
 		"r_arm": "tro_glutklinge", "l_leg": "tro_aufwind", "r_leg": "tro_hammerschlag"}
 const TROPHY_DIR := "res://assets/models/trophies/"
+## Turn of a trophy on its seat in degrees, per class and slot. The blades of Klingentanz point down on Klinge, where the
+## pauldron is above them, and up on Falke and Bastion, where the winch and the elbow plates are below.
+const TROPHY_ROLL := {"falke": {"l_arm": 180.0}, "bastion": {"l_arm": 180.0}}
 
 var opt := {}
 var material: ShaderMaterial   # player mechs
@@ -196,13 +199,9 @@ func _pose(sk: Skeleton3D, pose: String) -> void:
 			"forearm.L": Vector3(-50, 0, 0), "forearm.R": Vector3(-38, 0, 0), "thigh.L": Vector3(-38, 0, 0),
 			"shin.L": Vector3(42, 0, 0), "thigh.R": Vector3(26, 0, 0), "shin.R": Vector3(34, 0, 0),
 			"foot.R": Vector3(-22, 0, 0), "spine_upper": Vector3(8, 14, 0), "head": Vector3(-6, -18, 0)}
-	if pose == "relaxed":   # Kite standing: weight on her left leg, relaxed arms, slight contrapposto
-		t = {"Root": Vector3(0, 12, 0), "Hips": Vector3(2, 8, -9), "Spine": Vector3(1, -7, 6), "Chest": Vector3(0, -5, 3), "UpperChest": Vector3(-2, -4, 3),
-			"Neck": Vector3(0, 5, -2), "Head": Vector3(-2, -8, -4),
-			"LeftUpperLeg": Vector3(0, -3, 8), "LeftLowerLeg": Vector3(2, 0, 0), "LeftFoot": Vector3(0, 0, 1),
-			"RightUpperLeg": Vector3(-14, 9, 12), "RightLowerLeg": Vector3(34, 0, 0), "RightFoot": Vector3(-18, 0, -4),
-			"LeftUpperArm": Vector3(4, 0, -31), "LeftLowerArm": Vector3(-8, 0, 0), "LeftHand": Vector3(0, 0, -4),
-			"RightUpperArm": Vector3(-6, 0, 33), "RightLowerArm": Vector3(-38, 0, 0), "RightHand": Vector3(0, 0, 6)}
+	if pose == "relaxed" and sk.find_bone("LeftUpperLeg") >= 0:   # Kite standing, the pose of the game; a mech beside her keeps its stand
+		KitePose.apply_relaxed(sk)
+		t = {}
 	if opt.has("turns"):   # turns=upper_arm.L:40;0;-22,forearm.L:-50;0;0 (degrees about the model's axes)
 		t = {} if pose == "turns" else t
 		for row in str(opt["turns"]).split(","):
@@ -305,6 +304,7 @@ func _show_trophies(sk: Skeleton3D, k: float, cls: String) -> void:
 		at.bone_name = bone
 		var n: Node3D = (load(f) as PackedScene).instantiate()
 		n.name = "trophy_" + slot
+		n.rotation_degrees.z = float(opt.get("roll", TROPHY_ROLL.get(cls, {}).get(slot, 0.0)))
 		n.scale = Vector3.ONE * k
 		at.add_child(n)
 		trophy_nodes.append([cls, slot, n, sk.find_bone(bone)])
@@ -329,10 +329,13 @@ func _trophy_fit() -> void:
 			if p.z < -0.006 * k:
 				behind += 1
 		var hits := 0
-		var where := Vector3.ZERO
+		var own := 0          # the part it sits on, 12 mm above the pad: a neighbouring plate or a bent joint
+		var where := AABB()   # crossings in the space of the trophy, metres as modelled
+		var who := {}
 		for mi: MeshInstance3D in stage.get_node(cls).find_children("*", "MeshInstance3D", true, false):
-			if String(mi.name) == slot or not mi.visible or _under_trophy(mi):
+			if not mi.visible or _under_trophy(mi):
 				continue
+			var mine := String(mi.name) == slot
 			var b := _tri_list(mi)
 			if b.is_empty():
 				continue
@@ -341,10 +344,16 @@ func _trophy_fit() -> void:
 			for i in range(0, a.size(), 3):
 				for c in 3:
 					var hit := tm.intersect_segment(a[i + c], a[i + (c + 1) % 3])
-					if not hit.is_empty():
+					if hit.is_empty() or (mine and (inv * hit.position).z < 0.012 * k):
+						continue
+					if mine:
+						own += 1
+					else:
 						hits += 1
-						where = hit.position
-		print("SHOT TROPHY %s %s: %d edges through other parts%s; deepest %.3f m behind the pad, %d verts deeper than 6 mm" % [cls, root.name, hits, "" if hits == 0 else " near %s" % where, deepest, behind])
+						who[mi.name] = true
+					var at: Vector3 = inv * hit.position / k
+					where = AABB(at, Vector3.ZERO) if hits + own == 1 else where.expand(at)
+		print("SHOT TROPHY %s %s: %d edges through other parts%s, %d through its own part; deepest %.3f m behind the pad, %d verts deeper than 6 mm" % [cls, root.name, hits, "" if hits + own == 0 else " %s at %s .. %s on the trophy" % [who.keys(), where.position, where.end], own, deepest, behind])
 
 
 func _under_trophy(mi: MeshInstance3D) -> bool:

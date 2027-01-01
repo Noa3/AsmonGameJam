@@ -1,0 +1,3623 @@
+[gd_scene load_steps=54 format=3]
+
+[ext_resource type="Script" path="res://scenes/test/FortressReview.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/bridge_approach.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/bridge_end.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/bridge_pylon.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/bridge_ramp.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/bridge_span.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_01.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_02.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_03.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_04.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_05.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_06.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_07.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_08.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/cloud_sea.glb" id="m13"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_10.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_20.glb" id="m15"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_corner_20.glb" id="m16"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_edge_10.glb" id="m17"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_edge_20.glb" id="m18"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_edge_open_10.glb" id="m19"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_edge_open_20.glb" id="m20"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_hatch_20.glb" id="m21"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_lane_20.glb" id="m22"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_lane_open_20.glb" id="m23"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_rail_20.glb" id="m24"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_round_edge.glb" id="m25"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_round_edge_open.glb" id="m26"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_steel_20.glb" id="m27"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_trench_20.glb" id="m28"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/deck_yard_20.glb" id="m29"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/dock_mooring.glb" id="m30"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/finale_floor.glb" id="m31"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/fortress_gate.glb" id="m32"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/keel_a.glb" id="m33"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/keel_b.glb" id="m34"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/keel_c.glb" id="m35"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/lamp_post.glb" id="m36"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/lift_engine.glb" id="m37"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/paving_medallion.glb" id="m38"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/platform_resupply.glb" id="m39"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/platform_step_a.glb" id="m40"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/platform_step_b.glb" id="m41"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/railing_10.glb" id="m42"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/stairs_wide.glb" id="m43"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/tower_anchor.glb" id="m44"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/under_bay_10.glb" id="m45"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/under_bay_20.glb" id="m46"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/under_bay_20_b.glb" id="m47"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/under_edge_20.glb" id="m48"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/wall_battlement_10.glb" id="m49"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/wall_low_10.glb" id="m50"]
+[ext_resource type="PackedScene" path="res://assets/models/mission3/wall_turret.glb" id="m51"]
+
+[node name="FortressReview" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Fortress" type="Node3D" parent="."]
+
+[node name="Underside" type="Node3D" parent="Fortress"]
+
+[node name="Landing" type="Node3D" parent="Fortress"]
+
+[node name="Docks" type="Node3D" parent="Fortress"]
+
+[node name="Towers" type="Node3D" parent="Fortress"]
+
+[node name="Lamps" type="Node3D" parent="Fortress"]
+
+[node name="BridgeChain" type="Node3D" parent="Fortress"]
+
+[node name="Courtyard" type="Node3D" parent="Fortress"]
+
+[node name="Walls" type="Node3D" parent="Fortress"]
+
+[node name="Finale" type="Node3D" parent="Fortress"]
+
+[node name="Clouds" type="Node3D" parent="Fortress"]
+
+[node name="under_bay_20_01" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.05, 35)
+
+[node name="deck_corner_20_01" parent="Fortress/Landing" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0.05, 35)
+
+[node name="under_edge_20_01" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0.05, 35)
+
+[node name="under_edge_20_02" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.05, 35)
+
+[node name="under_bay_20_02" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.05, 15)
+
+[node name="deck_edge_20_01" parent="Fortress/Landing" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0.05, 15)
+
+[node name="under_edge_20_03" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0.05, 15)
+
+[node name="under_bay_10_01" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.05, 0)
+
+[node name="deck_edge_10_01" parent="Fortress/Landing" instance=ExtResource("m17")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0.05, 0)
+
+[node name="under_bay_10_02" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.05, 0)
+
+[node name="deck_edge_10_02" parent="Fortress/Landing" instance=ExtResource("m17")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0.05, 0)
+
+[node name="under_bay_20_03" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.05, -15)
+
+[node name="deck_edge_20_02" parent="Fortress/Landing" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0.05, -15)
+
+[node name="under_edge_20_04" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0.05, -15)
+
+[node name="under_bay_20_04" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.05, -35)
+
+[node name="deck_corner_20_02" parent="Fortress/Landing" instance=ExtResource("m16")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -35, 0.05, -35)
+
+[node name="under_edge_20_05" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -35, 0.05, -35)
+
+[node name="under_edge_20_06" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 0.05, -35)
+
+[node name="under_bay_20_05" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, 35)
+
+[node name="deck_edge_20_03" parent="Fortress/Landing" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, 35)
+
+[node name="under_edge_20_07" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, 35)
+
+[node name="under_bay_20_06" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, 15)
+
+[node name="deck_steel_20_01" parent="Fortress/Landing" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, 15)
+
+[node name="under_bay_10_03" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.05, 0)
+
+[node name="deck_10_01" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.05, 0)
+
+[node name="under_bay_10_04" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.05, 0)
+
+[node name="deck_10_02" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0.05, 0)
+
+[node name="under_bay_20_07" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, -15)
+
+[node name="deck_steel_20_02" parent="Fortress/Landing" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15, 0.05, -15)
+
+[node name="under_bay_20_08" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, -35)
+
+[node name="deck_edge_open_20_01" parent="Fortress/Landing" instance=ExtResource("m20")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15, 0.05, -35)
+
+[node name="under_bay_10_05" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 40)
+
+[node name="deck_edge_10_03" parent="Fortress/Landing" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 40)
+
+[node name="under_bay_10_06" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 30)
+
+[node name="deck_edge_10_04" parent="Fortress/Landing" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 30)
+
+[node name="under_bay_10_07" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 20)
+
+[node name="deck_10_03" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 20)
+
+[node name="under_bay_10_08" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 10)
+
+[node name="deck_10_04" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, 10)
+
+[node name="under_bay_10_09" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="deck_10_05" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="under_bay_10_10" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -10)
+
+[node name="deck_10_06" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -10)
+
+[node name="under_bay_10_11" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -20)
+
+[node name="deck_10_07" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -20)
+
+[node name="under_bay_10_12" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -30)
+
+[node name="deck_edge_open_10_01" parent="Fortress/Landing" instance=ExtResource("m19")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -30)
+
+[node name="under_bay_10_13" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -40)
+
+[node name="deck_edge_open_10_02" parent="Fortress/Landing" instance=ExtResource("m19")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -40)
+
+[node name="under_bay_20_09" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, 35)
+
+[node name="deck_edge_20_04" parent="Fortress/Landing" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, 35)
+
+[node name="under_edge_20_08" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, 35)
+
+[node name="under_bay_20_10" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, 15)
+
+[node name="deck_steel_20_03" parent="Fortress/Landing" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.05, 15)
+
+[node name="under_bay_10_14" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.05, 0)
+
+[node name="deck_10_08" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0.05, 0)
+
+[node name="under_bay_10_15" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.05, 0)
+
+[node name="deck_10_09" parent="Fortress/Landing" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.05, 0)
+
+[node name="under_bay_20_11" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, -15)
+
+[node name="deck_steel_20_04" parent="Fortress/Landing" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, -15)
+
+[node name="under_bay_20_12" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, -35)
+
+[node name="deck_edge_open_20_02" parent="Fortress/Landing" instance=ExtResource("m20")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15, 0.05, -35)
+
+[node name="under_bay_20_13" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.05, 35)
+
+[node name="deck_corner_20_03" parent="Fortress/Landing" instance=ExtResource("m16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.05, 35)
+
+[node name="under_edge_20_09" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0.05, 35)
+
+[node name="under_edge_20_10" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.05, 35)
+
+[node name="under_bay_20_14" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.05, 15)
+
+[node name="deck_edge_20_05" parent="Fortress/Landing" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0.05, 15)
+
+[node name="under_edge_20_11" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0.05, 15)
+
+[node name="under_bay_10_16" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.05, 0)
+
+[node name="deck_edge_10_05" parent="Fortress/Landing" instance=ExtResource("m17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0.05, 0)
+
+[node name="under_bay_10_17" parent="Fortress/Underside" instance=ExtResource("m45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.05, 0)
+
+[node name="deck_edge_10_06" parent="Fortress/Landing" instance=ExtResource("m17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0.05, 0)
+
+[node name="under_bay_20_15" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.05, -15)
+
+[node name="deck_edge_20_06" parent="Fortress/Landing" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0.05, -15)
+
+[node name="under_edge_20_12" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0.05, -15)
+
+[node name="under_bay_20_16" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.05, -35)
+
+[node name="deck_corner_20_04" parent="Fortress/Landing" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0.05, -35)
+
+[node name="under_edge_20_13" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35, 0.05, -35)
+
+[node name="under_edge_20_14" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35, 0.05, -35)
+
+[node name="keel_c_01" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(0.998609, 0, 0.324468, 0, 1.05, 0, -0.324468, 0, 0.998609, 0, -1.05, -2)
+
+[node name="lift_engine_01" parent="Fortress/Underside" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.05, 26)
+
+[node name="under_bay_20_17" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -55)
+
+[node name="deck_corner_20_01" parent="Fortress/Docks" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -55)
+
+[node name="under_edge_20_15" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -55)
+
+[node name="under_edge_20_16" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -55)
+
+[node name="under_bay_20_18" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -75)
+
+[node name="deck_edge_20_01" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -75)
+
+[node name="under_edge_20_17" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -75)
+
+[node name="under_bay_20_19" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -95)
+
+[node name="deck_edge_20_02" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -95)
+
+[node name="under_edge_20_18" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -95)
+
+[node name="under_bay_20_20" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -115)
+
+[node name="deck_edge_20_03" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -115)
+
+[node name="under_edge_20_19" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -115)
+
+[node name="under_bay_20_21" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -135)
+
+[node name="deck_edge_20_04" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -135)
+
+[node name="under_edge_20_20" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -135)
+
+[node name="under_bay_20_22" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -155)
+
+[node name="deck_edge_20_05" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -155)
+
+[node name="under_edge_20_21" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -155)
+
+[node name="under_bay_20_23" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -175)
+
+[node name="deck_edge_20_06" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -175)
+
+[node name="under_edge_20_22" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -175)
+
+[node name="under_bay_20_24" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -195)
+
+[node name="deck_edge_20_07" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -195)
+
+[node name="under_edge_20_23" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -195)
+
+[node name="under_bay_20_25" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -215)
+
+[node name="deck_edge_20_08" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -215)
+
+[node name="under_edge_20_24" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -215)
+
+[node name="under_bay_20_26" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -235)
+
+[node name="deck_corner_20_02" parent="Fortress/Docks" instance=ExtResource("m16")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -100, 0, -235)
+
+[node name="under_edge_20_25" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -100, 0, -235)
+
+[node name="under_edge_20_26" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -100, 0, -235)
+
+[node name="under_bay_20_27" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -55)
+
+[node name="deck_edge_20_09" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -55)
+
+[node name="under_edge_20_27" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -55)
+
+[node name="under_bay_20_28" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -75)
+
+[node name="deck_steel_20_01" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -80, 0, -75)
+
+[node name="under_bay_20_29" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -95)
+
+[node name="deck_20_01" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -95)
+
+[node name="under_bay_20_30" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -115)
+
+[node name="deck_20_02" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -80, 0, -115)
+
+[node name="under_bay_20_31" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -135)
+
+[node name="deck_steel_20_02" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -80, 0, -135)
+
+[node name="under_bay_20_32" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -155)
+
+[node name="deck_20_03" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -80, 0, -155)
+
+[node name="under_bay_20_33" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -175)
+
+[node name="deck_20_04" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -80, 0, -175)
+
+[node name="under_bay_20_34" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -195)
+
+[node name="deck_steel_20_03" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -80, 0, -195)
+
+[node name="under_bay_20_35" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -215)
+
+[node name="deck_steel_20_04" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -80, 0, -215)
+
+[node name="under_bay_20_36" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -235)
+
+[node name="deck_edge_20_10" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -80, 0, -235)
+
+[node name="under_edge_20_28" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -80, 0, -235)
+
+[node name="under_bay_20_37" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -55)
+
+[node name="deck_edge_20_11" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -55)
+
+[node name="under_edge_20_29" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -55)
+
+[node name="under_bay_20_38" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -75)
+
+[node name="deck_rail_20_01" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -75)
+
+[node name="under_bay_20_39" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -95)
+
+[node name="deck_rail_20_02" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -95)
+
+[node name="under_bay_20_40" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -115)
+
+[node name="deck_rail_20_03" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -115)
+
+[node name="under_bay_20_41" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -135)
+
+[node name="deck_rail_20_04" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -135)
+
+[node name="under_bay_20_42" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -155)
+
+[node name="deck_rail_20_05" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -155)
+
+[node name="under_bay_20_43" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -175)
+
+[node name="deck_rail_20_06" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -175)
+
+[node name="under_bay_20_44" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -195)
+
+[node name="deck_rail_20_07" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -195)
+
+[node name="under_bay_20_45" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -215)
+
+[node name="deck_rail_20_08" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -215)
+
+[node name="under_bay_20_46" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -235)
+
+[node name="deck_edge_20_12" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -60, 0, -235)
+
+[node name="under_edge_20_30" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -60, 0, -235)
+
+[node name="under_bay_20_47" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -55)
+
+[node name="deck_20_05" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, -55)
+
+[node name="under_bay_20_48" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -75)
+
+[node name="deck_hatch_20_01" parent="Fortress/Docks" instance=ExtResource("m21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -75)
+
+[node name="under_bay_20_49" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -95)
+
+[node name="deck_20_06" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40, 0, -95)
+
+[node name="under_bay_20_50" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -115)
+
+[node name="deck_trench_20_01" parent="Fortress/Docks" instance=ExtResource("m28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -115)
+
+[node name="under_bay_20_51" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -135)
+
+[node name="deck_20_07" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -135)
+
+[node name="under_bay_20_52" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -155)
+
+[node name="deck_20_08" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, -155)
+
+[node name="under_bay_20_53" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -175)
+
+[node name="deck_20_09" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, 0, -175)
+
+[node name="under_bay_20_54" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -195)
+
+[node name="deck_hatch_20_02" parent="Fortress/Docks" instance=ExtResource("m21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -195)
+
+[node name="under_bay_20_55" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -215)
+
+[node name="deck_20_10" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40, 0, -215)
+
+[node name="under_bay_20_56" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -235)
+
+[node name="deck_edge_20_13" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, 0, -235)
+
+[node name="under_edge_20_31" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, 0, -235)
+
+[node name="under_bay_20_b_01" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -55)
+
+[node name="deck_20_11" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 0, -55)
+
+[node name="under_bay_20_b_02" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -75)
+
+[node name="deck_20_12" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, -75)
+
+[node name="under_bay_20_b_03" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -95)
+
+[node name="deck_20_13" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, -95)
+
+[node name="under_bay_20_b_04" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -115)
+
+[node name="deck_trench_20_02" parent="Fortress/Docks" instance=ExtResource("m28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -115)
+
+[node name="under_bay_20_b_05" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -135)
+
+[node name="deck_20_14" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, -135)
+
+[node name="under_bay_20_b_06" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -155)
+
+[node name="deck_20_15" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, -155)
+
+[node name="under_bay_20_b_07" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -175)
+
+[node name="deck_20_16" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -175)
+
+[node name="under_bay_20_b_08" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -195)
+
+[node name="deck_20_17" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -195)
+
+[node name="under_bay_20_b_09" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -215)
+
+[node name="deck_20_18" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -215)
+
+[node name="under_bay_20_b_10" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -235)
+
+[node name="deck_edge_20_14" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, -235)
+
+[node name="under_edge_20_32" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, -235)
+
+[node name="under_bay_20_57" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -55)
+
+[node name="deck_lane_20_01" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -55)
+
+[node name="under_bay_20_58" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -75)
+
+[node name="deck_lane_20_02" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -75)
+
+[node name="under_bay_20_59" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -95)
+
+[node name="deck_lane_20_03" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -95)
+
+[node name="under_bay_20_60" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -115)
+
+[node name="deck_lane_20_04" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -115)
+
+[node name="under_bay_20_61" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -135)
+
+[node name="deck_lane_20_05" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -135)
+
+[node name="under_bay_20_62" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -155)
+
+[node name="deck_lane_20_06" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -155)
+
+[node name="under_bay_20_63" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -175)
+
+[node name="deck_lane_20_07" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -175)
+
+[node name="under_bay_20_64" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -195)
+
+[node name="deck_lane_20_08" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -195)
+
+[node name="under_bay_20_65" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -215)
+
+[node name="deck_lane_20_09" parent="Fortress/Docks" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -215)
+
+[node name="under_bay_20_66" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -235)
+
+[node name="deck_lane_open_20_01" parent="Fortress/Docks" instance=ExtResource("m23")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -235)
+
+[node name="under_bay_20_67" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -55)
+
+[node name="deck_20_19" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20, 0, -55)
+
+[node name="under_bay_20_68" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -75)
+
+[node name="deck_20_20" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20, 0, -75)
+
+[node name="under_bay_20_69" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -95)
+
+[node name="deck_20_21" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20, 0, -95)
+
+[node name="under_bay_20_70" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -115)
+
+[node name="deck_trench_20_03" parent="Fortress/Docks" instance=ExtResource("m28")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -115)
+
+[node name="under_bay_20_71" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -135)
+
+[node name="deck_20_22" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -135)
+
+[node name="under_bay_20_72" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -155)
+
+[node name="deck_20_23" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -155)
+
+[node name="under_bay_20_73" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -175)
+
+[node name="deck_20_24" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -175)
+
+[node name="under_bay_20_74" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -195)
+
+[node name="deck_hatch_20_03" parent="Fortress/Docks" instance=ExtResource("m21")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -195)
+
+[node name="under_bay_20_75" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -215)
+
+[node name="deck_20_25" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -215)
+
+[node name="under_bay_20_76" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -235)
+
+[node name="deck_edge_20_15" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -235)
+
+[node name="under_edge_20_33" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -235)
+
+[node name="under_bay_20_77" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -55)
+
+[node name="deck_20_26" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40, 0, -55)
+
+[node name="under_bay_20_78" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -75)
+
+[node name="deck_20_27" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40, 0, -75)
+
+[node name="under_bay_20_79" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -95)
+
+[node name="deck_20_28" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -95)
+
+[node name="under_bay_20_80" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -115)
+
+[node name="deck_trench_20_04" parent="Fortress/Docks" instance=ExtResource("m28")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40, 0, -115)
+
+[node name="under_bay_20_81" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -135)
+
+[node name="deck_20_29" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -135)
+
+[node name="under_bay_20_82" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -155)
+
+[node name="deck_hatch_20_04" parent="Fortress/Docks" instance=ExtResource("m21")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -155)
+
+[node name="under_bay_20_83" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -175)
+
+[node name="deck_20_30" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40, 0, -175)
+
+[node name="under_bay_20_84" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -195)
+
+[node name="deck_20_31" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -195)
+
+[node name="under_bay_20_85" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -215)
+
+[node name="deck_20_32" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -215)
+
+[node name="under_bay_20_86" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -235)
+
+[node name="deck_edge_20_16" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40, 0, -235)
+
+[node name="under_edge_20_34" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40, 0, -235)
+
+[node name="under_bay_20_b_11" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -55)
+
+[node name="deck_edge_20_17" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -55)
+
+[node name="under_edge_20_35" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -55)
+
+[node name="under_bay_20_b_12" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -75)
+
+[node name="deck_rail_20_09" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -75)
+
+[node name="under_bay_20_b_13" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -95)
+
+[node name="deck_rail_20_10" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -95)
+
+[node name="under_bay_20_b_14" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -115)
+
+[node name="deck_rail_20_11" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -115)
+
+[node name="under_bay_20_b_15" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -135)
+
+[node name="deck_rail_20_12" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -135)
+
+[node name="under_bay_20_b_16" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -155)
+
+[node name="deck_rail_20_13" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -155)
+
+[node name="under_bay_20_b_17" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -175)
+
+[node name="deck_rail_20_14" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -175)
+
+[node name="under_bay_20_b_18" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -195)
+
+[node name="deck_rail_20_15" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -195)
+
+[node name="under_bay_20_b_19" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -215)
+
+[node name="deck_rail_20_16" parent="Fortress/Docks" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -215)
+
+[node name="under_bay_20_b_20" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -235)
+
+[node name="deck_edge_20_18" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 60, 0, -235)
+
+[node name="under_edge_20_36" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 60, 0, -235)
+
+[node name="under_bay_20_87" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -55)
+
+[node name="deck_edge_20_19" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -55)
+
+[node name="under_edge_20_37" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -55)
+
+[node name="under_bay_20_88" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -75)
+
+[node name="deck_steel_20_05" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80, 0, -75)
+
+[node name="under_bay_20_89" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -95)
+
+[node name="deck_20_33" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80, 0, -95)
+
+[node name="under_bay_20_90" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -115)
+
+[node name="deck_20_34" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 80, 0, -115)
+
+[node name="under_bay_20_91" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -135)
+
+[node name="deck_steel_20_06" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80, 0, -135)
+
+[node name="under_bay_20_92" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -155)
+
+[node name="deck_20_35" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 80, 0, -155)
+
+[node name="under_bay_20_93" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -175)
+
+[node name="deck_20_36" parent="Fortress/Docks" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 80, 0, -175)
+
+[node name="under_bay_20_94" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -195)
+
+[node name="deck_steel_20_07" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80, 0, -195)
+
+[node name="under_bay_20_95" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -215)
+
+[node name="deck_steel_20_08" parent="Fortress/Docks" instance=ExtResource("m27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80, 0, -215)
+
+[node name="under_bay_20_96" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -235)
+
+[node name="deck_edge_20_20" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 80, 0, -235)
+
+[node name="under_edge_20_38" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 80, 0, -235)
+
+[node name="under_bay_20_97" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -55)
+
+[node name="deck_corner_20_03" parent="Fortress/Docks" instance=ExtResource("m16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -55)
+
+[node name="under_edge_20_39" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -55)
+
+[node name="under_edge_20_40" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -55)
+
+[node name="under_bay_20_98" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -75)
+
+[node name="deck_edge_20_21" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -75)
+
+[node name="under_edge_20_41" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -75)
+
+[node name="under_bay_20_99" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -95)
+
+[node name="deck_edge_20_22" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -95)
+
+[node name="under_edge_20_42" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -95)
+
+[node name="under_bay_20_100" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -115)
+
+[node name="deck_edge_20_23" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -115)
+
+[node name="under_edge_20_43" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -115)
+
+[node name="under_bay_20_101" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -135)
+
+[node name="deck_edge_20_24" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -135)
+
+[node name="under_edge_20_44" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -135)
+
+[node name="under_bay_20_102" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -155)
+
+[node name="deck_edge_20_25" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -155)
+
+[node name="under_edge_20_45" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -155)
+
+[node name="under_bay_20_103" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -175)
+
+[node name="deck_edge_20_26" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -175)
+
+[node name="under_edge_20_46" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -175)
+
+[node name="under_bay_20_104" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -195)
+
+[node name="deck_edge_20_27" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -195)
+
+[node name="under_edge_20_47" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -195)
+
+[node name="under_bay_20_105" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -215)
+
+[node name="deck_edge_20_28" parent="Fortress/Docks" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -215)
+
+[node name="under_edge_20_48" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -215)
+
+[node name="under_bay_20_106" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -235)
+
+[node name="deck_corner_20_04" parent="Fortress/Docks" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -235)
+
+[node name="under_edge_20_49" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100, 0, -235)
+
+[node name="under_edge_20_50" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 100, 0, -235)
+
+[node name="tower_anchor_01" parent="Fortress/Towers" instance=ExtResource("m44")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82, 0, -70)
+
+[node name="tower_anchor_02" parent="Fortress/Towers" instance=ExtResource("m44")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 82, 0, -70)
+
+[node name="tower_anchor_03" parent="Fortress/Towers" instance=ExtResource("m44")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -82, 0, -135)
+
+[node name="tower_anchor_04" parent="Fortress/Towers" instance=ExtResource("m44")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, 82, 0, -135)
+
+[node name="tower_anchor_05" parent="Fortress/Towers" instance=ExtResource("m44")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -82, 0, -205)
+
+[node name="tower_anchor_06" parent="Fortress/Towers" instance=ExtResource("m44")]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, 82, 0, -205)
+
+[node name="dock_mooring_01" parent="Fortress/Docks" instance=ExtResource("m30")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -113, 0, -95)
+
+[node name="dock_mooring_02" parent="Fortress/Docks" instance=ExtResource("m30")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 113, 0, -170)
+
+[node name="keel_b_01" parent="Fortress/Underside" instance=ExtResource("m34")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 0, -1.1, -150)
+
+[node name="keel_a_01" parent="Fortress/Underside" instance=ExtResource("m33")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 0, -1.1, -208)
+
+[node name="keel_a_02" parent="Fortress/Underside" instance=ExtResource("m33")]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, -66, -1.1, -190)
+
+[node name="keel_a_03" parent="Fortress/Underside" instance=ExtResource("m33")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 66, -1.1, -190)
+
+[node name="keel_c_02" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -60, -1.1, -82)
+
+[node name="keel_c_03" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(-0.845723, 0, -0.307818, 0, 0.9, 0, 0.307818, 0, -0.845723, 72, -1.1, -86)
+
+[node name="lift_engine_02" parent="Fortress/Underside" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -86)
+
+[node name="lamp_post_01" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96, 0, -75)
+
+[node name="lamp_post_02" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, -75)
+
+[node name="lamp_post_03" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96, 0, -115)
+
+[node name="lamp_post_04" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, -115)
+
+[node name="lamp_post_05" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96, 0, -160)
+
+[node name="lamp_post_06" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, -160)
+
+[node name="lamp_post_07" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96, 0, -200)
+
+[node name="lamp_post_08" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, -200)
+
+[node name="platform_resupply_01" parent="Fortress/BridgeChain" instance=ExtResource("m39")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -288)
+
+[node name="keel_c_04" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 4, -1.1, -300)
+
+[node name="lift_engine_03" parent="Fortress/Underside" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -280)
+
+[node name="lamp_post_09" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -273)
+
+[node name="lamp_post_10" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -273)
+
+[node name="bridge_span_01" parent="Fortress/BridgeChain" instance=ExtResource("m4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250.5)
+
+[node name="bridge_pylon_01" parent="Fortress/Underside" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250.5)
+
+[node name="bridge_ramp_01" parent="Fortress/BridgeChain" instance=ExtResource("m3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -327.75)
+
+[node name="bridge_pylon_02" parent="Fortress/Underside" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -327.75)
+
+[node name="platform_step_a_01" parent="Fortress/BridgeChain" instance=ExtResource("m40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -362)
+
+[node name="keel_c_05" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(-0.906023, 0, -0.159756, 0, 0.92, 0, 0.159756, 0, -0.906023, 0, 4.9, -362)
+
+[node name="bridge_ramp_02" parent="Fortress/BridgeChain" instance=ExtResource("m3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 6, -395.25)
+
+[node name="bridge_pylon_03" parent="Fortress/Underside" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -395.25)
+
+[node name="platform_step_b_01" parent="Fortress/BridgeChain" instance=ExtResource("m41")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -423)
+
+[node name="keel_c_06" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(0.837954, 0, -0.058595, 0, 0.84, 0, 0.058595, 0, 0.837954, 2, -1.1, -423)
+
+[node name="bridge_span_02" parent="Fortress/BridgeChain" instance=ExtResource("m4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -450.5)
+
+[node name="bridge_pylon_04" parent="Fortress/Underside" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -450.5)
+
+[node name="under_bay_20_107" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -470)
+
+[node name="deck_corner_20_01" parent="Fortress/Courtyard" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -470)
+
+[node name="under_edge_20_51" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -470)
+
+[node name="under_edge_20_52" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -470)
+
+[node name="under_bay_20_108" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -490)
+
+[node name="deck_edge_20_01" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -490)
+
+[node name="under_edge_20_53" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -490)
+
+[node name="under_bay_20_109" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -510)
+
+[node name="deck_edge_20_02" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -510)
+
+[node name="under_edge_20_54" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -510)
+
+[node name="under_bay_20_110" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -530)
+
+[node name="deck_edge_20_03" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -530)
+
+[node name="under_edge_20_55" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -530)
+
+[node name="under_bay_20_111" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -550)
+
+[node name="deck_edge_20_04" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -550)
+
+[node name="under_edge_20_56" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -550)
+
+[node name="under_bay_20_112" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -570)
+
+[node name="deck_edge_20_05" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -570)
+
+[node name="under_edge_20_57" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -570)
+
+[node name="under_bay_20_113" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -590)
+
+[node name="deck_edge_20_06" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -590)
+
+[node name="under_edge_20_58" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -590)
+
+[node name="under_bay_20_114" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -610)
+
+[node name="deck_edge_20_07" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -610)
+
+[node name="under_edge_20_59" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -610)
+
+[node name="under_bay_20_115" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -630)
+
+[node name="deck_edge_20_08" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -630)
+
+[node name="under_edge_20_60" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -630)
+
+[node name="under_bay_20_116" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -650)
+
+[node name="deck_corner_20_02" parent="Fortress/Courtyard" instance=ExtResource("m16")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -90, 0, -650)
+
+[node name="under_edge_20_61" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -90, 0, -650)
+
+[node name="under_edge_20_62" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -90, 0, -650)
+
+[node name="under_bay_20_117" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -470)
+
+[node name="deck_edge_20_09" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -470)
+
+[node name="under_edge_20_63" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -470)
+
+[node name="under_bay_20_118" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -490)
+
+[node name="deck_20_01" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -70, 0, -490)
+
+[node name="under_bay_20_119" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -510)
+
+[node name="deck_steel_20_01" parent="Fortress/Courtyard" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -510)
+
+[node name="under_bay_20_120" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -530)
+
+[node name="deck_20_02" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -70, 0, -530)
+
+[node name="under_bay_20_121" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -550)
+
+[node name="deck_20_03" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -550)
+
+[node name="under_bay_20_122" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -570)
+
+[node name="deck_20_04" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -570)
+
+[node name="under_bay_20_123" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -590)
+
+[node name="deck_20_05" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -70, 0, -590)
+
+[node name="under_bay_20_124" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -610)
+
+[node name="deck_steel_20_02" parent="Fortress/Courtyard" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -610)
+
+[node name="under_bay_20_125" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -630)
+
+[node name="deck_20_06" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -70, 0, -630)
+
+[node name="under_bay_20_126" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -650)
+
+[node name="deck_edge_20_10" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -70, 0, -650)
+
+[node name="under_edge_20_64" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -70, 0, -650)
+
+[node name="under_bay_20_127" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -470)
+
+[node name="deck_edge_20_11" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -470)
+
+[node name="under_edge_20_65" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -470)
+
+[node name="under_bay_20_128" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -490)
+
+[node name="deck_yard_20_01" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -490)
+
+[node name="under_bay_20_129" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -510)
+
+[node name="deck_yard_20_02" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -50, 0, -510)
+
+[node name="under_bay_20_130" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -530)
+
+[node name="deck_yard_20_03" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 0, -530)
+
+[node name="under_bay_20_131" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -550)
+
+[node name="deck_yard_20_04" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50, 0, -550)
+
+[node name="under_bay_20_132" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -570)
+
+[node name="deck_yard_20_05" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -570)
+
+[node name="under_bay_20_133" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -590)
+
+[node name="deck_yard_20_06" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -50, 0, -590)
+
+[node name="under_bay_20_134" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -610)
+
+[node name="deck_yard_20_07" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 0, -610)
+
+[node name="under_bay_20_135" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -630)
+
+[node name="deck_yard_20_08" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50, 0, -630)
+
+[node name="under_bay_20_136" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -650)
+
+[node name="deck_edge_20_12" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 0, -650)
+
+[node name="under_edge_20_66" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 0, -650)
+
+[node name="under_bay_20_b_21" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -470)
+
+[node name="deck_edge_20_13" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -470)
+
+[node name="under_edge_20_67" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -470)
+
+[node name="under_bay_20_b_22" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -490)
+
+[node name="deck_yard_20_09" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -490)
+
+[node name="under_bay_20_b_23" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -510)
+
+[node name="deck_yard_20_10" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0, -510)
+
+[node name="under_bay_20_b_24" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -530)
+
+[node name="deck_yard_20_11" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -530)
+
+[node name="under_bay_20_b_25" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -550)
+
+[node name="deck_yard_20_12" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -550)
+
+[node name="under_bay_20_b_26" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -570)
+
+[node name="deck_yard_20_13" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0, -570)
+
+[node name="under_bay_20_b_27" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -590)
+
+[node name="deck_yard_20_14" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -590)
+
+[node name="under_bay_20_b_28" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -610)
+
+[node name="deck_yard_20_15" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -610)
+
+[node name="under_bay_20_b_29" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -630)
+
+[node name="deck_yard_20_16" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0, -630)
+
+[node name="under_bay_20_b_30" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -650)
+
+[node name="deck_edge_20_14" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30, 0, -650)
+
+[node name="under_edge_20_68" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30, 0, -650)
+
+[node name="under_bay_20_137" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -470)
+
+[node name="deck_edge_open_20_01" parent="Fortress/Courtyard" instance=ExtResource("m20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -470)
+
+[node name="under_bay_20_138" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -490)
+
+[node name="deck_yard_20_17" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -490)
+
+[node name="under_bay_20_139" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -510)
+
+[node name="deck_yard_20_18" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -510)
+
+[node name="under_bay_20_140" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -530)
+
+[node name="deck_yard_20_19" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -530)
+
+[node name="under_bay_20_141" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -550)
+
+[node name="deck_yard_20_20" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, -550)
+
+[node name="under_bay_20_142" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -570)
+
+[node name="deck_yard_20_21" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0, -570)
+
+[node name="under_bay_20_143" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -590)
+
+[node name="deck_yard_20_22" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, -590)
+
+[node name="under_bay_20_144" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -610)
+
+[node name="deck_yard_20_23" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0, -610)
+
+[node name="under_bay_20_145" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -630)
+
+[node name="deck_yard_20_24" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, -630)
+
+[node name="under_bay_20_146" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -650)
+
+[node name="deck_edge_open_20_02" parent="Fortress/Courtyard" instance=ExtResource("m20")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -650)
+
+[node name="under_bay_20_147" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -470)
+
+[node name="deck_edge_open_20_03" parent="Fortress/Courtyard" instance=ExtResource("m20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -470)
+
+[node name="under_bay_20_148" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -490)
+
+[node name="deck_yard_20_25" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, -490)
+
+[node name="under_bay_20_149" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -510)
+
+[node name="deck_yard_20_26" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -510)
+
+[node name="under_bay_20_150" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -530)
+
+[node name="deck_yard_20_27" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, -530)
+
+[node name="under_bay_20_151" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -550)
+
+[node name="deck_yard_20_28" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, -550)
+
+[node name="under_bay_20_152" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -570)
+
+[node name="deck_yard_20_29" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -570)
+
+[node name="under_bay_20_153" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -590)
+
+[node name="deck_yard_20_30" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, -590)
+
+[node name="under_bay_20_154" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -610)
+
+[node name="deck_yard_20_31" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -610)
+
+[node name="under_bay_20_155" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -630)
+
+[node name="deck_yard_20_32" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, -630)
+
+[node name="under_bay_20_156" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -650)
+
+[node name="deck_edge_open_20_04" parent="Fortress/Courtyard" instance=ExtResource("m20")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, -650)
+
+[node name="under_bay_20_157" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -470)
+
+[node name="deck_edge_20_15" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -470)
+
+[node name="under_edge_20_69" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -470)
+
+[node name="under_bay_20_158" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -490)
+
+[node name="deck_yard_20_33" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -490)
+
+[node name="under_bay_20_159" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -510)
+
+[node name="deck_yard_20_34" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30, 0, -510)
+
+[node name="under_bay_20_160" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -530)
+
+[node name="deck_yard_20_35" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, -530)
+
+[node name="under_bay_20_161" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -550)
+
+[node name="deck_yard_20_36" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -550)
+
+[node name="under_bay_20_162" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -570)
+
+[node name="deck_yard_20_37" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30, 0, -570)
+
+[node name="under_bay_20_163" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -590)
+
+[node name="deck_yard_20_38" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, -590)
+
+[node name="under_bay_20_164" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -610)
+
+[node name="deck_yard_20_39" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -610)
+
+[node name="under_bay_20_165" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -630)
+
+[node name="deck_yard_20_40" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30, 0, -630)
+
+[node name="under_bay_20_166" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -650)
+
+[node name="deck_edge_20_16" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30, 0, -650)
+
+[node name="under_edge_20_70" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30, 0, -650)
+
+[node name="under_bay_20_167" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -470)
+
+[node name="deck_edge_20_17" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -470)
+
+[node name="under_edge_20_71" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -470)
+
+[node name="under_bay_20_168" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -490)
+
+[node name="deck_yard_20_41" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50, 0, -490)
+
+[node name="under_bay_20_169" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -510)
+
+[node name="deck_yard_20_42" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -510)
+
+[node name="under_bay_20_170" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -530)
+
+[node name="deck_yard_20_43" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50, 0, -530)
+
+[node name="under_bay_20_171" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -550)
+
+[node name="deck_yard_20_44" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50, 0, -550)
+
+[node name="under_bay_20_172" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -570)
+
+[node name="deck_yard_20_45" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50, 0, -570)
+
+[node name="under_bay_20_173" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -590)
+
+[node name="deck_yard_20_46" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -590)
+
+[node name="under_bay_20_174" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -610)
+
+[node name="deck_yard_20_47" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50, 0, -610)
+
+[node name="under_bay_20_175" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -630)
+
+[node name="deck_yard_20_48" parent="Fortress/Courtyard" instance=ExtResource("m29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50, 0, -630)
+
+[node name="under_bay_20_176" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -650)
+
+[node name="deck_edge_20_18" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50, 0, -650)
+
+[node name="under_edge_20_72" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50, 0, -650)
+
+[node name="under_bay_20_b_31" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -470)
+
+[node name="deck_edge_20_19" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -470)
+
+[node name="under_edge_20_73" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -470)
+
+[node name="under_bay_20_b_32" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -490)
+
+[node name="deck_20_07" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 0, -490)
+
+[node name="under_bay_20_b_33" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -510)
+
+[node name="deck_steel_20_03" parent="Fortress/Courtyard" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -510)
+
+[node name="under_bay_20_b_34" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -530)
+
+[node name="deck_20_08" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -530)
+
+[node name="under_bay_20_b_35" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -550)
+
+[node name="deck_20_09" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -550)
+
+[node name="under_bay_20_b_36" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -570)
+
+[node name="deck_20_10" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 70, 0, -570)
+
+[node name="under_bay_20_b_37" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -590)
+
+[node name="deck_20_11" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 0, -590)
+
+[node name="under_bay_20_b_38" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -610)
+
+[node name="deck_steel_20_04" parent="Fortress/Courtyard" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -610)
+
+[node name="under_bay_20_b_39" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -630)
+
+[node name="deck_20_12" parent="Fortress/Courtyard" instance=ExtResource("m15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 70, 0, -630)
+
+[node name="under_bay_20_b_40" parent="Fortress/Underside" instance=ExtResource("m47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -650)
+
+[node name="deck_edge_20_20" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 0, -650)
+
+[node name="under_edge_20_74" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 0, -650)
+
+[node name="under_bay_20_177" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -470)
+
+[node name="deck_corner_20_03" parent="Fortress/Courtyard" instance=ExtResource("m16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -470)
+
+[node name="under_edge_20_75" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -470)
+
+[node name="under_edge_20_76" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -470)
+
+[node name="under_bay_20_178" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -490)
+
+[node name="deck_edge_20_21" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -490)
+
+[node name="under_edge_20_77" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -490)
+
+[node name="under_bay_20_179" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -510)
+
+[node name="deck_edge_20_22" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -510)
+
+[node name="under_edge_20_78" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -510)
+
+[node name="under_bay_20_180" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -530)
+
+[node name="deck_edge_20_23" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -530)
+
+[node name="under_edge_20_79" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -530)
+
+[node name="under_bay_20_181" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -550)
+
+[node name="deck_edge_20_24" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -550)
+
+[node name="under_edge_20_80" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -550)
+
+[node name="under_bay_20_182" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -570)
+
+[node name="deck_edge_20_25" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -570)
+
+[node name="under_edge_20_81" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -570)
+
+[node name="under_bay_20_183" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -590)
+
+[node name="deck_edge_20_26" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -590)
+
+[node name="under_edge_20_82" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -590)
+
+[node name="under_bay_20_184" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -610)
+
+[node name="deck_edge_20_27" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -610)
+
+[node name="under_edge_20_83" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -610)
+
+[node name="under_bay_20_185" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -630)
+
+[node name="deck_edge_20_28" parent="Fortress/Courtyard" instance=ExtResource("m18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -630)
+
+[node name="under_edge_20_84" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -630)
+
+[node name="under_bay_20_186" parent="Fortress/Underside" instance=ExtResource("m46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -650)
+
+[node name="deck_corner_20_04" parent="Fortress/Courtyard" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -650)
+
+[node name="under_edge_20_85" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -650)
+
+[node name="under_edge_20_86" parent="Fortress/Underside" instance=ExtResource("m48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 90, 0, -650)
+
+[node name="paving_medallion_01" parent="Fortress/Courtyard" instance=ExtResource("m38")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -556)
+
+[node name="keel_b_02" parent="Fortress/Underside" instance=ExtResource("m34")]
+transform = Transform3D(1.09581, 0, 0.095871, 0, 1.1, 0, -0.095871, 0, 1.09581, 0, -1.1, -530)
+
+[node name="keel_b_03" parent="Fortress/Underside" instance=ExtResource("m34")]
+transform = Transform3D(-0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, -0.984808, 0, -1.1, -625)
+
+[node name="lift_engine_04" parent="Fortress/Underside" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -578)
+
+[node name="keel_a_04" parent="Fortress/Underside" instance=ExtResource("m33")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -62, -1.1, -590)
+
+[node name="keel_a_05" parent="Fortress/Underside" instance=ExtResource("m33")]
+transform = Transform3D(-0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, -0.984808, 64, -1.1, -486)
+
+[node name="lamp_post_11" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -543)
+
+[node name="lamp_post_12" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -543)
+
+[node name="lamp_post_13" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -569)
+
+[node name="lamp_post_14" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -569)
+
+[node name="lamp_post_15" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, -480)
+
+[node name="lamp_post_16" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -480)
+
+[node name="lamp_post_17" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, -530)
+
+[node name="lamp_post_18" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -530)
+
+[node name="lamp_post_19" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, -590)
+
+[node name="lamp_post_20" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -590)
+
+[node name="lamp_post_21" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, -640)
+
+[node name="lamp_post_22" parent="Fortress/Lamps" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -640)
+
+[node name="railing_10_01" parent="Fortress/Lamps" instance=ExtResource("m42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, -460.6)
+
+[node name="railing_10_02" parent="Fortress/Lamps" instance=ExtResource("m42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, -659.4)
+
+[node name="railing_10_03" parent="Fortress/Lamps" instance=ExtResource("m42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, -460.6)
+
+[node name="railing_10_04" parent="Fortress/Lamps" instance=ExtResource("m42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, -659.4)
+
+[node name="wall_battlement_10_01" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -85, 0, -656)
+
+[node name="wall_battlement_10_02" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -75, 0, -656)
+
+[node name="wall_battlement_10_03" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -65, 0, -656)
+
+[node name="wall_battlement_10_04" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -55, 0, -656)
+
+[node name="wall_battlement_10_05" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -45, 0, -656)
+
+[node name="wall_battlement_10_06" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -35, 0, -656)
+
+[node name="wall_battlement_10_07" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -25, 0, -656)
+
+[node name="wall_battlement_10_08" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15, 0, -656)
+
+[node name="wall_battlement_10_09" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15, 0, -656)
+
+[node name="wall_battlement_10_10" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25, 0, -656)
+
+[node name="wall_battlement_10_11" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35, 0, -656)
+
+[node name="wall_battlement_10_12" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45, 0, -656)
+
+[node name="wall_battlement_10_13" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 55, 0, -656)
+
+[node name="wall_battlement_10_14" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 65, 0, -656)
+
+[node name="wall_battlement_10_15" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 75, 0, -656)
+
+[node name="wall_battlement_10_16" parent="Fortress/Walls" instance=ExtResource("m49")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 85, 0, -656)
+
+[node name="stairs_wide_01" parent="Fortress/Walls" instance=ExtResource("m43")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -652.1)
+
+[node name="stairs_wide_02" parent="Fortress/Walls" instance=ExtResource("m43")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -652.1)
+
+[node name="wall_turret_01" parent="Fortress/Walls" instance=ExtResource("m51")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96, 0, -466)
+
+[node name="wall_turret_02" parent="Fortress/Walls" instance=ExtResource("m51")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, -466)
+
+[node name="wall_turret_03" parent="Fortress/Walls" instance=ExtResource("m51")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -96, 0, -655)
+
+[node name="wall_turret_04" parent="Fortress/Walls" instance=ExtResource("m51")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 96, 0, -655)
+
+[node name="wall_low_10_01" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -472)
+
+[node name="wall_low_10_02" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -472)
+
+[node name="wall_low_10_03" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -482)
+
+[node name="wall_low_10_04" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -482)
+
+[node name="wall_low_10_05" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -492)
+
+[node name="wall_low_10_06" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -492)
+
+[node name="wall_low_10_07" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -502)
+
+[node name="wall_low_10_08" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -502)
+
+[node name="wall_low_10_09" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -512)
+
+[node name="wall_low_10_10" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -512)
+
+[node name="wall_low_10_11" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -522)
+
+[node name="wall_low_10_12" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -522)
+
+[node name="wall_low_10_13" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -532)
+
+[node name="wall_low_10_14" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -532)
+
+[node name="wall_low_10_15" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -542)
+
+[node name="wall_low_10_16" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -542)
+
+[node name="wall_low_10_17" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -552)
+
+[node name="wall_low_10_18" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -552)
+
+[node name="wall_low_10_19" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -562)
+
+[node name="wall_low_10_20" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -562)
+
+[node name="wall_low_10_21" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -572)
+
+[node name="wall_low_10_22" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -572)
+
+[node name="wall_low_10_23" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -582)
+
+[node name="wall_low_10_24" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -582)
+
+[node name="wall_low_10_25" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -592)
+
+[node name="wall_low_10_26" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -592)
+
+[node name="wall_low_10_27" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -602)
+
+[node name="wall_low_10_28" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -602)
+
+[node name="wall_low_10_29" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -612)
+
+[node name="wall_low_10_30" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -612)
+
+[node name="wall_low_10_31" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -622)
+
+[node name="wall_low_10_32" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -622)
+
+[node name="wall_low_10_33" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -97, 0, -632)
+
+[node name="wall_low_10_34" parent="Fortress/Walls" instance=ExtResource("m50")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 97, 0, -632)
+
+[node name="fortress_gate_01" parent="Fortress/Courtyard" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -655.2)
+
+[node name="bridge_end_01" parent="Fortress/BridgeChain" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -670)
+
+[node name="bridge_approach_01" parent="Fortress/BridgeChain" instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -707.5)
+
+[node name="keel_c_07" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 3.5, -13.2, -708)
+
+[node name="finale_floor_01" parent="Fortress/Finale" instance=ExtResource("m31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -800)
+
+[node name="deck_round_edge_01" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -800)
+
+[node name="deck_round_edge_02" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 0, 8, -800)
+
+[node name="deck_round_edge_03" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.809017, 0, 0.587785, 0, 1, 0, -0.587785, 0, 0.809017, 0, 8, -800)
+
+[node name="deck_round_edge_04" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.587785, 0, 0.809017, 0, 1, 0, -0.809017, 0, 0.587785, 0, 8, -800)
+
+[node name="deck_round_edge_05" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.309017, 0, 0.951057, 0, 1, 0, -0.951057, 0, 0.309017, 0, 8, -800)
+
+[node name="deck_round_edge_06" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 8, -800)
+
+[node name="deck_round_edge_07" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.309017, 0, 0.951057, 0, 1, 0, -0.951057, 0, -0.309017, 0, 8, -800)
+
+[node name="deck_round_edge_08" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.587785, 0, 0.809017, 0, 1, 0, -0.809017, 0, -0.587785, 0, 8, -800)
+
+[node name="deck_round_edge_09" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.809017, 0, 0.587785, 0, 1, 0, -0.587785, 0, -0.809017, 0, 8, -800)
+
+[node name="deck_round_edge_10" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, -0.951057, 0, 8, -800)
+
+[node name="deck_round_edge_11" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 8, -800)
+
+[node name="deck_round_edge_12" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, -0.951057, 0, 8, -800)
+
+[node name="deck_round_edge_13" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, -0.809017, 0, 8, -800)
+
+[node name="deck_round_edge_14" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.587785, 0, -0.809017, 0, 1, 0, 0.809017, 0, -0.587785, 0, 8, -800)
+
+[node name="deck_round_edge_15" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(-0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, -0.309017, 0, 8, -800)
+
+[node name="deck_round_edge_open_01" parent="Fortress/Finale" instance=ExtResource("m26")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 8, -800)
+
+[node name="deck_round_edge_16" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, 0.309017, 0, 8, -800)
+
+[node name="deck_round_edge_17" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.587785, 0, -0.809017, 0, 1, 0, 0.809017, 0, 0.587785, 0, 8, -800)
+
+[node name="deck_round_edge_18" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, 0.809017, 0, 8, -800)
+
+[node name="deck_round_edge_19" parent="Fortress/Finale" instance=ExtResource("m25")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 0, 8, -800)
+
+[node name="keel_b_04" parent="Fortress/Underside" instance=ExtResource("m34")]
+transform = Transform3D(0.969948, 0, 0.56, 0, 1.12, 0, -0.56, 0, 0.969948, 0, 6.9, -806)
+
+[node name="keel_c_08" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(0.837087, 0, 0.147601, 0, 0.85, 0, -0.147601, 0, 0.837087, -42, 7, -792)
+
+[node name="keel_c_09" parent="Fortress/Underside" instance=ExtResource("m35")]
+transform = Transform3D(-0.736122, 0, 0.425, 0, 0.85, 0, -0.425, 0, -0.736122, 42, 7, -792)
+
+[node name="lift_engine_05" parent="Fortress/Underside" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.7, -800)
+
+[node name="cloud_sea_01" parent="Fortress/Clouds" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -35, -470)
+
+[node name="cloud_04_01" parent="Fortress/Clouds" instance=ExtResource("m8")]
+transform = Transform3D(1.2216, 0, 0.444626, 0, 1.3, 0, -0.444626, 0, 1.2216, 265, -14, -60)
+
+[node name="cloud_04_02" parent="Fortress/Clouds" instance=ExtResource("m8")]
+transform = Transform3D(1.22873, 0, -0.860365, 0, 1.5, 0, 0.860365, 0, 1.22873, -290, -12, -400)
+
+[node name="cloud_04_03" parent="Fortress/Clouds" instance=ExtResource("m8")]
+transform = Transform3D(-1.31557, 0, 0.478828, 0, 1.4, 0, -0.478828, 0, -1.31557, 310, -8, -800)
+
+[node name="cloud_03_01" parent="Fortress/Clouds" instance=ExtResource("m7")]
+transform = Transform3D(1.21244, 0, 0.7, 0, 1.4, 0, -0.7, 0, 1.21244, 225, -12, -330)
+
+[node name="cloud_03_02" parent="Fortress/Clouds" instance=ExtResource("m7")]
+transform = Transform3D(-1.14907, 0, 0.964181, 0, 1.5, 0, -0.964181, 0, -1.14907, -240, -10, -120)
+
+[node name="cloud_03_03" parent="Fortress/Clouds" instance=ExtResource("m7")]
+transform = Transform3D(-1.31557, 0, -0.478828, 0, 1.4, 0, 0.478828, 0, -1.31557, -225, -8, -700)
+
+[node name="cloud_05_01" parent="Fortress/Clouds" instance=ExtResource("m9")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 255, 0, -560)
+
+[node name="cloud_05_02" parent="Fortress/Clouds" instance=ExtResource("m9")]
+transform = Transform3D(0, 0, 1.5, 0, 1.5, 0, -1.5, 0, 0, -270, 4, -900)
+
+[node name="cloud_04_04" parent="Fortress/Clouds" instance=ExtResource("m8")]
+transform = Transform3D(0.388229, 0, 1.44889, 0, 1.5, 0, -1.44889, 0, 0.388229, 60, -10, -1060)
+
+[node name="cloud_02_01" parent="Fortress/Clouds" instance=ExtResource("m6")]
+transform = Transform3D(1.18177, 0, 0.208378, 0, 1.2, 0, -0.208378, 0, 1.18177, 104, -16, -196)
+
+[node name="cloud_02_02" parent="Fortress/Clouds" instance=ExtResource("m6")]
+transform = Transform3D(0.6, 0, 1.03923, 0, 1.2, 0, -1.03923, 0, 0.6, -106, -18, -186)
+
+[node name="cloud_02_03" parent="Fortress/Clouds" instance=ExtResource("m6")]
+transform = Transform3D(-1.2216, 0, -0.444626, 0, 1.3, 0, 0.444626, 0, -1.2216, 100, -17, -500)
+
+[node name="cloud_02_04" parent="Fortress/Clouds" instance=ExtResource("m6")]
+transform = Transform3D(0.444626, 0, 1.2216, 0, 1.3, 0, -1.2216, 0, 0.444626, -98, -16, -600)
+
+[node name="cloud_01_01" parent="Fortress/Clouds" instance=ExtResource("m5")]
+transform = Transform3D(1.07246, 0, 0.899903, 0, 1.4, 0, -0.899903, 0, 1.07246, -26, -14, -365)
+
+[node name="cloud_01_02" parent="Fortress/Clouds" instance=ExtResource("m5")]
+transform = Transform3D(-0.7, 0, 1.21244, 0, 1.4, 0, -1.21244, 0, -0.7, 24, -18, -425)
+
+[node name="cloud_02_05" parent="Fortress/Clouds" instance=ExtResource("m6")]
+transform = Transform3D(-0.835624, 0, 0.995858, 0, 1.3, 0, -0.995858, 0, -0.835624, 62, -14, -790)
+
+[node name="cloud_07_01" parent="Fortress/Clouds" instance=ExtResource("m11")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 20, -9, -252)
+
+[node name="cloud_07_02" parent="Fortress/Clouds" instance=ExtResource("m11")]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -25, -5, -330)
+
+[node name="cloud_07_03" parent="Fortress/Clouds" instance=ExtResource("m11")]
+transform = Transform3D(1.09732, 0, 0.076732, 0, 1.1, 0, -0.076732, 0, 1.09732, 25, -6, -396)
+
+[node name="cloud_07_04" parent="Fortress/Clouds" instance=ExtResource("m11")]
+transform = Transform3D(1.09732, 0, -0.076732, 0, 1.1, 0, 0.076732, 0, 1.09732, -10, -9, -450)
+
+[node name="cloud_08_01" parent="Fortress/Clouds" instance=ExtResource("m12")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -40, -8, -706)
+
+[node name="cloud_08_02" parent="Fortress/Clouds" instance=ExtResource("m12")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 150, 10, -130)
+
+[node name="cloud_08_03" parent="Fortress/Clouds" instance=ExtResource("m12")]
+transform = Transform3D(-0.087156, 0, 0.996195, 0, 1, 0, -0.996195, 0, -0.087156, -155, 12, -560)
+
+[node name="cloud_08_04" parent="Fortress/Clouds" instance=ExtResource("m12")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, 130, 6, -860)
+
+[node name="cloud_06_01" parent="Fortress/Clouds" instance=ExtResource("m10")]
+transform = Transform3D(1.2216, 0, 0.444626, 0, 1.3, 0, -0.444626, 0, 1.2216, -62, 5, -40)
+
+[node name="cloud_06_02" parent="Fortress/Clouds" instance=ExtResource("m10")]
+transform = Transform3D(1.21244, 0, -0.7, 0, 1.4, 0, 0.7, 0, 1.21244, 75, 8, -745)
+
+[node name="cloud_08_05" parent="Fortress/Clouds" instance=ExtResource("m12")]
+transform = Transform3D(0.410424, 0, 1.12763, 0, 1.2, 0, -1.12763, 0, 0.410424, -150, 20, -20)
+
+[node name="Lights" type="Node3D" parent="Fortress"]
+
+[node name="CloudBounce" type="DirectionalLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 0.139173, -0.990268, 0, 0.990268, 0.139173, 0, 0, 0)
+light_color = Color(0.90, 0.93, 1, 1)
+light_energy = 0.42
+light_specular = 0.2
+sky_mode = 1
+
+[node name="Lamp_01" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -3.35, 40)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_02" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -3.35, -10)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_03" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -3.35, 20)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_04" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -3.35, -30)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_05" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -3.35, 40)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_06" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -3.35, -10)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_07" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -3.35, 20)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_08" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -3.35, -30)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_09" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, -3.4, -70)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_10" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, -3.4, -110)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_11" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, -3.4, -150)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_12" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, -3.4, -190)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_13" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, -3.4, -230)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_14" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, -3.4, -50)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_15" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, -3.4, -90)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_16" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, -3.4, -130)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_17" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, -3.4, -170)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_18" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, -3.4, -210)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_19" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -3.4, -70)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_20" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -3.4, -110)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_21" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -3.4, -150)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_22" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -3.4, -190)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_23" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -3.4, -230)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_24" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -3.4, -50)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_25" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -3.4, -90)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_26" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -3.4, -130)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_27" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -3.4, -170)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_28" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -3.4, -210)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_29" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -3.4, -70)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_30" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -3.4, -110)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_31" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -3.4, -150)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_32" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -3.4, -190)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_33" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -3.4, -230)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_34" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -50)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_35" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -90)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_36" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -130)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_37" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -170)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_38" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -210)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_39" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -3.4, -70)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_40" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -3.4, -110)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_41" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -3.4, -150)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_42" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -3.4, -190)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_43" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -3.4, -230)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_44" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -3.4, -50)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_45" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -3.4, -90)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_46" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -3.4, -130)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_47" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -3.4, -170)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_48" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -3.4, -210)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_49" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -3.4, -70)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_50" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -3.4, -110)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_51" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -3.4, -150)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_52" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -3.4, -190)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_53" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -3.4, -230)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_54" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, -3.4, -50)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_55" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, -3.4, -90)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_56" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, -3.4, -130)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_57" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, -3.4, -170)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_58" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, -3.4, -210)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_59" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, -3.4, -70)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_60" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, -3.4, -110)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_61" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, -3.4, -150)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_62" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, -3.4, -190)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_63" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, -3.4, -230)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_64" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -288)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 5
+light_specular = 0.3
+omni_range = 24
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_65" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -362)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 5
+light_specular = 0.3
+omni_range = 24
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_66" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -423)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 5
+light_specular = 0.3
+omni_range = 24
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_67" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, -3.4, -465)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_68" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, -3.4, -505)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_69" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, -3.4, -545)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_70" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, -3.4, -585)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_71" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, -3.4, -625)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_72" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.4, -485)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_73" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.4, -525)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_74" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.4, -565)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_75" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.4, -605)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_76" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -3.4, -645)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_77" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, -3.4, -465)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_78" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, -3.4, -505)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_79" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, -3.4, -545)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_80" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, -3.4, -585)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_81" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, -3.4, -625)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_82" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -3.4, -485)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_83" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -3.4, -525)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_84" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -3.4, -565)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_85" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -3.4, -605)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_86" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -3.4, -645)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_87" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -3.4, -465)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_88" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -3.4, -505)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_89" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -3.4, -545)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_90" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -3.4, -585)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_91" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -3.4, -625)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_92" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -3.4, -485)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_93" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -3.4, -525)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_94" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -3.4, -565)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_95" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -3.4, -605)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_96" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -3.4, -645)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_97" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -3.4, -465)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_98" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -3.4, -505)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_99" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -3.4, -545)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_100" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -3.4, -585)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_101" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -3.4, -625)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_102" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -3.4, -485)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_103" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -3.4, -525)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_104" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -3.4, -565)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_105" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -3.4, -605)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_106" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -3.4, -645)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_107" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -3.4, -465)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_108" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -3.4, -505)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_109" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -3.4, -545)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_110" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -3.4, -585)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_111" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -3.4, -625)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_112" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, -3.4, -485)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_113" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, -3.4, -525)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_114" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, -3.4, -565)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_115" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, -3.4, -605)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_116" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, -3.4, -645)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 15
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0
+
+[node name="Lamp_117" type="OmniLight3D" parent="Fortress/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 4, -800)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 4
+light_specular = 0.3
+omni_range = 17
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_length = 40.0

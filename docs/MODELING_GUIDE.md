@@ -71,11 +71,24 @@ Every player mech skeleton carries one bone per reward slot:
   It never tears (protected) and the inner hull does not break through it.
 - **Scale:** the six trophy pieces are modelled once in Klinge scale (0.3-0.6 m tall) and scaled by `k`
   in engine; the pad sizes above already account for it.
+- **Klingentanz on Falke and Bastion is turned by 180 degrees** around the bone's Z axis (blades up), because the winch and
+  the elbow plates are below the seat; on Klinge the blades point down. The game must do the same: table `TROPHY_ROLL` in
+  `ModelReview.gd`. With the arm raised 60 degrees sideways it still touches the shoulder of both.
 - The mount points live in each mech module's `mounts()` function and are passed to `rig.build_rig`. Turn them with the same
   matrix as the part (`arm_matrix`, `leg_matrix`), then run `blender/run.sh blender/mechs/check_mounts.py -- klinge`: it
   measures bone and seat in the exported files. The axes of a bone are always at right angles and prove nothing.
 - `hull.pad` builds the seat: chamfered plate, slim border, recessed seat, four bolt holes. Put it 14 to 20 mm above a plate that
   is large enough to carry it, not across a gap between two plates.
+
+- `trophyfit=1` prints crossings with other parts by name and with the part below (12 mm above the pad), as a box in the
+  space of the trophy. Test all three classes, also with `pose=stride` and a bent elbow (`turns=forearm.L:-95;0;0`).
+
+## Aether gel
+
+`repair_gel.gdshader` draws everything inside a glass cylinder from its outside alone: wall, fill level, surface, bubbles.
+It serves the cartridge (`repair_gel.tres`, `repair_gel_empty.tres`) and the tank of the repair station
+(`repair_gel_tank.tres`). A new vessel needs its own `.tres` with `axis_at`, `radius`, `level_lo`, `level_hi` in model space
+(Godot axes) and a line in `assign_materials.gd`; leave the colours alone, so that the gel is the same everywhere.
 
 ## Damage and inner hull in the builders
 
@@ -147,6 +160,8 @@ module over. `loft()` turns bodies with two caps outwards by itself (`inward=Tru
 A part must not have the name of a bone: Godot keeps node names unique and would call the bone `head_2`, so
 shared animations miss it. `extra={"part_suffix": "_part"}` exports such a part as `head_part` (`tell=head` still works).
 Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fracture faces come out black.
+
+## Wrecks of player mechs
 
 ## Axes and rules
 
@@ -221,5 +236,20 @@ SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir 
   - **Finale platform:** `deck_round_edge` (r 30 to 65 m, 18 degrees, origin at the platform centre) around
     `finale_floor`, the seat of the duel court (`arena.py`), 60 m across with its top at **z = -0.035 m**, so that the
     marble ends flush with the ring. The platform lies at **engine height Y = +8 m**. `arena=1` shows both together.
+- **M3-CLOUDS, the thunderstorm of Mission 3**: no cards and no image files. `game/src/systems/StormSky.gd` renders a noise
+  volume, a tile of the cloud sea and a panorama of the far storm once at the start (about 1 s on an RTX 3080, 80 MB of
+  video memory); call `prepare()` behind the loading screen, then `use_environment(env)` and `adopt(clouds_node)`.
+  - **Parts:** towers, anvil, high sheet and horizon are marched in `storm_panorama.gdshader` and shown by
+    `review_storm_sky.gdshader`; the sea (`cloud_sea.glb`, `storm_sea.gdshader`) follows the camera and fades into the
+    panorama between 1.5 and 4.6 km; near clouds and veils (`cloud_01` to `cloud_08`, `storm_cloud.gdshader`) are volumes
+    inside a coarse hull. `cloud_wall.glb` is an optional storm bank for the distance (`bank=1` in the review scene).
+  - **Light:** colours, `sun_dir`, `sea_level` (-50 m) and the dark side (-X) live in `storm_common.gdshaderinc`, so that sky,
+    sea and pieces always match. A change there needs a new start, because the panorama is baked. The sun of the level must
+    shine from `sun_dir` (rotation -28, 100, 0).
+  - **Lightning:** `strike(strength, CELLS[0..2])`, or `flash` (0..1) with `flash_pos`. Far clouds answer in three cells only.
+  - **Depth:** GodotN keeps reversed depth (1 near, 0 far). Use the built-in `INV_PROJECTION_MATRIX` in the shader; a matrix
+    from `Camera3D.get_camera_projection()` still has the old range and made the first soft fade fail.
+  - **Order:** sea `render_priority` -20, pieces -5: transparent effects of the game keep 0 or more.
+  - `sky=flat` shows the near clouds on magenta, `dump=1` saves the baked pictures, `bench=` also takes a free camera.
 - A flat stone on a round tower sinks into it: give `Wall` the `radius`. Joints deeper than 2 cm or chamfers above
   2 cm look like toy bricks. Occlusion of tall quads smears: split them (`dz`).

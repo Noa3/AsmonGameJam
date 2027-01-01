@@ -61,6 +61,12 @@ uniform float detail_layer = -1.0;
 uniform float detail_tiles = 14.0;
 uniform float detail_depth : hint_range(0.0, 2.0) = 0.5;
 uniform float detail_tone : hint_range(0.0, 1.0) = 0.15;
+/// Large drawn folds without geometry: slope of the folds, 0 = none. Strength per vertex comes from UV2.y.
+uniform float fold_depth : hint_range(0.0, 2.0) = 0.0;
+/// Folds per metre around and along the limb (UV in metres).
+uniform vec2 fold_scale = vec2(7.0, 15.0);
+/// Painted light patches on the folds that face the light: soft leather.
+uniform float sheen : hint_range(0.0, 2.0) = 0.0;
 uniform sampler2DArray detail_data : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray detail_normal : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray detail_orm : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -84,6 +90,7 @@ uniform float cheek_light : hint_range(0.0, 2.0) = 0.55;
 uniform float nose_light : hint_range(0.0, 1.0) = 0.7;
 
 varying vec3 base_color;
+varying vec3 shown_color;  // the same as sRGB, before the way back through the tone mapper
 varying vec3 head_x;
 varying vec3 head_y;
 varying vec3 head_z;
@@ -106,6 +113,7 @@ vec3 from_octa(vec2 e) {
 void vertex() {
 	float grey = dot(COLOR.rgb, vec3(0.3, 0.6, 0.1));
 	vec3 chosen = clamp(mix(vec3(grey), COLOR.rgb, saturation), vec3(0.0), vec3(1.0)) * pow(tint, vec3(1.0 / 2.2));
+	shown_color = chosen;
 	base_color = scene_color(chosen, filmic_match, brightest);
 	is_face = kind == SKIN ? step(1.5, UV2.x) : 0.0;
 	head_x = vec3(1.0, 0.0, 0.0);
@@ -143,6 +151,21 @@ vec3 bump(vec3 n, vec3 pos, vec2 uv, vec2 slope) {
 	return normalize(n + t * slope.x + b * slope.y);
 }
 
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	vec4 h = fract(sin(vec4(0.0, 1.0, 57.0, 58.0) + dot(i, vec2(1.0, 57.0)) + 3.1) * 43758.547);
+	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
+/// Height of drawn folds: broad bulges that meet in narrow valleys. 0 in the valley, 1 on top.
+float cloth_folds(vec2 uv) {
+	vec2 p = vec2(uv.x + uv.y * 0.45, uv.y - uv.x * 0.55) * fold_scale;
+	p += (vec2(value_noise(p * 0.7 + 7.3), value_noise(p * 0.7 + 31.7)) - 0.5) * 1.1;
+	return abs(value_noise(p) * 2.0 - 1.0);
+}
+
 void fragment() {
 	vec3 col = base_color;
 	vec3 n = normalize(NORMAL);
@@ -163,6 +186,14 @@ void fragment() {
 		col *= 1.0 + (d.r - 0.5) * 2.0 * detail_tone;
 		rough_px = clamp(rough_px + (texture(detail_orm, at).g - 0.5) * 0.35, 0.08, 1.0);
 	}
+	if (fold_depth > 0.0) {
+		float amount = smoothstep(0.15, 0.9, resp);
+		const float STEP = 0.003;
+		float h0 = cloth_folds(UV);
+		vec2 slope = vec2(cloth_folds(UV + vec2(STEP, 0.0)) - h0, cloth_folds(UV + vec2(0.0, STEP)) - h0) / STEP;
+		n = bump(n, VERTEX, UV, -slope * fold_depth * 0.06 * amount);
+		occl *= 1.0 - 0.22 * amount * (1.0 - smoothstep(0.0, 0.30, h0));
+	}
 	if (kind == METAL) {
 		metal_px = metal;
 		// worn and dark in the corners, like the brass of the mechs
@@ -178,8 +209,8 @@ void fragment() {
 		float strand = abs(fract(across * (3.0 + 2.0 * chance) + chance * 5.0) - 0.5) * 2.0;
 		float aa = fwidth(ring) + 0.006;
 		float low = -0.05 - 0.13 * strand * (0.4 + chance);
-		float on = smoothstep(low - aa, low + aa, ring) * smoothstep(0.10, 0.015, ring) * step(0.02, UV.y);
-		on *= step(0.10, fract(chance * 7.31)) * smoothstep(0.25, 0.6, dot(n, v)) * smoothstep(0.35, 0.7, occl);
+		float on = smoothstep(low - aa, low + aa, ring) * smoothstep(0.07, 0.02, ring) * step(0.02, UV.y);
+		on *= step(0.38, fract(chance * 7.31)) * smoothstep(0.25, 0.6, dot(n, v)) * smoothstep(0.35, 0.7, occl);
 		float fa = fwidth(UV.x);
 		on *= smoothstep(0.47, 0.40, abs(across));
 		// drawn strands: two thin dark lines per lock that run into the tip
@@ -187,7 +218,7 @@ void fragment() {
 		float l2 = abs(across + 0.24 - 0.14 * chance);
 		float thin = min(l1, l2 + 0.004);
 		float ink_line = (1.0 - smoothstep(0.008, 0.016 + fa, thin)) * clamp(0.05 / max(fa, 0.001), 0.0, 1.0);
-		col *= 1.0 - strand_lines * ink_line;
+		col *= 1.0 - strand_lines * ink_line * mix(0.35, 1.0, step(0.02, UV.y));   // blown locks carry no ring: calmer
 		shine = on * ring_strength;
 	} else if (kind == EYE) {
 		EMISSION = col * (0.05 + 0.30 * resp);
@@ -196,23 +227,27 @@ void fragment() {
 		// cut stone: every facet has its own brightness, which changes with the view
 		vec3 key = floor(n * 5.0 + 0.5);
 		float cell = fract(sin(dot(key, vec3(12.99, 78.23, 37.72))) * 43758.5);
-		float l = clamp(cell * 0.72 + facing * facing * 0.25, 0.0, 1.0);
-		vec3 deep = col * vec3(0.10, 0.34, 0.42);
-		vec3 hi = mix(col, vec3(0.85, 1.0, 1.0), 0.75);
-		col = mix(mix(deep, col, smoothstep(0.1, 0.45, l)), hi, smoothstep(0.62, 0.80, l));
-		EMISSION = col * glow * 0.55 + hi * pow(1.0 - facing, 3.0) * glow * 0.3;
-		col *= 0.35;
-		shine = 1.0;
+		float l = clamp(0.5 + 0.62 * dot(n, vec3(-0.66, 0.66, -0.36)) + (cell - 0.5) * 0.42, 0.0, 1.0);   // lit from the upper left, as drawn gems are
+		// AgX bleaches bright turquoise, so the colour lives in the dark and middle facets and only a few are bright
+		float low = min(shown_color.r, min(shown_color.g, shown_color.b));
+		vec3 hue = (shown_color - low) / max(max(shown_color.r, max(shown_color.g, shown_color.b)) - low, 0.01);
+		vec3 deep = hue * 0.15;
+		vec3 hi = (hue + 0.16) * brightest;
+		col = mix(mix(deep, hue * 0.60, smoothstep(0.12, 0.34, l)), hi, smoothstep(0.56, 0.70, l));
+		// luminous body, the thin edges glow most
+		EMISSION = col * (0.80 + 0.6 * pow(1.0 - facing, 2.0)) * glow;
+		col *= 0.20;
+		shine = 0.6;
 	}
 	if (is_face > 0.5) {
-		vec2 tip = (UV - vec2(0.0, -0.0270)) / vec2(0.0034, 0.0024);
-		col = mix(col, col * vec3(1.10, 1.9, 2.7), nose_light * smoothstep(1.10, 0.85, length(tip)));
+		vec2 tip = (UV - vec2(0.0, -0.0275)) / vec2(0.0050, 0.0038);
+		col = mix(col, col * vec3(1.10, 1.9, 2.7), nose_light * smoothstep(1.08, 0.88, length(tip)));
 	}
 	n_light = n;
 	ALBEDO = col;
 	METALLIC = metal_px;
 	ROUGHNESS = rough_px;
-	SPECULAR = kind == METAL || kind == LEATHER || kind == CRYSTAL ? 0.5 * specular_level : 0.0;
+	SPECULAR = kind == METAL || kind == LEATHER ? 0.5 * specular_level : (kind == CRYSTAL ? 0.06 : 0.0);   // sky on a crystal would bleach it
 	vec3 all_around = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz * 0.65 + v * 0.75);
 	NORMAL = normalize(mix(n, all_around, flat_ambient));
 	AO = mix(1.0, occl, kind == METAL || kind == LEATHER ? 0.7 : 0.35) * (kind == METAL ? 1.0 : ambient_level);
@@ -270,6 +305,9 @@ void light() {
 			// drawn highlight: the lobe gets a firmer border, metal keeps a soft foot
 			float lobe = mix(d * 0.25, smoothstep(0.25, 0.55, d * 0.25) * min(d * 0.25, 3.0), 0.5);
 			SPECULAR_LIGHT += f0 * min(lobe, 6.0) * shine * power * reach * lit;
+		}
+		if (sheen > 0.0) {
+			SPECULAR_LIGHT += ALBEDO * sheen * smoothstep(0.72, 0.98, nh2) * smoothstep(0.3, 0.6, occl) * power * reach * lit;
 		}
 		float rim = smoothstep(rim_range.x, rim_range.y, 1.0 - max(dot(n, v), 0.0));
 		rim *= smoothstep(-0.15, 0.35, nl) * mix(0.35, 1.0, seen) * smoothstep(0.35, 0.7, occl);

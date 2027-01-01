@@ -5,12 +5,12 @@ render_mode cull_front, diffuse_lambert, specular_disabled;
 
 #include "toon_filmic.gdshaderinc"
 
-uniform vec3 ink_tint : source_color = vec3(0.50, 0.34, 0.42);
+uniform vec3 ink_tint : source_color = vec3(0.44, 0.30, 0.48);
 uniform float filmic_match : hint_range(0.0, 1.0) = 0.85;
-uniform float width_px : hint_range(0.0, 8.0) = 1.5;
+uniform float width_px : hint_range(0.0, 8.0) = 1.35;
 /// Limits in millimetres, so that the line neither swallows a close face nor a distant figure.
-uniform float min_mm : hint_range(0.0, 5.0) = 0.25;
-uniform float max_mm : hint_range(0.0, 20.0) = 2.6;
+uniform float min_mm : hint_range(0.0, 5.0) = 0.30;
+uniform float max_mm : hint_range(0.0, 20.0) = 5.5;
 
 varying vec3 ink;
 

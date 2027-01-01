@@ -9,13 +9,13 @@ import kite_rig as RG
 from charkit import (A, both, box, curve, face_normals, frame, frames, gauss, grid_faces, join, lathe, lerp, mirror, mix, piece, place, prism, resample,
                      rgb, spline, sstep, strip, tube, unit, weld)
 
-SUIT, SUIT_LT, SUIT_DK, SEAM = "#31323d", "#424453", "#23242e", "#15151c"
-TROUSER = "#2a2b35"
+SUIT, SUIT_LT, SUIT_DK, SEAM = "#3a3b47", "#4a4c5b", "#282934", "#15151c"
+TROUSER, TROUSER_DK, PIPING = "#454756", "#30323e", "#656980"
 BOOT, BOOT_DK, SOLE = "#6b4229", "#4b2c1d", "#241a18"
-BRASS, BRASS_DK, SILVER, GUN = "#c9993f", "#8a6224", "#c3c6cc", "#4a4d55"
+BRASS, BRASS_DK, SILVER, GUN = "#c8a044", "#8a6628", "#c3c6cc", "#4a4d55"
 LEATHER, LEATHER_DK = "#54352a", "#3a241e"
 GLOVE, GLOVE_LT = "#2c2a30", "#4a4648"
-SKIN, SKIN_WARM = "#fbcfb6", "#f2a58a"
+SKIN, SKIN_WARM = "#fcdccb", "#f5b09c"
 
 
 def fw(x, f, z):
@@ -115,19 +115,28 @@ def line_on(path, half, lift, col, w, mat="toon_cloth", up=None, thick=0., ink=0
     return piece(v, f, mat, col, w(v) if callable(w) else w, ink=ink, smooth=40, **kw)
 
 
+def waist_normal(v):
+    """Normal shared by the two cloth pieces that meet at the hip, so that the seam does not show."""
+    return unit(np.stack([v[:, 0] / .168 ** 2, v[:, 1] / .105 ** 2, 0 * v[:, 2] - 1.2], 1))
+
+
 def torso(rig):
-    n = 36
-    zs = [.905, .935, .965, .995, 1.025, 1.055, 1.085, 1.11, 1.135, 1.16, 1.185, 1.208, 1.228, 1.248, 1.268, 1.288, 1.31, 1.335, 1.36, 1.385, 1.405, 1.422, 1.436, 1.450]
+    n = 26
+    zs = [.905, .935, .965, .995, 1.025, 1.055, 1.085, 1.11, 1.16, 1.208, 1.248, 1.288, 1.335, 1.385, 1.405, 1.422, 1.436, 1.450]
     a = 360 * np.arange(n) / n
     # columns are closer in front, where the jacket is open
     a = a - 9 * np.sin(np.radians(2 * a)) - 0 * a
     rows = [suit_at(a, z) for z in zs]
     v = np.concatenate(rows)
     # the back under the jacket is never seen
-    f = grid_faces(n, len(zs), True, skip=lambda i, j: 11 <= i < 25 and 1.17 < zs[j] < 1.40)
+    f = grid_faces(n, len(zs), True, skip=lambda i, j: 9 <= i < 17 and 1.17 < zs[j] < 1.40)
     c = mix(SUIT, SUIT_DK, sstep(40, 100, np.abs((np.tile(a, len(zs)) + 180) % 360 - 180)) * .6)
-    c = np.where((v[:, 2] < 1.04)[:, None], rgb(TROUSER), c)
-    return piece(v, f, "toon_cloth", c, torso_w(rig, v), ink=.9, resp=1., uv=np.stack([np.tile(a, len(zs)) / 360 * .8, v[:, 2]], 1))
+    uv = np.stack([np.tile(180 - np.abs((a % 360) - 180), len(zs)) / 360 * .8, v[:, 2]], 1)
+    W, cut = torso_w(rig, v), zs.index(1.055) * n           # below the belt it is the cloth of the trousers
+    low = piece(v[:cut + n], [q for q in f if max(q) < cut + n], "toon_softleather", TROUSER, W[:cut + n], ink=.9, resp=.7 * sstep(.915, .99, v[:cut + n, 2]), uv=uv[:cut + n],
+                nrm=waist_normal(v[:cut + n]), nk=sstep(.95, .906, v[:cut + n, 2]))
+    up = piece(v[cut:], [tuple(i - cut for i in q) for q in f if min(q) >= cut], "toon_cloth", c[cut:], W[cut:], ink=.9, resp=1., uv=uv[cut:])
+    return [low, up]
 
 
 def suit_path(pts, n=14, off=.0006):
@@ -188,9 +197,9 @@ def suit_details(rig):
     return out
 
 
-LEG_SEC = curve([(.20, .046, .046, .052, .094, -.016), (.28, .049, .048, .058, .093, -.013), (.34, .053, .051, .066, .092, -.010), (.40, .0555, .053, .068, .091, -.007),
-             (.455, .0545, .057, .060, .090, -.001), (.50, .0565, .063, .056, .089, .003), (.545, .060, .064, .060, .088, .002), (.60, .066, .070, .069, .087, -.001),
-             (.70, .076, .081, .082, .085, -.004), (.79, .0845, .088, .094, .083, -.006), (.86, .088, .088, .102, .082, -.006)])
+LEG_SEC = curve([(.20, .044, .045, .052, .095, -.016), (.28, .047, .047, .055, .094, -.013), (.34, .048, .0475, .064, .092, -.010), (.40, .052, .050, .076, .091, -.006),
+             (.455, .0510, .055, .062, .090, -.001), (.50, .0530, .062, .056, .089, .003), (.545, .058, .064, .060, .088, .002), (.60, .065, .071, .070, .087, -.001),
+             (.70, .077, .082, .084, .085, -.004), (.79, .0855, .090, .098, .083, -.006), (.86, .089, .091, .106, .082, -.006)])
 
 def leg_at(deg, z, off=0.):
     """Point and normal on her left trouser leg: deg 0 front, 90 outside."""
@@ -223,7 +232,7 @@ def legs(rig):
     c0 = A(.082, .006, .87)
     ang = np.unwrap(np.arctan2(ring0[:, 0] - c0[0], -(ring0[:, 1] - c0[1])))
     even = ang[0] + np.linspace(0, 1, m + 1)[:-1] * 2 * np.pi
-    zs = [.845, .818, .775, .72, .66, .61, .575, .55, .528, .506, .484, .46, .425, .385, .345, .305]
+    zs = [.845, .79, .72, .65, .60, .57, .545, .52, .50, .48, .45, .40, .34, .305]
     rows = [ring0]
     for i, z in enumerate(zs):
         rx, rf, rb, cx, cf = sec(z)
@@ -233,9 +242,13 @@ def legs(rig):
         r = (np.abs(s) ** 2.1 + np.abs(q) ** 2.1) ** (-1 / 2.1)
         x, f = cx + rx * s * r, cf + np.where(q > 0, rf, rb) * q * r
         # folds behind and above the knee, stacked folds over the boot
-        d = .0030 * np.sin((z - .50) * 2 * np.pi / .034 + .9 * s) * gauss(z - .508, .035) * np.clip(.35 - q, 0, 1)
-        d += .0024 * np.sin(z * 2 * np.pi / .040 + 1.3 * s) * gauss(z - .385, .045)
-        d += .0022 * np.sin((z + .35 * x) * 2 * np.pi / .05) * gauss(z - .83, .04) * np.clip(q, 0, 1)
+        d = .0044 * np.sin((z - .50) * 2 * np.pi / .080 + .9 * s) * gauss(z - .535, .036) * np.clip(.35 - q, 0, 1)
+        d += .0038 * np.sin(z * 2 * np.pi / .075 + 1.3 * s) * gauss(z - .385, .050)
+        d += .0042 * np.sin((z + .35 * x) * 2 * np.pi / .075) * gauss(z - .795, .050) * np.clip(q, 0, 1)
+        # soft folds in front of and below the knee, and tension folds from the crotch over the hip
+        d += .0042 * np.sin((z - .47) * 2 * np.pi / .070 + 1.1 * s) * gauss(z - .590, .042) * np.clip(q, 0, 1)
+        d += .0034 * np.sin((z - .40) * 2 * np.pi / .060 + 2.2 * s) * gauss(z - .455, .030) * np.clip(q, 0, 1)
+        d += .0046 * np.sin((z - .82) * 2 * np.pi / .060 + 1.8 * s) * gauss(z - .868, .036) * np.clip(q, 0.1, 1) * np.clip(1 - (x - .04) / .09, 0, 1)
         p = fw(x + d * s, f + d * q, z + 0 * x)
         inner = np.clip(-(x - cx) / .088, 0, 1) * sstep(.75, .845, z)
         p[:, 0] = np.maximum(p[:, 0], .0035)
@@ -253,8 +266,8 @@ def legs(rig):
     share = .5 * (1 - sstep(0, .02, v[:, 0]))
     w[:, rig.idx["RightUpperLeg"]] += hip * share * (z > .84)
     w[:, rig.idx["LeftUpperLeg"]] -= hip * share * (z > .84)
-    c = mix(TROUSER, SUIT_DK, np.clip((v[:, 0] < .03) * .5, 0, 1))
-    p = piece(v, f, "toon_cloth", c, w, ink=.9, resp=.4, uv=np.stack([np.arctan2(v[:, 0] - .085, -v[:, 1]) * .07, z], 1))
+    c = mix(TROUSER, TROUSER_DK, sstep(.90, .80, z) * np.clip(.75 * sstep(.075, .030, v[:, 0]) + .55 * sstep(.03, .07, v[:, 1]), 0, 1))    # inner and back panels darker
+    p = piece(v, f, "toon_softleather", c, w, ink=.9, resp=.75 * sstep(.895, .80, z), nrm=waist_normal(v), nk=(np.arange(len(v)) < 19) * 1. + .6 * ((np.arange(len(v)) >= 19) & (np.arange(len(v)) < 38)), uv=np.stack([np.abs(np.arctan2(v[:, 0] - .085, -v[:, 1])) * .07, z], 1))
     out = [both(p, rig, seam=True)]
     # seams and knee pad
     def leg_line(deg, z0, z1, n=16, off=.0006):
@@ -266,22 +279,35 @@ def legs(rig):
         N = unit(fw(np.sin(t), np.cos(t), 0 * z))
         return P + N * off, N
     LW = lambda q: leg_w(rig, q)
-    out.append(both(line_on(leg_line(92, .84, .35, 22), .0011, .0008, SEAM, LW), rig))
-    # knee: padded panel with three ribs
+    out.append(both(line_on(leg_line(92, .84, .35, 22), .0013, .0009, SEAM, LW), rig))
+    out.append(both(line_on(leg_line(97, .84, .36, 18), .0009, .0011, PIPING, LW), rig))    # light piping behind the side seam
+    for deg, za, zb in ((38, .80, .60), (34, .42, .355)):                                     # front panel seams above and below the knee
+        out.append(both(line_on(leg_line(np.linspace(deg, deg - 16, 10), za, zb, 10), .0009, .0008, SEAM, LW), rig))
+    out.append(both(line_on(leg_line(-88, .84, .35, 22), .0011, .0007, SEAM, LW), rig))      # inner leg seam
+    # knee: padded panel with three ribs and raised edges
     rows, cs = [], []
-    zz = np.linspace(.572, .438, 10)
-    aa = np.linspace(-58, 58, 7)
+    zz = np.linspace(.580, .430, 11)
+    aa = np.linspace(-60, 60, 8)
     for j, z_ in enumerate(zz):
         S = sec(z_)
-        t = np.radians(aa * (1 - .25 * abs(j - 4.5) / 4.5))
+        t = np.radians(aa * (1 - .25 * abs(j - 5) / 5))
         r = (np.abs(np.sin(t)) ** 2.1 + np.abs(np.cos(t)) ** 2.1) ** (-1 / 2.1)
-        o = .0015 if j in (0, 9) else .0048 + .0022 * np.cos((z_ - .505) * 2 * np.pi / .0447)
-        ed = np.where(np.abs(aa) > 57, .0012, o)
+        o = .0016 if j in (0, 10) else .0046 + .0020 * np.cos((z_ - .505) * 2 * np.pi / .0447)
+        ed = np.where(np.abs(aa) > 58, .0014, o)
         rows.append(fw(S[3] + (S[0] + ed) * np.sin(t) * r, S[4] + (S[1] + ed) * np.cos(t) * r, z_))
-        cs.append(mix("#30313c", "#1f2028", np.full(7, .5 - .5 * np.cos((z_ - .505) * 2 * np.pi / .0447))))
+        cs.append(mix("#363845", "#1b1c25", np.full(8, .5 - .5 * np.cos((z_ - .505) * 2 * np.pi / .0447))))
     v = np.concatenate(rows)
-    out.append(both(piece(v, [q[::-1] for q in grid_faces(7, 10)], "toon_leather", np.concatenate(cs), LW(v), ink=.5, resp=.5, uv=v[:, [0, 2]]), rig))
-    out[-1]["sec"] = None
+    out.append(both(piece(v, [q[::-1] for q in grid_faces(8, 11)], "toon_leather", np.concatenate(cs), LW(v), ink=.5, resp=.5, uv=v[:, [0, 2]]), rig))
+    # piping round the panel: edges catch the light
+    for deg, z0, z1 in ((62, .578, .432), (-62, .578, .432)):
+        zz_ = np.linspace(z0, z1, 10)
+        dd_ = np.full(10, deg) * (1 - .25 * np.abs(zz_ - .505) / .075)
+        P, N = leg_at(dd_, zz_, .0054)
+        out.append(both(line_on((P, N), .0017, .0006, "#6a6c7c", LW), rig))
+    for z_ in (.578, .432):
+        dd_ = np.linspace(-60, 60, 8) * (1 - .25 * abs(z_ - .505) / .075)
+        P, N = leg_at(dd_, np.full(8, z_), .0054)
+        out.append(both(line_on((P, N), .0017, .0006, "#6a6c7c", LW), rig))
     return out
 
 
@@ -292,23 +318,26 @@ def boots(rig):
     th = 2 * np.pi * np.arange(n) / n
     cx, cf = .094, -.018
 
+    def toe(f_):
+        return np.where(f_ > .10, .10 + (f_ - .10) * .90, f_)
+
     def ring(T, B, w, e=2.5, flat=0., x=0.):
         """Section through the boot: T top/front point, B bottom/back point as (f, z), w half width."""
-        T, B = np.array(T), np.array(B)
+        T, B = np.array([toe(T[0]), T[1]]), np.array([toe(B[0]), B[1]])
         mid, half = (T + B) / 2, (T - B) / 2
         s, c = np.sin(th), np.cos(th)
         r = (np.abs(s) ** e + np.abs(c) ** e) ** (-1 / e)
         q = mid + half * (c * r)[:, None]
         return fw(cx + x + w * s * r, cf + q[:, 0], q[:, 1])
     # shaft from the cuff down, then the foot: the section turns from level to upright
-    shaft = [(.345, .066, .064, .076), (.33, .0655, .0635, .0755), (.29, .0625, .061, .0735), (.25, .057, .0585, .068), (.21, .052, .056, .060), (.175, .0485, .0545, .056),
-             (.148, .047, .056, .056)]
+    shaft = [(.345, .0570, .0560, .0690), (.33, .0565, .0555, .0685), (.29, .0540, .0530, .0655), (.25, .0495, .0510, .0600), (.225, .0465, .0495, .0555), (.20, .0440, .0485, .0515), (.175, .0420, .0490, .0485),
+             (.148, .0415, .0520, .0500)]
     rows = [ring((f, z), (-b, z), w, 2.15) for z, w, f, b in shaft]
     for i, k in ((2, .002), (4, .0025), (5, .002)):
-        rows[i][:, :2] += (rows[i][:, :2] - A(cx, -cf)) * k * 12 * np.sin(3 * th + i)[:, None] * .25
-    foot = [((.062, .128), (-.064, .105), .0475), ((.074, .112), (-.070, .060), .047), ((.090, .100), (-.066, .024), .046), ((.108, .090), (-.030, .016), .046),
-            ((.128, .080), (.030, .016), .0485), ((.150, .071), (.085, .016), .0525), ((.172, .062), (.135, .016), .0520), ((.190, .050), (.172, .017), .0450),
-            ((.200, .038), (.192, .020), .0330)]
+        rows[i][:, :2] += (rows[i][:, :2] - A(cx, -cf)) * k * 12 * np.sin(3 * th + i)[:, None] * .35
+    foot = [((.059, .128), (-.056, .105), .0420), ((.073, .112), (-.064, .060), .0430), ((.090, .100), (-.064, .024), .0435), ((.108, .090), (-.030, .016), .0440),
+            ((.128, .080), (.030, .016), .0465), ((.150, .071), (.085, .016), .0470), ((.172, .061), (.135, .016), .0440), ((.190, .049), (.172, .017), .0360),
+            ((.200, .038), (.192, .020), .0270)]
     rows += [ring(T, B, w, 2.5, x=.004 * i / 8) for i, (T, B, w) in enumerate(foot)]
     v = np.concatenate(rows)
     f = [q[::-1] for q in grid_faces(n, len(rows), True)]
@@ -322,27 +351,36 @@ def boots(rig):
         t = sstep(.082, .118, -q[:, 1])
         return rig.mixw([("LeftLowerLeg", 1 - a), ("LeftFoot", a * (1 - t)), ("LeftToes", a * t)])
     c = mix(BOOT, BOOT_DK, .45 * (s % 2 == 0) * (s < 6) + .0)
-    c = mix(BOOT, BOOT_DK, np.clip(.5 * sstep(.05, .0, v[:, 2] - .016), 0, 1))
+    # creases in front of the ankle, where the boot bends
+    side_ = np.arctan2(v[:, 0] - cx, -v[:, 1] + .005)
+    wave = np.sin((v[:, 2] + .012 * np.sin(2 * side_ + 1)) * 2 * np.pi / .046)
+    crz = np.exp(-((v[:, 2] - .175) / .060) ** 2)
+    v = v + unit(v - A(cx, 0, 0) - v * A(0, 0, 1)) * (.0042 * wave * crz)[:, None]
+    c = mix("#714b33", BOOT_DK, np.clip(.25 + .4 * sstep(.05, .0, v[:, 2] - .016) + .45 * crz * sstep(.2, -.8, wave), 0, 1))
     out.append(piece(v, f, "toon_leather", c, BW(v), ink=1, resp=.8, uv=np.stack([np.tile(th, len(rows)) * .06, v[:, 2] - v[:, 1]], 1), smooth=80))
     # inside of the cuff and its rolled edge
-    e = [ring((.064 + d, z), (-.076 - d, z), .066 + d, 2.15) for d, z in ((.0005, .318), (.0050, .323), (.0050, .350), (-.002, .352), (-.008, .32))]
+    e = [ring((.056 + d, z), (-.069 - d, z), .057 + d, 2.15) for d, z in ((.0005, .318), (.0050, .323), (.0050, .350), (-.002, .352), (-.008, .32))]
     vv = np.concatenate(e)
     out.append(piece(vv, [q for q in grid_faces(n, len(e), True)], "toon_leather", mix(BOOT_DK, "#2a1712", np.repeat([.2, 0, 0, .3, 1], n)), BW(vv), ink=.8, resp=.7, smooth=60))
     # sole with heel, welt line in brass
     k = 24
     t = np.linspace(0, 1, 13)
-    wi = curve([(-.078, .020), (-.066, .036), (-.03, .042), (.03, .040), (.09, .050), (.14, .0545), (.175, .047), (.198, .026)])
+    wi = curve([(-.078, .020), (-.066, .034), (-.03, .039), (.03, .037), (.09, .0445), (.14, .0475), (.175, .0385), (.198, .019)])
     fs = -.078 + (.198 + .078) * (1 - np.cos(np.pi * t)) / 2
-    o = np.concatenate([np.stack([cx + .003 + wi(fs), fs + cf], 1), np.stack([cx + .003 - wi(fs[::-1]), fs[::-1] + cf], 1)])
+    fo = toe(fs)
+    o = np.concatenate([np.stack([cx + .003 + wi(fs), fo + cf], 1), np.stack([cx + .003 - wi(fs[::-1]), fo[::-1] + cf], 1)])
     m = len(o)
 
     def level(z, d=0., lift=0.):
         q = o + unit(o - A(cx + .003, .06 + cf)) * d
         return fw(q[:, 0], q[:, 1], z + lift * sstep(.15, .2, o[:, 1]))
-    lv = [level(.030, -.002, .006), level(.029, .004, .006), level(.016, .0045, .004), level(.0135, .003, .004), level(.0, .003, .004)]
+    lv = [level(.028, -.002, .006), level(.027, .0025, .006), level(.016, .0028, .004), level(.0135, .0015, .004), level(.0, .0015, .004)]
+    arch = .0175 * sstep(-.022, -.008, o[:, 1] - cf) * sstep(.062, .030, o[:, 1] - cf)      # the sole leaves the ground between ball and heel
+    lv[4][:, 2] += arch
+    lv[3][:, 2] += arch * .25
     vs = np.concatenate(lv)
     fa = [q[::-1] for q in grid_faces(m, len(lv), True)] + [tuple(range((len(lv) - 1) * m, len(lv) * m))]
-    out.append(piece(vs, fa, "toon_leather", mix(SOLE, "#3b2a22", np.repeat([0, 1, 1, 0, 0], m)), BW(vs), ink=.8, resp=.4, smooth=35))
+    out.append(piece(vs, fa, "toon_leather", mix(SOLE, "#57402f", np.repeat([0, 1, 1, .5, 0], m)), BW(vs), ink=.8, resp=.4, smooth=35))
     # brass toe cap and heel plate: shells over the last sections
     def shell(rr, j0, j1, d):
         q = [r + unit(r - r.mean(0)) * d for r in rr]
@@ -382,9 +420,9 @@ def boots(rig):
         return lerp(rows[i], rows[i + 1], t)
     for i, t_ in ((1, .8), (3, .85)):
         out += strap(mid_ring(i, t_), .020, at=3)
-    out += strap(lerp(rows[8], rows[9], .2), .019, at=3)
+    out += strap(lerp(rows[9], rows[10], .2), .019, at=3)
     # lace flap in front: overlapping tongue with brass studs
-    pts = [rows[i][0] for i in (1, 2, 3, 4, 5, 6, 7, 8)]
+    pts = [rows[i][0] for i in (1, 2, 3, 4, 5, 6, 7, 8, 9)]
     P = resample(spline(pts, 4), 12)
     N = unit(np.gradient(P, axis=0))
     N = unit(np.cross(N, A(1, 0, 0)))
@@ -467,6 +505,23 @@ def hands(rig):
         return rig.mixw([("LeftLowerArm", 1 - k), ("LeftHand", k)])
     W = [HW(v[0])] + [rig.one("LeftHand")] * 3
     extra = []
+
+    def fingernail(p0, p1, side, dorsal, r, bone):
+        """Small curved plate on the back of the distal bone."""
+        ax = unit(p1 - p0)
+        L = np.linalg.norm(p1 - p0)
+        rows = []
+        for q, rf in ((.20, .86), (.50, .96), (.78, .80)):
+            cc = p0 + ax * (L * q)
+            rr = r * rf
+            rows.append([cc + side * (u * rr * .80) + dorsal * (np.sqrt(max(.0, 1 - (u * .80) ** 2)) * rr * .92 + .0009) for u in (-1., 0., 1.)])
+        nv = np.concatenate(rows)
+        nf = grid_faces(3, 3)
+        fn = face_normals(nv, nf)
+        if fn[0] @ dorsal < 0:
+            nf = [x[::-1] for x in nf]
+        return piece(nv, nf, "toon_skin", "#fbdccd", rig.one(bone), ink=.15, resp=.4, smooth=70, ao=1)
+
     for i, name in enumerate(("Index", "Middle", "Ring", "Little")):
         path = RG.finger_path(name)
         t, b_ = [lastb + 2 * i + k for k in range(3)], [lastb + 18 - 2 * i - k for k in range(3)]
@@ -512,6 +567,7 @@ def hands(rig):
         nail = np.zeros(len(ss))
         col = mix(SKIN, SKIN_WARM, .15 + .35 * sstep(2.5, 3, ss))
         extra.append(piece(vv, ff, "toon_skin", col, w, ink=.6))
+        extra.append(fingernail(path[2], path[3], side, nb, r0 * .95, bones[2]))
     # thumb: grows out of the hole in the side of the palm
     r_ = lambda j, i: j * m + i
     hole = [r_(2, 0), r_(3, 0), r_(4, 0), r_(4, 19), r_(4, 18), r_(3, 18), r_(2, 18), r_(2, 19)]
@@ -550,6 +606,9 @@ def hands(rig):
     w = rig.one(TB[1], len(ss)) * (1 - k)[:, None] + rig.one(TB[2], len(ss)) * k[:, None]
     ff = grid_faces(8, 6, True) + [(40 + a, 40 + (a + 1) % 8, 48) for a in range(8)]
     extra.append(orient(piece(vv, ff, "toon_skin", mix(SKIN, SKIN_WARM, .2 + .3 * sstep(1.4, 2, ss)), w, ink=.6)))
+    td = unit(RG.H_B - a3 * (RG.H_B @ a3))
+    ts = unit(np.cross(a3, td))
+    extra.append(fingernail(tp[2], tp[3], ts, td, .0098, TB[2]))
     V_ = np.concatenate(v)
     Wt = np.concatenate([x if x.shape[0] > 1 else x for x in W])
     d = (V_ - RG.WRIST) @ RG.H_D
@@ -580,5 +639,5 @@ def orient(p):
 
 def build(kit):
     rig = kit.rig
-    for p in [torso(rig)] + suit_details(rig) + legs(rig) + boots(rig) + hands(rig):
+    for p in torso(rig) + suit_details(rig) + legs(rig) + boots(rig) + hands(rig):
         kit.add("kite_body", p)

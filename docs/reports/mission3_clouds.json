@@ -1,0 +1,272 @@
+[
+ {
+  "file": "game/assets/models/mission3/cloud_01.glb",
+  "bytes": 6976,
+  "tris": 80,
+  "verts": 74,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   28.532,
+   15.0,
+   22.0
+  ],
+  "min": [
+   -14.266,
+   -7.5,
+   -11.0
+  ],
+  "max": [
+   14.266,
+   7.5,
+   11.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_02.glb",
+  "bytes": 6972,
+  "tris": 80,
+  "verts": 74,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   45.651,
+   24.0,
+   34.0
+  ],
+  "min": [
+   -22.825,
+   -12.0,
+   -17.0
+  ],
+  "max": [
+   22.825,
+   12.0,
+   17.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_03.glb",
+  "bytes": 6972,
+  "tris": 80,
+  "verts": 74,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   76.085,
+   36.0,
+   50.0
+  ],
+  "min": [
+   -38.042,
+   -18.0,
+   -25.0
+  ],
+  "max": [
+   38.042,
+   18.0,
+   25.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_04.glb",
+  "bytes": 6972,
+  "tris": 80,
+  "verts": 74,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   123.638,
+   52.0,
+   78.0
+  ],
+  "min": [
+   -61.819,
+   -26.0,
+   -39.0
+  ],
+  "max": [
+   61.819,
+   26.0,
+   39.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_05.glb",
+  "bytes": 6972,
+  "tris": 80,
+  "verts": 74,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   49.455,
+   66.0,
+   46.0
+  ],
+  "min": [
+   -24.728,
+   -33.0,
+   -23.0
+  ],
+  "max": [
+   24.728,
+   33.0,
+   23.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_06.glb",
+  "bytes": 6976,
+  "tris": 80,
+  "verts": 74,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   57.063,
+   9.0,
+   26.0
+  ],
+  "min": [
+   -28.532,
+   -4.5,
+   -13.0
+  ],
+  "max": [
+   28.532,
+   4.5,
+   13.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_07.glb",
+  "bytes": 6716,
+  "tris": 80,
+  "verts": 70,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   104.616,
+   15.0,
+   54.0
+  ],
+  "min": [
+   -52.308,
+   -7.5,
+   -27.0
+  ],
+  "max": [
+   52.308,
+   7.5,
+   27.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_08.glb",
+  "bytes": 6716,
+  "tris": 80,
+  "verts": 70,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   152.169,
+   22.0,
+   84.0
+  ],
+  "min": [
+   -76.085,
+   -11.0,
+   -42.0
+  ],
+  "max": [
+   76.085,
+   11.0,
+   42.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_wall.glb",
+  "bytes": 6716,
+  "tris": 80,
+  "verts": 70,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1331.481,
+   420.0,
+   520.0
+  ],
+  "min": [
+   -665.74,
+   -210.0,
+   -260.0
+  ],
+  "max": [
+   665.74,
+   210.0,
+   260.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/cloud_sea.glb",
+  "bytes": 3304,
+  "tris": 12,
+  "verts": 24,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   14000.0,
+   160.0,
+   14000.0
+  ],
+  "min": [
+   -7000.0,
+   -80.0,
+   -7000.0
+  ],
+  "max": [
+   7000.0,
+   80.0,
+   7000.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ }
+]

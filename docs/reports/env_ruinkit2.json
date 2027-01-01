@@ -1,0 +1,110 @@
+[
+ {
+  "file": "game/assets/models/env/vault_collapsed.glb",
+  "bytes": 953132,
+  "tris": 7622,
+  "verts": 14149,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   5.287,
+   5.402,
+   5.723
+  ],
+  "min": [
+   -2.507,
+   -0.404,
+   -2.862
+  ],
+  "max": [
+   2.78,
+   4.998,
+   2.861
+  ],
+  "used_bones": [],
+  "budget": 8000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/bridge_pier_ruin.glb",
+  "bytes": 906912,
+  "tris": 7471,
+  "verts": 13441,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   6.315,
+   7.263,
+   7.035
+  ],
+  "min": [
+   -3.127,
+   -0.496,
+   -2.849
+  ],
+  "max": [
+   3.188,
+   6.767,
+   4.186
+  ],
+  "used_bones": [],
+  "budget": 8000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/statue_base.glb",
+  "bytes": 339208,
+  "tris": 2842,
+  "verts": 5005,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   5.066,
+   3.357,
+   4.687
+  ],
+  "min": [
+   -2.548,
+   -0.455,
+   -2.339
+  ],
+  "max": [
+   2.518,
+   2.902,
+   2.348
+  ],
+  "used_bones": [],
+  "budget": 8000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/retaining_wall.glb",
+  "bytes": 636668,
+  "tris": 6016,
+  "verts": 9355,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.001,
+   3.238,
+   2.423
+  ],
+  "min": [
+   -0.0,
+   -0.66,
+   -0.66
+  ],
+  "max": [
+   8.001,
+   2.578,
+   1.763
+  ],
+  "used_bones": [],
+  "budget": 8000,
+  "flags": []
+ }
+]

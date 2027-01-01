@@ -27,7 +27,7 @@
 // 25 mortar
 // 26 slate
 // 27 marble
-const int ENV_COUNT = 40;
+const int ENV_COUNT = 41;
 const int ENV_LAYER_COUNT = 11;
 const float LAYER_CLIFF = 0.0;
 const float LAYER_LIMESTONE = 1.0;
@@ -52,7 +52,7 @@ const float SIZE_SOIL = 3.0;
 const float SIZE_RUBBLE = 2.5;
 const float SIZE_MARBLE = 2.5;
 // colour (linear), 1 = replaces the colour of the texture
-const vec4 ETINT[40] = {
+const vec4 ETINT[41] = {
 	vec4(0.7379, 0.7758, 0.8228, 0.0000),
 	vec4(0.6584, 0.6376, 0.5972, 0.0000),
 	vec4(0.8550, 0.8148, 0.7454, 0.0000),
@@ -92,10 +92,11 @@ const vec4 ETINT[40] = {
 	vec4(1.0000, 0.0000, 1.0000, 1.0000),
 	vec4(1.0000, 0.0000, 1.0000, 1.0000),
 	vec4(1.0000, 0.0000, 1.0000, 1.0000),
+	vec4(1.0000, 0.0000, 1.0000, 1.0000),
 	vec4(1.0000, 0.0000, 1.0000, 1.0000)
 };
 // layer, triplanar, tiles per metre, normal depth
-const vec4 EMAP[40] = {
+const vec4 EMAP[41] = {
 	vec4(0.0000, 1.0000, 0.2000, 0.8000),
 	vec4(0.0000, 1.0000, 0.3571, 0.8000),
 	vec4(1.0000, 1.0000, 0.4000, 0.6500),
@@ -135,10 +136,11 @@ const vec4 EMAP[40] = {
 	vec4(0.0000, 1.0000, 0.2500, 1.0000),
 	vec4(0.0000, 1.0000, 0.2500, 1.0000),
 	vec4(0.0000, 1.0000, 0.2500, 1.0000),
+	vec4(0.0000, 1.0000, 0.2500, 1.0000),
 	vec4(0.0000, 1.0000, 0.2500, 1.0000)
 };
 // roughness offset, metallic, edge wear, tone steps
-const vec4 EPHYS[40] = {
+const vec4 EPHYS[41] = {
 	vec4(0.0000, 0.0000, 0.2500, 0.1000),
 	vec4(-0.1200, 0.0000, 0.2500, 0.2200),
 	vec4(0.0000, 0.0000, 0.3500, 0.3600),
@@ -178,10 +180,11 @@ const vec4 EPHYS[40] = {
 	vec4(0.0000, 0.0000, 0.0000, 0.0000),
 	vec4(0.0000, 0.0000, 0.0000, 0.0000),
 	vec4(0.0000, 0.0000, 0.0000, 0.0000),
+	vec4(0.0000, 0.0000, 0.0000, 0.0000),
 	vec4(0.0000, 0.0000, 0.0000, 0.0000)
 };
 // moss, dirt, share of a second, 4.3 times larger sample against tiling
-const vec4 EGROW[40] = {
+const vec4 EGROW[41] = {
 	vec4(1.0000, 0.5000, 0.4200, 0.0000),
 	vec4(0.3000, 0.5000, 0.0000, 0.0000),
 	vec4(0.7500, 0.8000, 0.0000, 0.0000),
@@ -210,6 +213,7 @@ const vec4 EGROW[40] = {
 	vec4(0.4500, 0.4500, 0.0000, 0.0000),
 	vec4(0.1800, 0.7200, 0.0000, 0.0000),
 	vec4(0.0000, 0.4200, 0.0000, 0.0000),
+	vec4(0.0000, 0.0000, 0.0000, 0.0000),
 	vec4(0.0000, 0.0000, 0.0000, 0.0000),
 	vec4(0.0000, 0.0000, 0.0000, 0.0000),
 	vec4(0.0000, 0.0000, 0.0000, 0.0000),

@@ -13,8 +13,8 @@ SCALE = 1.11             # a head a little larger than life: 6.3 heads tall, as 
 EYE_Z = 1.5870           # eye line above the ground; chin 1.472, crown 1.749
 HEAD_Y = -.012           # head axis in front of the spine
 
-SKIN, SKIN_WARM, LIP = "#fbcfb6", "#f2a58a", "#e08772"
-INK = "#23161b"
+SKIN, SKIN_WARM, LIP = "#fcdccb", "#f5b09c", "#e28f80"
+INK = "#1c1118"
 
 
 def world(p):
@@ -26,8 +26,8 @@ class Form:
     """Smooth head form: horizontal sections with front depth F, half width W, side point C, exponent N."""
     F = curve([(-104, 65), (-102.5, 73), (-98, 80.5), (-90, 84.5), (-78, 86), (-62, 87), (-45, 88), (-25, 88.5), (-5, 88.6), (12, 89.8), (35, 90.8),
                (62, 86.5), (90, 76), (115, 60), (133, 38), (143, 14), (146, -8)])
-    W = curve([(-104, 4), (-102, 11), (-98, 18), (-92, 26), (-84, 35), (-74, 45.2), (-62, 55.4), (-50, 64), (-36, 71), (-20, 76.3), (0, 80), (20, 82.5),
-               (45, 83), (75, 79), (100, 71), (122, 57), (138, 35), (146, 2)])
+    W = curve([(-105, 3.8), (-102, 10), (-98, 16.5), (-92, 24.5), (-84, 33.5), (-74, 43.5), (-62, 53), (-50, 62), (-36, 69.5), (-20, 75.2), (0, 79.2), (20, 81.8),
+               (45, 82.5), (75, 78.8), (100, 70.8), (122, 57), (138, 35), (146, 2)])
     C = curve([(-104, 62), (-98, 58), (-92, 53), (-84, 46), (-74, 37), (-62, 26), (-50, 15), (-36, 5), (-20, -2), (0, -5), (146, -8)])
     N = curve([(-104, 2.), (-85, 2.05), (-60, 2.15), (-30, 2.4), (0, 2.6), (30, 2.5), (70, 2.3), (146, 2.)])
     B = curve([(-104, -60), (-60, -78), (-30, -92), (10, -103), (50, -105), (90, -92), (120, -66), (146, -8)])
@@ -105,18 +105,20 @@ def head_normal(p):
 
 
 # ------------------------------------------------------------------ expressions: numbers the build reads
-REST = dict(blink=0., smile=0., open=0., wide=0., pucker=0., brow_in=0., brow_out=0., squint=0., lid_up=0.)
+REST = dict(blink=0., smile=.18, open=0., wide=0., pucker=0., brow_in=.3, brow_out=.6, squint=.12, lid_up=-.6)
 MORPHS = {
     "blink": dict(blink=1.),
-    "smile": dict(smile=1., squint=.45, brow_out=1.),
-    "angry": dict(brow_in=-6., brow_out=1.5, squint=.25, smile=-.9, lid_up=-2.),
-    "surprised": dict(brow_in=5., brow_out=5., lid_up=2.2, open=9., wide=-4.),
-    "mouth_a": dict(open=17., wide=-1.), "mouth_i": dict(open=4., wide=4., smile=.3), "mouth_u": dict(open=5., wide=-9., pucker=3.),
+    "smile": dict(smile=1., squint=.55, brow_out=1.),
+    "angry": dict(brow_in=-6.5, brow_out=1.5, squint=.3, smile=-.9, lid_up=-2.4),
+    "surprised": dict(brow_in=5., brow_out=5., lid_up=2.6, open=12., wide=-3.),
+    "sad": dict(brow_in=4.5, brow_out=-4.5, lid_up=-1.6, smile=-1.8, squint=.25),
+    "mouth_open": dict(open=15., wide=-1.5),
+    "mouth_a": dict(open=17., wide=-1.), "mouth_i": dict(open=7., wide=6., smile=.2), "mouth_u": dict(open=6., wide=-10., pucker=4.),
     "mouth_e": dict(open=9., wide=2.5), "mouth_o": dict(open=12., wide=-7., pucker=2.),
 }
 
-UPPER = [(-20.8, -4.6), (-17.5, .6), (-12.6, 6.4), (-5.5, 10.2), (3., 11.6), (11, 10.7), (16.8, 7.2), (20.2, 1.4)]
-LOWER = [(20.2, 1.4), (19.2, -4.), (14.2, -9.4), (6, -12.1), (-3, -12.1), (-11, -9.9), (-17, -6.9), (-20.8, -4.6)]
+UPPER = [(-22.0, -3.6), (-18.5, 1.2), (-13.0, 6.6), (-5.5, 10.0), (3.5, 11.0), (11.5, 10.2), (17.5, 7.2), (21.6, 2.4)]
+LOWER = [(21.6, 2.4), (20.4, -3.0), (15.0, -8.0), (6.5, -10.8), (-2.5, -11.2), (-11.0, -9.6), (-17.5, -7.0), (-22.0, -3.6)]
 
 
 UPPER, LOWER = [(1.10 * a, (1.01 if b > 2 else 1.08) * b) for a, b in UPPER], [(1.10 * a, 1.08 * b) for a, b in LOWER]
@@ -288,8 +290,8 @@ def face_mesh(P):
     v = np.concatenate(verts)
     cols = np.concatenate(col_all).copy()
     # blush on the cheek
-    bl = .42 * np.exp(-((v[:, 0] - 47) / 17) ** 2 - ((v[:, 2] + 25) / 10) ** 2)
-    tip = .25 * np.exp(-(v[:, 0] / 6) ** 2 - ((v[:, 2] + 33) / 5) ** 2)
+    bl = .55 * np.exp(-((v[:, 0] - 47) / 18) ** 2 - ((v[:, 2] + 26) / 11) ** 2)
+    tip = .32 * np.exp(-(v[:, 0] / 7) ** 2 - ((v[:, 2] + 33) / 5.5) ** 2)
     cols += (rgb(SKIN_WARM) - cols) * np.clip(bl + tip, 0, 1)[:, None]
     keep = np.zeros(len(v), bool)
     for q in faces:
@@ -367,7 +369,7 @@ def eye_pieces(rig, P, side=1):
         p = on_eye(q[:, 0], q[:, 1], d)
         p -= np.outer((q[:, 0] ** 2) / 400 * .0, _n)
         v.append(p)
-        sh = sstep(.5, 11., q[:, 1]) * .85 + .35 * sstep(13, 21, np.abs(q[:, 0]))
+        sh = sstep(.5, 11., q[:, 1]) * .85 + .12 * sstep(13, 21, np.abs(q[:, 0]))
         c.append(mix(mix("#e6dfe2", "#9c86a6", np.clip(sh, 0, 1)), "#eab7a8", .0))
     v, c = np.concatenate(v), np.concatenate(c)
     f = grid_faces(segs, len(rows), True)
@@ -375,7 +377,7 @@ def eye_pieces(rig, P, side=1):
     # iris: bowl behind the cornea, colours from the picture
     IW, IH, n = 13.5, 14.6, 28
     a = 2 * np.pi * np.arange(n) / n
-    rad = [(1., 0.), (.90, -.25), (.90, -.25), (.72, -1.1), (.48, -1.9), (.30, -2.3), (.30, -2.3), (.0, -2.5)]
+    rad = [(1., 0.), (.885, -.25), (.885, -.25), (.72, -1.1), (.48, -1.9), (.30, -2.3), (.30, -2.3), (.0, -2.5)]
     v, c = [], []
     for k, (r, d) in enumerate(rad):
         x, z = IW * r * np.cos(a), IH * r * np.sin(a)
@@ -383,11 +385,11 @@ def eye_pieces(rig, P, side=1):
             x, z = 4.9 * (r / .3) * np.cos(a), 6.0 * (r / .3) * np.sin(a) + 1.1
         v.append(on_eye(x, z, d))
         h = z / IH
-        base = mix(mix("#ffd244", "#f08a0c", sstep(-.8, .05, h)), "#742a0e", sstep(.08, .66, h))
+        base = mix(mix("#ffd24a", "#ee8f14", sstep(-.85, .05, h)), "#5e200c", sstep(-.02, .58, h))
         if k in (3, 4):
-            base = mix(base, "#ffb52a", .25 * (1 - sstep(-.1, .5, h)))
+            base = mix(base, "#ffae22", .30 * (1 - sstep(-.3, .3, h)))
         if k < 2:
-            base = mix("#9a4a12", "#3a1410", sstep(-.9, .3, h))
+            base = mix("#7c3410", "#2c0e0e", sstep(-.9, .2, h))
         if k >= 6:
             base = mix("#7c1d10", "#3b0c10", sstep(-.3, .4, h))
         elif k == 5:
@@ -435,7 +437,7 @@ def lash_pieces(rig, P):
     t = np.linspace(0, 1, 22)
     nrm = unit(np.stack([-np.gradient(U[:, 1]), np.gradient(U[:, 0])], 1))
     nrm = unit(nrm + A(0, .8))
-    th = curve([(0, .8), (.08, 2.0), (.3, 4.3), (.55, 5.8), (.8, 6.0), (.93, 4.9), (1, 3.0)])(t)
+    th = curve([(0, 1.0), (.08, 2.7), (.3, 5.9), (.55, 7.9), (.8, 8.5), (.93, 7.0), (1, 4.2)])(t)
     a = U - nrm * .35
     b = U + nrm * th[:, None] * (1 - .35 * P["blink"]) + A(1, 0) * (2.2 * t ** 3)[:, None]
     v, f = band(a + c, b + c, 1.5, .5, 1.5)
@@ -453,9 +455,9 @@ def lash_pieces(rig, P):
         return piece(world(v), f, "toon_eye", INK, head, ink=0, ao=1)
     e, k = b[-1], U[-1]
     dn = A(0, -3.5 * P["blink"])
-    out.append(flick(b[-2], k + A(-.3, -.8), k + A(8.8, 3.4) + dn))
-    out.append(flick(b[-5], b[-2], b[-3] + A(6.6, 5.2) + dn))
-    out.append(flick(b[-8], b[-6], b[-7] + A(4.2, 4.4) + dn * .6))
+    out.append(flick(b[-2], k + A(-.3, -.8), k + A(10.4, 4.4) + dn))
+    out.append(flick(b[-5], b[-2], b[-3] + A(7.6, 5.8) + dn))
+    out.append(flick(b[-8], b[-6], b[-7] + A(4.8, 4.8) + dn * .6))
     # lower lash: thin line on the outer half with two short hairs
     L = resample(lo, 22)[9:]
     s = np.linspace(0, 1, len(L))
@@ -474,13 +476,44 @@ def lash_pieces(rig, P):
     out.append(piece(world(v), f, "toon_eye", mix(SKIN_WARM, "#5d2a22", .8), head, ink=0, ao=1))
     # brow: confident, low at the nose, full in the middle, thin outside
     s = np.linspace(0, 1, 12)
-    bz = curve([(0, 20.2), (.3, 24.9), (.62, 28.4), (.82, 28.2), (1, 25.3)])(s)
+    bz = curve([(0, 22.2), (.3, 25.4), (.62, 27.9), (.82, 27.7), (1, 24.8)])(s)
     bx = lerp(11.5, 64, s)
     bz = bz + P["brow_in"] * (1 - s) ** 1.3 + P["brow_out"] * s ** .8
-    h = curve([(0, 1.1), (.1, 2.1), (.45, 1.95), (.75, 1.25), (1, .15)])(s)
+    h = curve([(0, .9), (.1, 1.75), (.45, 1.65), (.75, 1.05), (1, .12)])(s)
     v, f = band(np.stack([bx, bz - h], 1), np.stack([bx - .8 * (1 - s), bz + h], 1), .5, .5, 1.1)
-    out.append(piece(world(v), f, "toon_eye", "#1d1a30", head, ink=0, ao=1))
+    out.append(piece(world(v), f, "toon_eye", "#1b182e", head, ink=0, ao=1))
     return out
+
+
+def brow_on_hair(rig, P):
+    """The brows again, laid just in front of the fringe so that they read through the hair as in the picture."""
+    import kite_hair
+    Head = kite_hair.Hair
+    head = rig.one("Head")
+    s = np.linspace(0, 1, 12)
+    bz = curve([(0, 22.2), (.3, 25.4), (.62, 27.9), (.82, 27.7), (1, 24.8)])(s)
+    bx = lerp(11.5, 64, s)
+    bz = bz + P["brow_in"] * (1 - s) ** 1.3 + P["brow_out"] * s ** .8
+    h = curve([(0, .9), (.1, 1.75), (.45, 1.65), (.75, 1.05), (1, .12)])(s)
+    az = np.linspace(-80, 80, 321)
+
+    def front(x, z):
+        q = Head.at(az, np.full_like(az, z), 0)
+        f_hair = np.interp(x, q[:, 0], q[:, 1])
+        return max(Form.depth(x, z) + features(np.array([x]), np.array([z]))[0] + 2.5, f_hair + 13.5)
+    rows = []
+    h = h * .62
+    for off, k in ((-1., 0.5), (0., 1.1), (1., 0.5)):
+        xx = bx - .8 * (1 - s) * (off < 0) + 0 * s
+        zz = bz + h * off
+        yy = np.array([front(x_, z_) for x_, z_ in zip(xx, zz)])
+        rows.append(np.stack([xx, yy, zz], 1))
+    v = np.concatenate(rows)
+    f = grid_faces(12, 3)
+    fn = face_normals(v, f)
+    if fn[0][1] > 0:
+        f = [q[::-1] for q in f]
+    return [piece(world(v), f, "toon_eye", "#232346", head, ink=0, ao=1)]
 
 
 def mouth_line(rig, P):
@@ -601,6 +634,8 @@ def build(rig, P=REST):
     out += eyes + other
     for e in lash_pieces(rig, P):
         out.append(both(e, rig))
+    for e in brow_on_hair(rig, P):
+        out.append(both(e, rig))
     out += mouth_line(rig, P) + mouth_inside(rig, P)
     return out
 
@@ -634,6 +669,7 @@ def morphs(rig, base):
         ps = build(rig, {**REST, **change})
         if k == "blink":
             out["blink_l"], out["blink_r"] = diff(ps, 1), diff(ps, -1)
+            out["blink"] = diff(ps)
         else:
             out[k] = diff(ps)
     return out

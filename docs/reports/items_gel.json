@@ -1,0 +1,64 @@
+[
+ {
+  "file": "game/assets/models/items/repair_gel.glb",
+  "bytes": 179976,
+  "tris": 1494,
+  "verts": 2619,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.163,
+   0.405,
+   0.161
+  ],
+  "min": [
+   -0.082,
+   0.0,
+   -0.08
+  ],
+  "max": [
+   0.082,
+   0.405,
+   0.081
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "parts": {
+   "body": 1414,
+   "gel": 80
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/repair_gel_empty.glb",
+  "bytes": 146632,
+  "tris": 1196,
+  "verts": 2126,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.163,
+   0.405,
+   0.161
+  ],
+  "min": [
+   -0.082,
+   0.0,
+   -0.08
+  ],
+  "max": [
+   0.081,
+   0.405,
+   0.081
+  ],
+  "used_bones": [],
+  "budget": 1200,
+  "parts": {
+   "body": 1136,
+   "gel": 60
+  },
+  "flags": []
+ }
+]

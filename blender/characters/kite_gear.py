@@ -224,13 +224,23 @@ def pendant(rig):
         return rig.chain(["pendant_1", "pendant_2"], np.clip(t, 0, 2))
 
     def stone(prof, tw=0.):
-        v, f = lathe(prof, 6)
+        segs = 8
+        v, f = lathe(prof, segs)
         k = np.radians(tw)
         v = np.stack([v[:, 0] * np.cos(k) - v[:, 1] * np.sin(k), v[:, 0] * np.sin(k) + v[:, 1] * np.cos(k), v[:, 2]], 1) * A(1, flat, 1) + O
         u = np.stack([v[:, 0], v[:, 2]], 1)
-        return piece(v, f, "toon_crystal", "#18c4c8", W(v), ink=0, resp=1, smooth=5, uv=u, ao=1)
-    out.append(stone([(0, 0), (.0150, .024), (.0215, .034), (.0215, .060), (.0140, .074), (0, .082)]))
-    out.append(stone([(0, .082), (.0105, .094), (.0175, .124), (.0120, .142), (0, .168)]))
+        # facet bands: bright crown, saturated waist, deeper foot (per ring along the profile)
+        cs, i = [], 0
+        for r, z in prof:
+            n = 1 if r < 1e-7 else segs
+            h = (z - prof[0][1]) / max(prof[-1][1] - prof[0][1], 1e-6)
+            cs += [mix("#0d9fc0", "#18d8e8", .35 + .5 * np.sin(np.pi * h)), ] * 0
+            band = mix("#12b9bd", "#19d3cf", np.clip(np.sin(np.pi * h) * 1.35, 0, 1))
+            cs += [band] * n
+            i += n
+        return piece(v, f, "toon_crystal", np.array(cs[:len(v)]), W(v), ink=0, resp=1, smooth=5, uv=u, ao=1)
+    out.append(stone([(0, .002), (.0130, .010), (.0218, .026), (.0228, .046), (.0212, .062), (.0138, .076), (0, .084)]))
+    out.append(stone([(0, .084), (.0098, .094), (.0178, .106), (.0192, .122), (.0150, .140), (.0082, .154), (0, .172)]))
 
     def bar(pts, r, sq=1.25, ends=True, col=BRASS):
         p = np.array(pts)
@@ -238,16 +248,16 @@ def pendant(rig):
         return orient(piece(v, f, "toon_metal", col, W(v), ink=.7, resp=1, smooth=30))
     for s in (1, -1):
         # upper claw: along the lower edge of the small stone, then round the waist into the lower clamp
-        out.append(bar([(s * .0235, -.002, .138), (s * .0232, -.003, .122), (s * .0125, -.006, .098), (s * .0085, -.008, .088)], [.0042, .0054, .0058, .0056]))
-        out.append(bar([(s * .0060, -.008, .088), (s * .0155, -.006, .080), (s * .0235, -.004, .070), (s * .0255, -.003, .056)], [.0056, .0054, .0054, .0054]))
-        out.append(bar([(s * .0260, -.002, .046), (s * .0245, -.003, .032), (s * .0140, -.003, .0135), (s * .0030, -.002, -.0035)], [.0050, .0048, .0042, .0020]))
+        out.append(bar([(s * .0240, -.002, .142), (s * .0238, -.003, .124), (s * .0130, -.006, .100), (s * .0088, -.008, .088)], [.0058, .0072, .0078, .0074]))
+        out.append(bar([(s * .0062, -.008, .088), (s * .0158, -.006, .080), (s * .0240, -.004, .070), (s * .0262, -.003, .056)], [.0074, .0072, .0072, .0072]))
+        out.append(bar([(s * .0266, -.002, .046), (s * .0250, -.003, .032), (s * .0144, -.003, .0135), (s * .0030, -.002, -.0038)], [.0068, .0064, .0056, .0026]))
         m = np.eye(4)
-        m[:3, 3] = O + A(s * .0310, -.001, .054)
-        v, f = box((.0125, .0165, .027), m, .0025)
-        out.append(piece(v, f, "toon_metal", "#b98a34", W(v), ink=.8, resp=1, smooth=30))
+        m[:3, 3] = O + A(s * .0320, -.001, .054)
+        v, f = box((.0165, .0210, .028), m, .0032)
+        out.append(piece(v, f, "toon_metal", "#c2922f", W(v), ink=.8, resp=1, smooth=30, uv=np.stack([v[:, 1], v[:, 2]], 1)))
     m = np.eye(4)
     m[:3, 3] = O + A(0, -.0075, .0875)
-    v, f = box((.0205, .011, .0115), m, .0022)
+    v, f = box((.0265, .0140, .0125), m, .0030)
     out.append(piece(v, f, "toon_metal", BRASS, W(v), ink=.6, resp=1, smooth=30))
     # back plate towards the suit
     m[:3, 3] = O + A(0, .0095, .075)
