@@ -139,18 +139,169 @@ func refresh_trophies() -> void:
 		at.add_child(n)
 		_trophy_nodes.append(n)
 
-## Relaxed standing pose (same as the review tool's "stand").
-func _pose_stand() -> void:
+## ---------------------------------------------------------------- procedural animation
+## The models carry no animations, so bones are posed in code: run cycle, flight poses, landing
+## crouch, attack swings. Angles are degrees about the MODEL's axes (model faces +Z):
+## thigh -x = leg forward, shin +x = knee bends back, spine +x = lean forward, forearm -x = bends up.
+const BLEND_RATE := 14.0
+
+var body: MechBody
+var _phase: float = 0.0
+var _cur: Dictionary = {}           ## bone name -> Vector3 euler (smoothed)
+var _rest_q: Dictionary = {}        ## bone index -> rest rotation
+var _pelvis_rest: Vector3 = Vector3.ZERO
+var _pelvis_idx: int = -1
+var _atk_kind: int = 0              ## MechCombat.Kind
+var _atk_t: float = 0.0             ## 0..1 progress of the running attack
+var _shield_up: bool = false
+
+func _stand() -> Dictionary:
 	var t := {"upper_arm.L": Vector3(0, 0, -26), "upper_arm.R": Vector3(0, 0, 26),
 			"forearm.L": Vector3(-14, 0, 0), "forearm.R": Vector3(-14, 0, 0)}
 	if skeleton.find_bone("socket_shield_L") >= 0:   # Bastion rests its hand on the hammer
 		t.merge({"upper_arm.R": Vector3(10, 0, 26), "forearm.R": Vector3(-66, 0, 20), "hand.R": Vector3(20, 0, 0),
 				"socket_weapon_R": Vector3(39.5, -122.4, -127.5)}, true)
+	return t
+
+func _pose_stand() -> void:
+	_pelvis_idx = skeleton.find_bone("pelvis")
+	if _pelvis_idx >= 0:
+		_pelvis_rest = skeleton.get_bone_rest(_pelvis_idx).origin
 	for i in skeleton.get_bone_count():
-		var n := skeleton.get_bone_name(i)
-		if not t.has(n):
+		_rest_q[i] = skeleton.get_bone_rest(i).basis.get_rotation_quaternion()
+	_cur = _stand()
+	_apply(_cur, 0.0)
+
+## Called by MechCombat every tick: which attack is running and how far along it is.
+func set_attack(kind: int, progress: float) -> void:
+	_atk_kind = kind
+	_atk_t = progress
+
+func set_shield(up: bool) -> void:
+	_shield_up = up
+
+func _process(delta: float) -> void:
+	if skeleton == null or body == null:
+		return
+	var horiz := Vector2(body.velocity.x, body.velocity.z).length()
+	animate(delta, body.state, horiz, body.velocity.y)
+
+func animate(delta: float, state: int, horiz_speed: float, vy: float) -> void:
+	var k: float = HEIGHT[cls] / 5.0
+	var target := _stand()
+	var bob := 0.0
+	var crouch := 0.0
+	if state == MechBody.State.GROUND:
+		var s := clampf(horiz_speed / maxf(body.run_speed, 0.1), 0.0, 1.0)
+		if horiz_speed > 0.3:
+			_phase += horiz_speed / (HEIGHT[cls]) * TAU * delta
+		var amp := 38.0 * s
+		var sw := sin(_phase)
+		target["thigh.L"] = Vector3(-amp * sw, 0, 0)
+		target["thigh.R"] = Vector3(amp * sw, 0, 0)
+		target["shin.L"] = Vector3(8.0 * s + amp * 1.1 * maxf(0.0, cos(_phase)), 0, 0)
+		target["shin.R"] = Vector3(8.0 * s + amp * 1.1 * maxf(0.0, -cos(_phase)), 0, 0)
+		target["upper_arm.L"] = Vector3(amp * 0.8 * sw, 0, -20)
+		target["upper_arm.R"] = Vector3(-amp * 0.8 * sw, 0, 20)
+		target["forearm.L"] = Vector3(-14 - 30 * s, 0, 0)
+		target["forearm.R"] = Vector3(-14 - 30 * s, 0, 0)
+		target["spine_upper"] = Vector3(3 + 12 * s, amp * 0.25 * sw, 0)
+		bob = 0.035 * k * absf(sin(_phase)) * s
+		if _stand().has("socket_weapon_R") and s > 0.05:   # Bastion keeps the hammer arm steadier
+			target["upper_arm.R"] = _stand()["upper_arm.R"]
+			target["forearm.R"] = _stand()["forearm.R"]
+	elif state == MechBody.State.LAND:
+		crouch = clampf(1.0 - body.state_time / maxf(body.land_time, 0.05), 0.0, 1.0)
+		target["thigh.L"] = Vector3(-35 * crouch, 0, 0)
+		target["thigh.R"] = Vector3(-35 * crouch, 0, 0)
+		target["shin.L"] = Vector3(60 * crouch, 0, 0)
+		target["shin.R"] = Vector3(60 * crouch, 0, 0)
+		target["spine_upper"] = Vector3(18 * crouch, 0, 0)
+		target["upper_arm.L"] = Vector3(-20 * crouch, 0, -40 * crouch - 26 * (1.0 - crouch))
+		target["upper_arm.R"] = Vector3(-20 * crouch, 0, 40 * crouch + 26 * (1.0 - crouch))
+	elif state == MechBody.State.LAUNCH:
+		target["thigh.L"] = Vector3(-8, 0, 0)
+		target["thigh.R"] = Vector3(-8, 0, 0)
+		target["shin.L"] = Vector3(20, 0, 0)
+		target["shin.R"] = Vector3(20, 0, 0)
+		target["spine_upper"] = Vector3(12, 0, 0)
+		target["upper_arm.L"] = Vector3(30, 0, -32)
+		target["upper_arm.R"] = Vector3(30, 0, 32)
+	elif state == MechBody.State.GLIDE:
+		var lean := clampf(horiz_speed / 22.0, 0.0, 1.0)
+		target["spine_upper"] = Vector3(12 + 28 * lean, 0, 0)
+		target["thigh.L"] = Vector3(12, 0, 0)
+		target["thigh.R"] = Vector3(14, 0, 0)
+		target["shin.L"] = Vector3(18, 0, 0)
+		target["shin.R"] = Vector3(22, 0, 0)
+		target["upper_arm.L"] = Vector3(-12, 0, -62)
+		target["upper_arm.R"] = Vector3(-12, 0, 62)
+		target["forearm.L"] = Vector3(-8, 0, 0)
+		target["forearm.R"] = Vector3(-8, 0, 0)
+	elif state == MechBody.State.BOOST:
+		target["spine_lower"] = Vector3(14, 0, 0)
+		target["spine_upper"] = Vector3(48, 0, 0)
+		target["head"] = Vector3(-42, 0, 0)
+		target["thigh.L"] = Vector3(22, 0, 0)
+		target["thigh.R"] = Vector3(22, 0, 0)
+		target["shin.L"] = Vector3(10, 0, 0)
+		target["shin.R"] = Vector3(10, 0, 0)
+		target["upper_arm.L"] = Vector3(52, 0, -10)
+		target["upper_arm.R"] = Vector3(52, 0, 10)
+		target["forearm.L"] = Vector3(-6, 0, 0)
+		target["forearm.R"] = Vector3(-6, 0, 0)
+	elif state == MechBody.State.HOVER:
+		target["thigh.L"] = Vector3(-10, 0, 0)
+		target["thigh.R"] = Vector3(6, 0, 0)
+		target["shin.L"] = Vector3(16, 0, 0)
+		target["shin.R"] = Vector3(22, 0, 0)
+		target["upper_arm.L"] = Vector3(0, 0, -44)
+		target["upper_arm.R"] = Vector3(0, 0, 44)
+	if _shield_up and skeleton.find_bone("socket_shield_L") >= 0:
+		target["upper_arm.L"] = Vector3(-72, 0, -10)
+		target["forearm.L"] = Vector3(-50, 0, 0)
+	_add_attack(target)
+	# smooth towards the target
+	var w := 1.0 - exp(-BLEND_RATE * delta)
+	for bone: String in target:
+		var cur: Vector3 = _cur.get(bone, Vector3.ZERO)
+		_cur[bone] = cur.lerp(target[bone], w)
+	for bone: String in _cur.keys():
+		if not target.has(bone):
+			_cur[bone] = (_cur[bone] as Vector3).lerp(Vector3.ZERO, w)
+			if (_cur[bone] as Vector3).length() < 0.05:
+				_cur.erase(bone)
+	var pelvis_drop := -0.3 * k * crouch + bob
+	_apply(_cur, pelvis_drop)
+
+## Right arm swing and torso twist while an attack runs (0..1 progress).
+func _add_attack(t: Dictionary) -> void:
+	if _atk_kind == 0:
+		return
+	var p := clampf(_atk_t, 0.0, 1.0)
+	var heavy := _atk_kind == 2
+	var wind := 1.0 - smoothstep(0.0, 0.35, p)          # raised at the start
+	var strike := smoothstep(0.25, 0.5, p) * (1.0 - smoothstep(0.7, 1.0, p))
+	var arm_x := lerpf(-70.0 if not heavy else -125.0, 35.0 if not heavy else 45.0, 1.0 - wind) * (0.4 + 0.6 * maxf(strike, wind))
+	t["upper_arm.R"] = Vector3(arm_x, -10.0 if heavy else 0.0, 22.0)
+	t["forearm.R"] = Vector3(-30.0 + 20.0 * strike, 0, 0)
+	var twist := (30.0 if heavy else 20.0) * (strike - wind * 0.8)
+	var sp: Vector3 = t.get("spine_upper", Vector3.ZERO)
+	t["spine_upper"] = Vector3(sp.x + (10.0 if heavy else 4.0) * strike, twist, 0)
+
+func _apply(t: Dictionary, pelvis_drop: float) -> void:
+	for bone: String in t:
+		var i := skeleton.find_bone(bone)
+		if i < 0:
 			continue
-		var e: Vector3 = t[n]
+		var e: Vector3 = t[bone]
 		var q := Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
 		var g := skeleton.get_bone_global_rest(i).basis.get_rotation_quaternion()
-		skeleton.set_bone_pose_rotation(i, skeleton.get_bone_pose_rotation(i) * (g.inverse() * q * g))
+		skeleton.set_bone_pose_rotation(i, _rest_q[i] * (g.inverse() * q * g))
+	# bones that are no longer animated return to rest
+	for i in skeleton.get_bone_count():
+		var n := skeleton.get_bone_name(i)
+		if not t.has(n) and skeleton.get_bone_pose_rotation(i) != _rest_q[i]:
+			skeleton.set_bone_pose_rotation(i, _rest_q[i])
+	if _pelvis_idx >= 0:
+		skeleton.set_bone_pose_position(_pelvis_idx, _pelvis_rest + Vector3(0, pelvis_drop, 0))

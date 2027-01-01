@@ -131,6 +131,8 @@ func tick(delta: float) -> void:
 	var d: Dictionary = DATA[attack]
 	var prev := attack_time
 	attack_time += delta * (_haste_mult if _haste_timer > 0.0 else 1.0)
+	if body != null and body.model != null:
+		body.model.set_attack(attack, attack_time / float(d["dur"]))
 	var hit: Array = d["hit"]
 	if prev < hit[1] and attack_time >= hit[0]:
 		_sweep(d)
@@ -152,6 +154,8 @@ func _finish(chained: bool) -> void:
 	last_kind = finished
 	attack = Kind.NONE
 	chain_timer = CHAIN_WINDOW
+	if body != null and body.model != null:
+		body.model.set_attack(Kind.NONE, 0.0)
 	attack_finished.emit(finished)
 	if chained:
 		chain_timer = CHAIN_WINDOW   # _try_start reads it to increase the step

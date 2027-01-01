@@ -29,6 +29,8 @@ func set_shield(up: bool) -> void:
 	shield_up = up
 	speed_scale = SHIELD_SPEED_FACTOR if up else 1.0
 	can_glide = not up
+	if model != null:
+		model.set_shield(up)
 
 func _physics_process(delta: float) -> void:
 	if not external_input:

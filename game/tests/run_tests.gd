@@ -535,5 +535,42 @@ func _run() -> void:
 			_check(absf(float(mm.model.meshes["l_arm"].get_instance_shader_parameter("part_wear")) - 0.8) < 0.01, "%s: part damage reaches the shader" % cid)
 		mm.queue_free()
 
+	# --- procedural animation of the real model
+	var am := Klinge.new()
+	_world(am)
+	am.global_position = Vector3(1800, 0.1, 1800)
+	await _ticks(3)
+	if am.model != null:
+		var mdl := am.model
+		var sk2 := mdl.skeleton
+		var ti := sk2.find_bone("thigh.L")
+		var rest_q := sk2.get_bone_rest(ti).basis.get_rotation_quaternion()
+		for i in 30:
+			mdl.animate(0.02, MechBody.State.GROUND, 0.0, 0.0)
+		var idle_q := sk2.get_bone_pose_rotation(ti)
+		for i in 40:
+			mdl.animate(0.02, MechBody.State.GROUND, 12.0, 0.0)
+		_check(sk2.get_bone_pose_rotation(ti).angle_to(idle_q) > 0.05, "run cycle swings the legs")
+		var sp := sk2.find_bone("spine_upper")
+		var spine_run := sk2.get_bone_pose_rotation(sp)
+		for i in 60:
+			mdl.animate(0.02, MechBody.State.BOOST, 30.0, 0.0)
+		_check(sk2.get_bone_pose_rotation(sp).angle_to(spine_run) > 0.4, "boost leans the body forward")
+		for i in 3:
+			mdl.animate(0.02, MechBody.State.LAND, 0.0, -10.0)
+		for i in 120:
+			mdl.animate(0.02, MechBody.State.GROUND, 0.0, 0.0)
+		_check(sk2.get_bone_pose_rotation(ti).angle_to(idle_q) < 0.03, "returns to the stand pose when still")
+		mdl.set_attack(2, 0.3)
+		for i in 30:
+			mdl.animate(0.02, MechBody.State.GROUND, 0.0, 0.0)
+		var uai := sk2.find_bone("upper_arm.R")
+		var arm_attack := sk2.get_bone_pose_rotation(uai)
+		mdl.set_attack(0, 0.0)
+		for i in 60:
+			mdl.animate(0.02, MechBody.State.GROUND, 0.0, 0.0)
+		_check(sk2.get_bone_pose_rotation(uai).angle_to(arm_attack) > 0.3, "attack raises the sword arm, then relaxes")
+	am.queue_free()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)
