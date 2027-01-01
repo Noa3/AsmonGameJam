@@ -25,6 +25,8 @@ func _ready() -> void:
 	_ground()
 	if opt.get("mechs", "1") == "1":
 		_mechs()
+	for n: Node3D in find_children("*_broken", "MeshInstance3D", true, false):   # damaged versions wait inside the same file
+		n.visible = false
 	var open := float(opt.get("gate", "0.8")) * PI * 0.5
 	for n: Node3D in find_children("leaf_l", "", true, false):
 		n.rotation.y = open

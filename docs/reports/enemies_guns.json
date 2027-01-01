@@ -1,81 +1,234 @@
 [
  {
   "file": "game/assets/models/enemies/siege_cannon.glb",
-  "bytes": 896600,
-  "tris": 6622,
-  "verts": 12559,
-  "surfaces": 1,
+  "bytes": 2497068,
+  "tris": 14171,
+  "verts": 28527,
+  "surfaces": 7,
   "images": 0,
   "bones": [
+   "breech_door",
+   "handwheel",
+   "lever",
    "pitch",
+   "rag_1",
+   "rag_2",
    "recoil",
    "root",
+   "socket_breech",
    "socket_muzzle",
-   "turret"
+   "socket_smoke",
+   "turret",
+   "wheel_L",
+   "wheel_R"
   ],
   "size": [
-   3.012,
-   3.85,
-   4.566
+   3.977,
+   3.992,
+   6.331
   ],
   "min": [
-   -1.506,
-   0.0,
-   -1.506
+   -1.565,
+   -0.095,
+   -3.053
   ],
   "max": [
-   1.506,
-   3.85,
-   3.06
+   2.412,
+   3.897,
+   3.278
   ],
   "used_bones": [
+   "breech_door",
+   "handwheel",
+   "lever",
    "pitch",
+   "rag_1",
+   "rag_2",
    "recoil",
    "root",
-   "turret"
+   "turret",
+   "wheel_L",
+   "wheel_R"
   ],
-  "budget": 8000,
+  "budget": 9600,
+  "parts": {
+   "body": 5784,
+   "gun": 2880,
+   "gun_broken": 3463,
+   "maw": 468,
+   "maw_broken": 432,
+   "tyre_l": 465,
+   "tyre_l_broken": 679
+  },
   "flags": []
  },
  {
   "file": "game/assets/models/enemies/catwalk_turret.glb",
-  "bytes": 622568,
-  "tris": 4600,
-  "verts": 8702,
-  "surfaces": 1,
+  "bytes": 1772976,
+  "tris": 10847,
+  "verts": 20167,
+  "surfaces": 6,
   "images": 0,
   "bones": [
+   "drum",
+   "head",
+   "pinion",
    "pitch",
    "recoil_L",
    "recoil_R",
    "root",
+   "socket_eye",
    "socket_muzzle_L",
    "socket_muzzle_R",
-   "turret"
+   "socket_smoke",
+   "tail_chain",
+   "turret",
+   "wing_L",
+   "wing_R"
   ],
   "size": [
-   1.158,
-   1.921,
-   1.57
+   1.451,
+   2.139,
+   2.05
   ],
   "min": [
-   -0.579,
-   -0.061,
-   -0.42
+   -0.599,
+   -0.051,
+   -0.9
   ],
   "max": [
-   0.579,
-   1.86,
+   0.852,
+   2.088,
    1.15
   ],
   "used_bones": [
+   "drum",
+   "head",
+   "pinion",
    "pitch",
    "recoil_L",
    "recoil_R",
    "root",
-   "turret"
+   "tail_chain",
+   "turret",
+   "wing_L",
+   "wing_R"
   ],
-  "budget": 6000,
+  "budget": 7200,
+  "parts": {
+   "body": 3625,
+   "hood": 2694,
+   "hood_broken": 2890,
+   "eye": 292,
+   "gun_r": 578,
+   "gun_r_broken": 768
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/siege_cannon_lod1.glb",
+  "bytes": 289656,
+  "tris": 1736,
+  "verts": 3260,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "breech_door",
+   "handwheel",
+   "lever",
+   "pitch",
+   "rag_1",
+   "rag_2",
+   "recoil",
+   "root",
+   "socket_breech",
+   "socket_muzzle",
+   "socket_smoke",
+   "turret",
+   "wheel_L",
+   "wheel_R"
+  ],
+  "size": [
+   3.04,
+   3.875,
+   6.195
+  ],
+  "min": [
+   -1.52,
+   -0.03,
+   -3.002
+  ],
+  "max": [
+   1.52,
+   3.845,
+   3.194
+  ],
+  "used_bones": [
+   "breech_door",
+   "handwheel",
+   "pitch",
+   "rag_1",
+   "rag_2",
+   "recoil",
+   "root",
+   "turret",
+   "wheel_L",
+   "wheel_R"
+  ],
+  "budget": 1900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/catwalk_turret_lod1.glb",
+  "bytes": 199736,
+  "tris": 1252,
+  "verts": 2226,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "drum",
+   "head",
+   "pinion",
+   "pitch",
+   "recoil_L",
+   "recoil_R",
+   "root",
+   "socket_eye",
+   "socket_muzzle_L",
+   "socket_muzzle_R",
+   "socket_smoke",
+   "tail_chain",
+   "turret",
+   "wing_L",
+   "wing_R"
+  ],
+  "size": [
+   1.138,
+   2.135,
+   2.051
+  ],
+  "min": [
+   -0.569,
+   -0.051,
+   -0.901
+  ],
+  "max": [
+   0.569,
+   2.084,
+   1.15
+  ],
+  "used_bones": [
+   "drum",
+   "head",
+   "pitch",
+   "recoil_L",
+   "recoil_R",
+   "root",
+   "turret",
+   "wing_L",
+   "wing_R"
+  ],
+  "budget": 1400,
   "flags": []
  }
 ]

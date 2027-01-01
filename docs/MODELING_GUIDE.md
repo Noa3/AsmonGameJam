@@ -252,6 +252,15 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - Review: `mech=klinge variant=alt1`, single parts `mix=helm:alt1,l_shoulder:alt1`. Game: `MechModel.build(cls, "alt1")` or `build(cls, "default", {"helm": "alt1"})`.
 - Bastion's copper boilers belong to the standard shoulders only.
 
+## Siege cannon and catwalk turret (`blender/enemies/guns.py`, `siegegun.py`, `vulture.py`, helpers in `gunkit.py`)
+
+- Hide every `*_broken` mesh after loading. Cannon: `gun` + `maw` break together, `tyre_l` alone (tip the model about 5 degrees to its left then). Turret: `hood`, `gun_r`. Bones, limits of movement: docstring of `guns.py`.
+- Warning glow: `maw` (throat, eyes, fire door) and `eye` (slit, lens, beak). Every part in such a mesh turns red, so keep it small.
+- Turret at rest, tracking, firing: `head` looks first, then `turret` and `pitch`; `drum` 30 degrees per shot; `wing_L/_R` spread 20 to 40 degrees to let heat out. Pitch -50 to +45 degrees; above +35 turn `tail_chain` back by the pitch so that it hangs.
+- `gunkit.cast(field, faces=)` turns a distance field into a cast body of a given triangle count with worn ridges and verdigris; `buried` drops faces covered by parts of the same bone only, so nothing opens in motion.
+- Surfaces: `bronze`, `oak`, `ochre` (warning paint), `scorched` (like `old_plate`, without the blue rarity rim on large faces).
+- Far versions: `_far_version` in `ValleyReview.gd`, same distance on all near meshes. `cannon=11 views=mobs_near` shows the gun with four soldiers.
+
 ## Wrecks of player mechs
 
 `blender/enemies/hulks.py` (ENM-HULK) poses the part functions of a mech module into one static mesh of 15,000 triangles.

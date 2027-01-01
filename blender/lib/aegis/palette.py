@@ -62,8 +62,12 @@ SURFACES = {
     "oxblood":   (44, "cloth", "#390c0c", "#1f0707", "#4c211d", "#0a0504", (.84, .97), 0, .10, 0, 3),   # iron soldiers: dark, fine weave (grain in mech_part.gdshader)
     "harness":   (45, "soft", "#291a12", "#180f0a", "#523b28", "#080504", (.58, .78), 0, .45, 0, 2),   # smooth dark strap leather, fine grain
     "old_plate": (46, "paint", "#35322f", "#3a2a22", "#857868", "#120b08", (.54, .86), .30, 1.0, 0, 0),   # iron soldiers: scorched plate, rust in the chips, no pitting
+    "bronze":    (47, "metal", "#86613a", "#5c4429", "#dcb878", "#304a3f", (.26, .58), 1, .95, 0, 1),   # old gun bronze, verdigris in the recesses
+    "ochre":     (48, "soft", "#946a1c", "#4e3a16", "#9a8f80", "#1a120a", (.52, .84), 0, .55, 0, 1),   # worn warning paint of the enemy army, no rarity rim
+    "oak":       (49, "soft", "#4e3e30", "#30251c", "#8a765c", "#130e09", (.52, .88), 0, .65, 0, 4),   # dark, smoked oak of gun carriages (grain along U)
+    "scorched":  (50, "soft", "#37322e", "#402b20", "#8b7e6e", "#120b08", (.50, .84), .35, .60, 0, 1),   # old_plate for machines: no rarity rim on large faces
 }
-COUNT = 47
+COUNT = 51
 # Colour areas the player can change (model list 4.7a): 1 primary, 2 secondary, 3 tertiary.
 # Only the player material switches recolouring on; enemies use the same ids in fixed colours.
 GROUP = {"ivory": 1, "ivory2": 1, "gold": 2, "filigree": 2, "cloth_red": 3}

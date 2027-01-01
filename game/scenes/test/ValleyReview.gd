@@ -7,6 +7,7 @@ extends Node3D
 ## captain=14 puts the Hammer Captain with Klinge and two soldiers that many metres in front of view mobs_near
 ## mobs=40 adds that many mixed iron soldiers 15 to 60 m in front of the camera of view mobs; mobs_lod=metres (default 30)
 ##          is the distance where the _lod1 mesh takes over, mobs_dir= takes them from another folder. bench=mobs measures them.
+## cannon=12 puts the siege cannon with four soldiers that many metres in front of view mobs_near
 ## guests=steam_lancer:5,wasp_drone:6 adds other enemies to the same ground (drones fly), with the same mobs_lod
 
 const ENV := "res://assets/models/env/%s.glb"
@@ -69,6 +70,8 @@ func _ready() -> void:
 		_guests(str(opt["guests"]))
 	if opt.has("captain"):
 		_captain(float(opt["captain"]))
+	if opt.has("cannon"):
+		_cannon(float(opt["cannon"]))
 	# props: draw distance by size, shadows only where they can be seen (see ViewBudget.gd)
 	ViewBudget.apply(stage, {
 		"castle": [700.0, true], "windmill": [380.0, true], "cliff_": [700.0, true],
@@ -309,6 +312,21 @@ func _captain(metres: float) -> void:
 		o.position = Vector3(p.x, height(p.x, p.z), p.z)
 		o.rotation.y = atan2(-ahead.x, -ahead.z) + deg_to_rad(row[3])
 	builder.free()
+
+
+## Siege cannon `metres` in front of view "mobs_near" with four soldiers as its crew and guard.
+func _cannon(metres: float) -> void:
+	var eye: Vector3 = VIEWS["mobs_near"][0]
+	var ahead: Vector3 = ((VIEWS["mobs_near"][1] - eye) * Vector3(1, 0, 1)).normalized()
+	var right := ahead.cross(Vector3.UP)
+	for row in [["siege_cannon", 0.0, 0.0, 34.0], ["mob_soldier", -2.6, -1.6, 12.0], ["mob_spear", 3.1, -0.9, -16.0], ["mob_shield", -3.9, 0.9, 20.0], ["mob_commander", 2.5, 2.3, -6.0]]:
+		var o: Node3D = (load("res://assets/models/enemies/%s.glb" % row[0]) as PackedScene).instantiate()
+		for mi: Node in o.find_children("*_broken", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).visible = false
+		stage.add_child(o)
+		var p: Vector3 = eye + ahead * (metres + row[2]) + right * row[1]
+		o.position = Vector3(p.x, height(p.x, p.z), p.z)
+		o.rotation.y = atan2(-ahead.x, -ahead.z) + deg_to_rad(row[3])
 
 
 ## guests=file:count,...: other enemies among the crowd, 14 to 42 m in front of the camera; files with "drone" hover.
