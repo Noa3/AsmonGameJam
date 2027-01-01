@@ -232,18 +232,23 @@ func _build_placeholder() -> void:
 	torso.material_override = mat
 	torso.position.y = body_h * 0.5
 	vis.add_child(torso)
-	var pack := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(body_h * 0.3, body_h * 0.35, body_h * 0.15)
-	pack.mesh = bm
+	# No back tanks (Noa's decision). Only two small thruster nozzles remain.
 	var gmat := StandardMaterial3D.new()
 	gmat.albedo_color = accent_color
 	gmat.metallic = 1.0
 	gmat.roughness = 0.3
 	_accent_mat = gmat
-	pack.material_override = gmat
-	pack.position = Vector3(0, body_h * 0.6, body_h * 0.22)   # back = +Z (forward is -Z)
-	vis.add_child(pack)
+	for side in [-1.0, 1.0]:
+		var nozzle := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = body_h * 0.05
+		cyl.bottom_radius = body_h * 0.07
+		cyl.height = body_h * 0.12
+		nozzle.mesh = cyl
+		nozzle.material_override = gmat
+		nozzle.rotation.x = deg_to_rad(90.0)
+		nozzle.position = Vector3(side * body_h * 0.1, body_h * 0.6, body_h * 0.22)
+		vis.add_child(nozzle)
 	var nose := MeshInstance3D.new()           # shows facing direction
 	var nm := BoxMesh.new()
 	nm.size = Vector3(body_h * 0.12, body_h * 0.08, body_h * 0.2)
