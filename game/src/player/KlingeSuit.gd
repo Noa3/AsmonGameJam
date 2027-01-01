@@ -37,7 +37,7 @@ const IN_POSE := {
 	"RightRingProximal": Vector3(1.4, 5.4, 58.1), "RightRingIntermediate": Vector3(0.8, 6.8, 73.7), "RightRingDistal": Vector3(1.6, 3.4, 37.9),
 	"RightLittleProximal": Vector3(1.3, 5.7, 61.2), "RightLittleIntermediate": Vector3(0.6, 7.2, 77.6), "RightLittleDistal": Vector3(1.6, 3.6, 40.0),
 	"RightUpperLeg": Vector3(-11.1, -3.1, 2.6), "RightLowerLeg": Vector3(18.5, -0.3, -0.3), "RightFoot": Vector3(-9.4, 2.0, -2.5),
-	"hair_sweep_1": Vector3(34.0, -100.0, 88.0), "hair_sweep_2": Vector3(-3.0, -77.0, 0.0), "hair_sweep_3": Vector3(-1.0, -2.0, 1.0),
+	"hair_sweep_1": Vector3(-7.0, -111.0, 39.0), "hair_sweep_2": Vector3(-7.0, -54.0, 18.0), "hair_sweep_3": Vector3(-40.0, 33.0, 21.0),
 }
 
 const CLIMB_SHIFT := Vector3(0.0, -0.1, -0.103)

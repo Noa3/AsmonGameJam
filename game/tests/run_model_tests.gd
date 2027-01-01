@@ -159,6 +159,7 @@ func _run() -> void:
 			root.add_child(pilot)
 			KlingeSuit.place_kite(pilot, plain)
 			_check(pilot.position.y > 2.5 and pilot.position.y < 2.9, "Kite stands in the hips of the suit (%.2f m)" % pilot.position.y)
+			_check(_hair_before_face(pilot) == 0, "no blown lock of her hair goes through the face in the suit (%d points)" % _hair_before_face(pilot))
 			pilot.queue_free()
 			plain.set_suit_open(0.0)
 			_check(not plain.inner.visible and plain.skeleton.get_bone_pose_rotation(leaf).angle_to(plain.skeleton.get_bone_rest(leaf).basis.get_rotation_quaternion()) < 0.001, "the suit closes again")
@@ -206,3 +207,36 @@ func _run() -> void:
 	await _ticks(2)
 	print("--- %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## Points of the blown locks (bones hair_sweep_*) in the box before Kite's face, skinned like the engine does it.
+func _hair_before_face(kite: KiteModel) -> int:
+	var sk := kite.skeleton
+	sk.force_update_all_bone_transforms()
+	var head := sk.find_bone("Head")
+	var to_rest := sk.get_bone_global_rest(head) * sk.get_bone_global_pose(head).affine_inverse()
+	var hair := sk.find_child("kite_hair", true, false) as MeshInstance3D
+	var bones: Array[int] = []
+	var moves: Array[Transform3D] = []
+	for i in hair.skin.get_bind_count():
+		var b := sk.find_bone(hair.skin.get_bind_name(i)) if hair.skin.get_bind_name(i) != &"" else hair.skin.get_bind_bone(i)
+		bones.append(b)
+		moves.append(to_rest * sk.get_bone_global_pose(b) * hair.skin.get_bind_pose(i))
+	var n := 0
+	for s in hair.mesh.get_surface_count():
+		var a := hair.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var per := (a[Mesh.ARRAY_BONES] as PackedInt32Array).size() / v.size()
+		for i in v.size():
+			var p := Vector3.ZERO
+			var blown := 0.0
+			for j in per:
+				var w: float = a[Mesh.ARRAY_WEIGHTS][i * per + j]
+				if w > 0.0:
+					var bind: int = a[Mesh.ARRAY_BONES][i * per + j]
+					p += moves[bind] * v[i] * w
+					if sk.get_bone_name(bones[bind]).begins_with("hair_sweep"):
+						blown += w
+			if blown > 0.02 and p.z > 0.0 and absf(p.x) < 0.075 and p.y > 1.40 and p.y < 1.70:
+				n += 1
+	return n

@@ -44,7 +44,7 @@ FINGERS = {k: v for k, v in PILOT.items() if any(f in k for f in ("Thumb", "Inde
 
 
 SUIT_SINK = .016                                           # soft knees: her hips are this much lower than in the A-pose
-SUIT_HAIR = {"hair_sweep_1": (34, -100, 88), "hair_sweep_2": (-3, -77, 0), "hair_sweep_3": (-1, -2, 1)}   # tail pinned up behind her head
+SUIT_HAIR = {"hair_sweep_1": (-7, -111, 39), "hair_sweep_2": (-7, -54, 18), "hair_sweep_3": (-40, 33, 21)}   # blown locks laid round the back of her head: none before the face, 3 cm to the shell
 
 
 def solver(shift=(0, 0, 0), **trunk):
