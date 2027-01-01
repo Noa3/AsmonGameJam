@@ -17,6 +17,7 @@ HitFeedback="*res://src/systems/HitFeedback.gd"
 SaveSystem="*res://src/systems/SaveSystem.gd"
 Settings="*res://src/systems/Settings.gd"
 Objectives="*res://src/systems/Objectives.gd"
+Audio="*res://src/audio/AudioHub.gd"
 
 [display]
 
