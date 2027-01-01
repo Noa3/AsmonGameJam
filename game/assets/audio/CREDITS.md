@@ -34,3 +34,9 @@ Regenerate everything: `python3 tools/audio/gen_sfx.py && python3 tools/audio/ge
 - Prompts must not contain artist, songwriter, song, album, publisher or label names, nor lyrics. We are responsible for clearing the output before use (§3.1).
 
 **Decision 2027-01-01 (Noa): no ElevenLabs outside voices.** `boss_elevenlabs_candidate.ogg` was removed from the project; it was never used in the game.
+
+| File | Tool / model | Prompt (short) | Seed | License |
+|---|---|---|---|---|
+| `music/ai/combat_ai_candidate.ogg` | ACE-Step 1.5 turbo + LM 1.7B, instrumental, 150 BPM, E minor, 64 s, OGG q7 | driving industrial metal action music, crisp tight punchy, palm-muted guitars, double kick, staccato synth ostinato, cold dark minor, mecha combat | 3100 | MIT, candidate |
+| `music/ai/explore_ai_candidate.ogg` | same, 100 BPM | atmospheric cinematic hybrid, clean electronic pulses, deep sub bass, sparse guitar swells, airy pads, epic and lonely, flight over a valley | 3200 | MIT, candidate |
+| `music/ai/hangar_ai_candidate.ogg` | same, 80 BPM | dark ambient industrial, mechanical hum, slow heavy pulse, metallic resonances, low drones, sparse clean guitar, hangar workshop | 3300 | MIT, candidate |

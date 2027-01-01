@@ -22,6 +22,20 @@ PROMPTS = {
                 "distorted metallic percussion, shredding guitar lead, cold dark minor key, relentless fast-paced "
                 "boss fight energy, no choir, instrumental",
         bpm=170, keyscale="E minor", duration=64, seed=2077),
+    "combat": dict(
+        caption="driving industrial metal action music, crisp tight and punchy, chugging palm-muted distorted guitars, "
+                "hard double kick drums, staccato synth ostinato, gritty bass, metallic percussion, cold dark minor key, "
+                "fast mecha combat energy, no choir, instrumental",
+        bpm=150, keyscale="E minor", duration=64, seed=3100),
+    "explore": dict(
+        caption="atmospheric cinematic hybrid, slow-building, clean crisp electronic pulses, deep sub bass, sparse "
+                "processed guitar swells, wide airy synth pads, subtle industrial percussion, epic and lonely, soaring "
+                "sense of flight over a valley, cold minor key, instrumental",
+        bpm=100, keyscale="E minor", duration=64, seed=3200),
+    "hangar": dict(
+        caption="dark ambient industrial, mechanical hum, slow heavy pulse, metallic resonances, low brass-like synth drones, "
+                "restrained and tense, sparse clean electric guitar notes, high-tech hangar workshop mood, instrumental",
+        bpm=80, keyscale="E minor", duration=64, seed=3300),
     "boss": dict(
         caption="epic orchestral boss battle, driving taiko and low brass ostinato, aggressive staccato strings, "
                 "choir stabs, dark heroic mecha anime action, intense and relentless, instrumental",
