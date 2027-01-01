@@ -69,28 +69,28 @@ KLINGE = Spec(
            "mount": (.10, .10, 16)})
 
 FALKE = Spec(
-    "falke", 7.0, hip=(.27, 0, 4.02), knee_z=2.36, ankle_z=.66, toe_y=-.42, stance=.36,
-    pelvis_z=4.12, waist_z=4.42, chest_z=4.78, neck_z=5.66, head_z=5.86, crown_z=6.42,
-    shoulder=(.66, .02, 5.38), clav_x=.22, elbow_z=4.40, wrist_z=3.58, hand_z=3.06,
-    core=(0, -.37, 5.24), hatch=(0, -.26, 5.52),
-    cape=[(0, .24, 4.10), (0, .38, 3.52), (0, .46, 2.94), (0, .52, 2.36), (0, .58, 1.78),
-          (0, .64, 1.20)],
-    thrusters={"thruster_back_L": ((.20, .44, 4.90), (.22, .55, -1)),
-               "thruster_shoulder_L": ((.62, .46, 5.62), (.45, .60, -1))},
-    weapon=(0, -.07, -.24),
+    "falke", 7.0, hip=(.29, 0, 4.04), knee_z=2.52, ankle_z=.62, toe_y=-.28, stance=.46,
+    pelvis_z=4.20, waist_z=4.52, chest_z=4.84, neck_z=5.68, head_z=5.88, crown_z=6.44,
+    shoulder=(.56, .02, 5.40), clav_x=.20, elbow_z=4.58, wrist_z=3.78, hand_z=3.22,
+    core=(0, -.44, 5.28), hatch=(0, -.26, 5.56),
+    cape=[(0, .27, 4.12), (0, .36, 3.46), (0, .44, 2.80), (0, .50, 2.14), (0, .54, 1.48),
+          (0, .56, .82)],
+    thrusters={"thruster_back_L": ((.21, .44, 4.98), (.22, .55, -1)),
+               "thruster_shoulder_L": ((.62, .50, 5.84), (.35, .60, -1))},
+    weapon=(0, 0, -.277),
     rings={"neck": (.16, .16, 24), "arm": (.145, .145, 24), "hip": (.17, .17, 24),
            "mount": (.11, .11, 16)})
 
 BASTION = Spec(
-    "bastion", 9.0, hip=(.66, 0, 4.42), knee_z=2.62, ankle_z=.78, toe_y=-.66, stance=.98,
-    pelvis_z=4.60, waist_z=5.02, chest_z=5.60, neck_z=7.02, head_z=7.24, crown_z=8.02,
-    shoulder=(1.48, .04, 6.60), clav_x=.50, elbow_z=5.26, wrist_z=4.20, hand_z=3.42,
-    core=(0, -.82, 6.36), hatch=(0, -.60, 6.90),
-    cape=[(0, .74, 6.84), (0, .94, 5.90), (0, 1.06, 4.94), (0, 1.16, 3.98), (0, 1.26, 3.02),
-          (0, 1.36, 2.06)],
-    thrusters={"thruster_back_L": ((.46, 1.02, 5.90), (.25, .5, -1)),
-               "thruster_chest_L": ((.62, -.52, 5.42), (.3, -.35, -1))},
-    weapon=(0, -.12, -.38),
+    "bastion", 9.0, hip=(.70, 0, 4.60), knee_z=2.90, ankle_z=.80, toe_y=-.60, stance=1.04,
+    pelvis_z=4.85, waist_z=5.30, chest_z=5.86, neck_z=7.14, head_z=7.34, crown_z=8.20,
+    shoulder=(1.50, .04, 6.70), clav_x=.55, elbow_z=5.40, wrist_z=4.34, hand_z=3.40,
+    core=(0, -.96, 6.62), hatch=(0, -.66, 7.10),
+    cape=[(0, .86, 6.95), (0, 1.06, 6.05), (0, 1.18, 5.05), (0, 1.28, 4.05), (0, 1.38, 3.05),
+          (0, 1.48, 1.95)],
+    thrusters={"thruster_back_L": ((.82, 1.08, 5.96), (.28, .55, -1)),
+               "thruster_chest_L": ((.80, -.58, 5.90), (.22, -.30, -1))},
+    weapon=(0, 0, -.656), arm_angle=44.0,
     rings={"neck": (.28, .28, 24), "arm": (.32, .32, 24), "hip": (.38, .38, 24),
            "mount": (.22, .22, 16)})
 
@@ -160,11 +160,15 @@ def bone_table(sp):
         q = V((-.50, -.10, 2.78))
         b["socket_hip_R"] = (q, q + V((-.16, .50, -1)).normalized() * .25, "pelvis", fwd)
     if sp.name == "falke":
-        q = V((x + .17, y, (sp.elbow_z + sp.wrist_z) / 2))
+        q = V((x + .05, y - .13, (sp.elbow_z + sp.wrist_z) / 2 + .04))
         b["socket_winch_L"] = (A @ q, A @ (q + V((.25, 0, 0))), "forearm.L", up)
     if sp.name == "bastion":
-        q = V((x + .42, y, (sp.elbow_z + sp.wrist_z) / 2))
-        b["socket_shield_L"] = (A @ q, A @ (q + V((.25, 0, 0))), "forearm.L", up)
+        # In front of the forearm. Upright and turned 20 degrees to the left when the arm hangs
+        # (ModelReview pose "stand": upper arm 26 degrees in, forearm 14 degrees forward).
+        M = (R("Y", 26) @ R("X", -14)).to_3x3().inverted()
+        n = M @ V((.342, -.940, 0))
+        q = A @ V((x, y, (sp.elbow_z + sp.wrist_z) / 2)) + n * .72
+        b["socket_shield_L"] = (q, q + n * .45, "forearm.L", M @ up)
     return b
 
 

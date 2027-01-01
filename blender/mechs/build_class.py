@@ -95,6 +95,18 @@ def main():
         SH.single_material(ob)
         SH.export_glb(f"{base}/torso/default_cape.glb", [ob], rig)
         reports.append(SH.report(f"{base}/torso/default_cape.glb", rigid=False))
+    # optional skinned pieces that can be left out, e.g. {"l_shoulder/default_boiler": (fn, mirrored)}
+    for path, (fn, mir) in getattr(mod, "EXTRAS", {}).items():
+        slot, name = path.split("/")
+        if only and slot not in only and name.replace("default_", "") not in only:
+            continue
+        ob = make(f"{cls}_{slot}_{name}", fn, mir)
+        ob.modifiers.new("rig", "ARMATURE").object = rig
+        ob.parent = rig
+        SH.bake_ao(ob, dist=.45 * k, lift=.004 * k)
+        SH.single_material(ob)
+        SH.export_glb(f"{base}/{path}.glb", [ob], rig)
+        reports.append(SH.report(f"{base}/{path}.glb"))
     for name, fn in getattr(mod, "ATTACHMENTS", {}).items():
         if only and name not in only:
             continue

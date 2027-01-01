@@ -310,7 +310,14 @@ LIB = {
     "green": lambda m: painted(m, "#1f4a38", "#16372a", chip="#6b5a3c", rough=.45),
     "cloth_red": lambda m: cloth(m, "#6d1a1c", "#4c1012"),
     "cloth_dark": lambda m: cloth(m, "#2b1a22", "#170e14"),
+    "bone": lambda m: soft(m, "#cdbfa2", "#a8987a", .5, 24, .0008, "#e6dcc4", .4),
+    "fur": lambda m: soft(m, "#4a4038", "#2c2621", .85, 60, .002, "#7a6c5c", .15),
 }
+
+
+def plain(name):
+    """Empty material for surfaces that only the engine shades (environment)."""
+    return bpy.data.materials.get(name) or bpy.data.materials.new(name)
 
 
 def get(name):
@@ -320,7 +327,12 @@ def get(name):
     m = bpy.data.materials.new(name)
     if m.node_tree is None:
         m.use_nodes = True
-    LIB[name](m)
+    if name in LIB:
+        LIB[name](m)
+    else:                          # no Blender look written yet: plain colours from the palette
+        from .palette import SURFACES
+        m.use_nodes = True
+        painted(m, *SURFACES.get(name, (0, 0, "#808080", "#606060"))[2:4])
     m.diffuse_color = {"ivory": (.75, .70, .6, 1), "gold": (.75, .48, .15, 1),
                        "dark": (.06, .06, .07, 1), "copper": (.6, .25, .13, 1),
                        "brass": (.6, .4, .12, 1), "crystal": (.1, .8, .9, 1),

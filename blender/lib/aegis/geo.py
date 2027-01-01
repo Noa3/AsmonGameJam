@@ -185,8 +185,9 @@ def net(rows, smooth=False):
 
 # ---------------------------------------------------------------- builder
 class Build:
-    def __init__(self, name, default_bone="root"):
+    def __init__(self, name, default_bone="root", env=False):
         self.name = name
+        self.env = env             # surface names mean palette.ENV (material env) instead of SURFACES
         self._m = [Matrix.Identity(4)]
         self._bone = [default_bone]
         self._hidden = [False]
@@ -303,12 +304,14 @@ class Build:
     # -- plates -------------------------------------------------------------
     def plate(self, P, us=5, vs=4, t=.03, trim=.0, rise=None, mat="ivory", tmat="gold",
               back_mat="dark", bevel=.005, sides="LRTB", flip=False, back=True, rivets=None,
-              rivet_r=.012, rivet_mat="gold", smooth=40, inlay=True):
+              rivet_r=.012, rivet_mat="gold", smooth=40, inlay=True, walls="LRTB",
+              rivet_segs=7):
         """Armour plate on the patch P(u, v); u runs to the character's left, v downwards.
 
         trim: width of the raised metal border on the given sides (Left, Right, Top, Bottom of
         the u/v domain). rivets: list of (u, v). us/vs: count or explicit parameters (put creases
         there). Returns a sampler place(u, v, off) -> Matrix with +Z on the surface normal.
+        walls: sides that get an outer side wall; leave out covered ones on crowd models.
         """
         us = linspace(0, 1, us) if isinstance(us, int) else list(us)
         vs = linspace(0, 1, vs) if isinstance(vs, int) else list(vs)
@@ -418,10 +421,11 @@ class Build:
                 face([vid(k, *c) for c in q], mname)
                 if back:
                     face([vid("bk", *c) for c in reversed(q)], back_mat, True)
-                for (a, b), (ni, nj) in (((q[0], q[1]), (i - 1, j)), ((q[1], q[2]), (i, j + 1)),
-                                         ((q[2], q[3]), (i + 1, j)), ((q[3], q[0]), (i, j - 1))):
+                for (a, b), (ni, nj), sd in (((q[0], q[1]), (i - 1, j), "L"), ((q[1], q[2]), (i, j + 1), "B"),
+                                             ((q[2], q[3]), (i + 1, j), "R"), ((q[3], q[0]), (i, j - 1), "T")):
                     if not (0 <= ni < NU - 1 and 0 <= nj < NV - 1):
-                        wall(a, b, k, mname)
+                        if sd in walls:
+                            wall(a, b, k, mname)
                     elif k == "hi" and level[ni][nj] == "lo":
                         face([vid("hi", *b), vid("hi", *a), vid("lo", *a), vid("lo", *b)], tmat, side=True)
         self.add(verts, faces, mats, bevel=bevel, hidden=hid, smooth=smooth, puv=puv, psize=psize,
@@ -432,7 +436,7 @@ class Build:
             m = aim(p + n * off, p + n * (off + 1), up=(0, 0, 1))
             return m
         for (u, v) in rivets or ():
-            self.rivet(place(u, v), rivet_r, rivet_mat)
+            self.rivet(place(u, v), rivet_r, rivet_mat, segs=rivet_segs)
         return place
 
     # -- solids -------------------------------------------------------------
@@ -621,8 +625,11 @@ class Build:
 
     # -- output ---------------------------------------------------------------
     def _surface_data(self, me, pl4, pid):
-        """UVMap in metres, UV2 = plate size, colour attribute `surf` (AO, edge, id, random)."""
-        from .palette import SURFACES
+        """UVMap in metres, UV2 = plate size, colour attribute `surf` (AO, edge, id, random).
+
+        Names come from palette.SURFACES, or from palette.ENV when the build was made with env=True.
+        """
+        from .palette import surface_id
         n = len(me.loops)
         vi = np.empty(n, "i")
         me.loops.foreach_get("vertex_index", vi)
@@ -635,16 +642,24 @@ class Build:
         box = np.where((ax == 0)[:, None], co[:, [1, 2]],
                        np.where((ax == 1)[:, None], co[:, [0, 2]], co[:, [0, 1]]))
         has = np.repeat([h for p in self.pieces for h in p["has_uv"]], cnt).astype(bool)
+        if self.env:               # triplanar surfaces ignore the UV: no seams, fewer vertices
+            from .palette import ENV, TRI
+            tri = np.array([ENV[m][2] == TRI for m in self.mats])
+            fmt = np.concatenate([p["mats"] for p in self.pieces]).astype(int)
+            box = np.where(np.repeat(tri[fmt], cnt)[:, None], co[:, [0, 2]] + co[:, [1, 1]] * .31, box)
         uv = np.where(has[:, None], pl4[:, :2], box)
         # glTF flips V; store it flipped so that the engine reads plain metres
         for nm, a in (("UVMap", uv), ("UV2", pl4[:, 2:4])):
             la = me.uv_layers.new(name=nm, do_init=False)
             la.data.foreach_set("uv", np.stack([a[:, 0], 1 - a[:, 1]], 1).astype("f").ravel())
-        ids = np.array([SURFACES[m][0] for m in self.mats])
+        ids = np.array([surface_id(m, self.env) for m in self.mats])
         fm = np.concatenate([p["mats"] for p in self.pieces]).astype(int)
         rnd = np.random.default_rng(7).random(len(self.pieces) + 1)
         col = np.ones((n, 4), "f")
         col[:, 1] = np.repeat([e for p in self.pieces for e in p["edge"]], cnt)
+        if any("edge_loop" in p for p in self.pieces):      # rocks: smooth wear per face corner
+            col[:, 1] = np.concatenate([p["edge_loop"] if "edge_loop" in p else
+                                        np.repeat(p["edge"], [len(f) for f in p["f"]]) for p in self.pieces])
         col[:, 2] = np.repeat(ids[fm], cnt) / 255
         col[:, 3] = np.round(np.repeat(rnd[pid], cnt) * 255) / 255
         ca = me.color_attributes.new("surf", "FLOAT_COLOR", "CORNER")
@@ -676,7 +691,7 @@ class Build:
         me = bpy.data.meshes.new(self.name)
         me.from_pydata(np.concatenate(vs).tolist(), [], fs)
         for n in self.mats:
-            me.materials.append(M.get(n))
+            me.materials.append(M.plain("env_" + n) if self.env else M.get(n))
         me.polygons.foreach_set("material_index", fm)
         a = me.attributes.new("hid", "BOOLEAN", "FACE")
         a.data.foreach_set("value", hid)
@@ -703,8 +718,10 @@ class Build:
         (collection or bpy.context.scene.collection).objects.link(ob)
         bone = np.array(bone)
         for k, n in enumerate(names):
-            g = ob.vertex_groups.new(name=n)
-            g.add(np.nonzero(bone == k)[0].tolist(), 1.0, "REPLACE")
+            both = n.split("+")     # "tail_1+tail_2": a stiff piece that turns half way between two bones
+            for part in both:
+                g = ob.vertex_groups.get(part) or ob.vertex_groups.new(name=part)
+                g.add(np.nonzero(bone == k)[0].tolist(), 1.0 / len(both), "REPLACE")
         mod = ob.modifiers.new("WN", "WEIGHTED_NORMAL")
         mod.keep_sharp = True
         mod.weight = 60

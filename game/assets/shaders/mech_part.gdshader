@@ -18,6 +18,9 @@ uniform float machine_scale = 1.0;
 uniform float rarity : hint_range(0.0, 2.0) = 0.0;
 /// 0 intact, 1 wreck. Driven by the AP ratio.
 uniform float wear_ratio : hint_range(0.0, 1.0) = 0.0;
+/// Per mesh instance, for parts of mixed rarity and single damaged enemies. Below 0: use the material's value.
+instance uniform float part_rarity : hint_range(-1.0, 2.0) = -1.0;
+instance uniform float part_wear : hint_range(-1.0, 1.0) = -1.0;
 /// 0 idle (amber), 1 full boost (turquoise), GDD 6.3.
 uniform float thrust_level : hint_range(0.0, 1.0) = 0.0;
 /// Warning glow before a dangerous attack (GDD 8.2), set per mesh instance.
@@ -32,8 +35,8 @@ uniform vec3 primary_color : source_color = vec3(0.93, 0.89, 0.78);
 uniform vec3 secondary_color : source_color = vec3(0.85, 0.62, 0.24);
 uniform vec3 tertiary_color : source_color = vec3(0.44, 0.10, 0.11);
 
-// tiles per metre: enamel, metal, leather, cloth
-const vec4 TILES = vec4(0.8, 1.1, 2.0, 2.85);
+// tiles per metre: enamel, metal, leather, cloth, wood (grain along U)
+const float TILES[5] = {0.8, 1.1, 2.0, 2.85, 1.0};
 const float INLAY_INSET = 0.050;
 const float INLAY_WIDTH = 0.0045;
 
@@ -76,6 +79,8 @@ float inlay_line(vec2 p, vec2 size, out float aa_out) {
 }
 
 void fragment() {
+	float tier = part_rarity < -0.5 ? rarity : part_rarity;
+	float wear_now = part_wear < -0.5 ? wear_ratio : part_wear;
 	int id = clamp(surf, 0, SURFACE_COUNT - 1);
 	vec4 phys = PHYS[id];
 	vec4 kind4 = KIND[id];
@@ -111,7 +116,7 @@ void fragment() {
 	float coat = 0.0;
 	float normal_depth = 1.0;
 	vec3 emission = vec3(0.0);
-	float worn = wear_ratio;
+	float worn = wear_now;
 
 	if (kind == 0) { // armour plate: pearl metal or enamel
 		normal_depth = 0.45;
@@ -139,8 +144,8 @@ void fragment() {
 		// pearl: metal that turns from warm to cool towards the silhouette
 		float turn = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 		col *= mix(vec3(1.0), mix(vec3(1.03, 1.0, 0.95), vec3(0.93, 0.97, 1.06), turn), phys.z * (1.0 - chip) * (1.0 - line));
-		coat = (0.30 + 0.35 * step(1.5, rarity)) * (1.0 - chip) * (1.0 - soot) * (1.0 - dirt);
-		emission += rarity_gold * line * step(1.5, rarity) * 0.9;
+		coat = (0.30 + 0.35 * step(1.5, tier)) * (1.0 - chip) * (1.0 - soot) * (1.0 - dirt);
+		emission += rarity_gold * line * step(1.5, tier) * 0.9;
 	} else if (kind == 1) { // bare metal
 		float polish = clamp(edge * phys.w * smoothstep(0.15, 0.55, field + 0.15), 0.0, 1.0);
 		col = mix(col, tone_edge, polish);
@@ -150,7 +155,7 @@ void fragment() {
 		metal = 1.0 - dirt * 0.45;
 		col *= 1.0 - 0.45 * worn * grime;
 		if (glow == 2) {
-			emission += rarity_gold * step(1.5, rarity) * mix(0.25, 0.8, edge) * ao;
+			emission += rarity_gold * step(1.5, tier) * mix(0.25, 0.8, edge) * ao;
 		}
 	} else if (kind == 2) { // leather, rubber, wood
 		col = mix(col, CEDGE[id], clamp(edge * phys.w * (0.4 + field), 0.0, 0.85));
@@ -162,15 +167,30 @@ void fragment() {
 		col = mix(col, CDIRT[id], clamp(cavity * 0.55 + worn * 0.5 * big, 0.0, 1.0));
 		normal_depth = 0.8;
 	} else { // crystal, eyes, heat
-		normal_depth = 0.25;
-		float level = glow_floor + step(0.5, rarity) * 0.45;
+		normal_depth = 0.10;
+		float level = glow_floor + step(0.5, tier) * 0.45;
 		if (glow == 1) {
-			float vein = 1.0 - smoothstep(0.0, 0.10, abs(field - 0.5));
-			col = mix(col, CEDGE[id], clamp(vein * 0.35 + edge * 0.6, 0.0, 1.0));
-			// facets look deeper where they turn away from the viewer
-			float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-			col *= mix(0.35, 1.0, facing * facing) * mix(0.75, 1.15, tone);
-			emission = col * level * 1.2;
+			// cut stone: the look comes from inside, so it moves against the surface with the view
+			vec3 n = normalize(NORMAL);
+			vec3 v = normalize(VIEW);
+			float facing = clamp(dot(n, v), 0.0, 1.0);
+			vec3 inside = refract(-v, n, 0.62);
+			vec2 deep_uv = UV * 3.2 / machine_scale + inside.xy * 1.3;
+			// back facets, seen through the front: flat cells with straight borders
+			vec2 cell = vec2(deep_uv.x + deep_uv.y * 0.58, deep_uv.y * 1.15 - deep_uv.x * 0.31) + n.xy * 2.3;
+			float back = fract(sin(dot(floor(cell), vec2(12.9898, 78.233)) + piece * 9.0) * 43758.547);
+			float tri = step(1.0, fract(cell.x) + fract(cell.y));
+			back = clamp(back * 0.75 + tri * 0.25, 0.0, 1.0);
+			float cloud = has_detail ? texture(detail_data, vec3(deep_uv * 0.16, 0.0)).r : 0.5;
+			float light = back * 0.62 + (cloud - 0.5) * 0.45 + facing * facing * 0.22;
+			vec3 deep = C1[id] * C1[id] * 0.55;
+			col = mix(deep, C1[id], smoothstep(0.05, 0.50, light));
+			col = mix(col, C2[id], smoothstep(0.45, 0.85, light));
+			col = mix(col, CEDGE[id], smoothstep(0.80, 1.05, light) * 0.55);
+			col = mix(col, C2[id] * 1.15, edge * 0.55);
+			emission = col * level * 1.35 + C1[id] * pow(1.0 - facing, 3.0) * 0.5;
+			col *= 0.22;
+			rough = 0.05;
 			coat = 1.0;
 		} else if (glow == 3) {
 			emission = col * 1.7;
@@ -180,7 +200,7 @@ void fragment() {
 			emission = hot * mix(0.9, 7.0, thrust_level);
 		}
 	}
-	if (kind == 0 && rarity > 0.5 && rarity < 1.5) { // slight rim on blue parts
+	if (kind == 0 && tier > 0.5 && tier < 1.5) { // slight rim on blue parts
 		float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 4.0);
 		emission += rarity_blue * rim * 0.10;
 	}

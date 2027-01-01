@@ -4,6 +4,9 @@ extends Node3D
 ## godot --path game res://scenes/test/ModelReview.tscn -- out=/tmp/shots mech=klinge
 ## godot --path game res://scenes/test/ModelReview.tscn -- out=/tmp/shots files=res://a.glb,res://b.glb
 ## Options: views=front,q,back  rarity=0..2  wear=0..1  thrust=0..1  pose=rest|stand|stride  lod=1
+##          boilers=0 (Bastion without the shoulder boilers)  shadow=metres (reach of the sun shadow)
+## files= also takes tell=part,part (warning glow of single body parts) and broken=part,part (damaged version).
+## files= also takes pose= and turns=bone:x;y;z,... to test the bending of a skinned model.
 
 const PART_SLOTS := ["helm", "torso", "l_shoulder", "r_shoulder", "l_arm", "r_arm", "l_leg", "r_leg"]
 const HEIGHT := {"klinge": 5.0, "falke": 7.0, "bastion": 9.0}
@@ -51,8 +54,12 @@ func _ready() -> void:
 		for f in opt["files"].split(","):
 			var n: Node3D = (load(f) as PackedScene).instantiate()
 			stage.add_child(n)
+			_part_states(n)
 			var b := _bounds(n)
 			n.position.x = x - b.position.x
+			if opt.has("pose") or opt.has("turns"):
+				for sk: Skeleton3D in n.find_children("*", "Skeleton3D", true, false):
+					_pose(sk, opt.get("pose", "turns"))
 			x += b.size.x + maxf(0.25, b.size.x * 0.15)
 			b.position.x += n.position.x
 			box = b if box.size == Vector3.ZERO else box.merge(b)
@@ -81,6 +88,10 @@ func build_mech(cls: String, variant: String) -> Node3D:
 	for slot in PART_SLOTS:
 		files[slot] = base + "%s/%s.glb" % [slot, variant]
 	files["cape"] = base + "torso/%s_cape.glb" % variant
+	if opt.get("boilers", "1") != "0":   # Bastion's shoulder boilers are separate pieces
+		for slot in ["l_shoulder", "r_shoulder"]:
+			if ResourceLoader.exists(base + slot + "/default_boiler.glb"):
+				files[slot + "_boiler"] = base + slot + "/default_boiler.glb"
 	for slot in files:
 		if not ResourceLoader.exists(files[slot]):
 			files[slot] = files[slot].replace(variant, "default")
@@ -106,7 +117,20 @@ func build_mech(cls: String, variant: String) -> Node3D:
 			var n: Node3D = (load(f) as PackedScene).instantiate()
 			at.add_child(n)
 	root.ready.connect(_pose.bind(sk, opt.get("pose", "stand")))
+	if cls == "falke" and ResourceLoader.exists(base + "weapon/anchor.glb"):
+		root.ready.connect(_hang_anchor.bind(sk, base + "weapon/"))
 	return root
+
+
+## Falke's anchor on a short chain, straight down from the eye of the winch (falke.py: CHAIN_EYE).
+func _hang_anchor(sk: Skeleton3D, dir: String) -> void:
+	var top := sk.global_transform * (sk.get_bone_global_pose(sk.find_bone("socket_winch_L")) * Vector3(0.205, 0.475, -0.105))
+	var n := 5
+	for i in n + 1:
+		var s: Node3D = (load(dir + ("chain_link.glb" if i < n else "anchor.glb")) as PackedScene).instantiate()
+		sk.get_parent().add_child(s)
+		s.global_position = top + Vector3.DOWN * (0.12 + 0.156 * i - (0.06 if i == n else 0.0))
+		s.rotation.y = PI * 0.5 * (i % 2)
 
 
 func _pose(sk: Skeleton3D, pose: String) -> void:
@@ -114,11 +138,19 @@ func _pose(sk: Skeleton3D, pose: String) -> void:
 		return
 	var t := {"upper_arm.L": Vector3(0, 0, -26), "upper_arm.R": Vector3(0, 0, 26),
 			"forearm.L": Vector3(-14, 0, 0), "forearm.R": Vector3(-14, 0, 0)}
+	if sk.find_bone("socket_shield_L") >= 0:   # Bastion rests its hand on the hammer
+		t.merge({"upper_arm.R": Vector3(10, 0, 26), "forearm.R": Vector3(-66, 0, 20), "hand.R": Vector3(20, 0, 0),
+				"socket_weapon_R": Vector3(39.5, -122.4, -127.5)}, true)
 	if pose == "stride":
 		t = {"upper_arm.L": Vector3(40, 0, -22), "upper_arm.R": Vector3(-62, 0, 20),
 			"forearm.L": Vector3(-50, 0, 0), "forearm.R": Vector3(-38, 0, 0), "thigh.L": Vector3(-38, 0, 0),
 			"shin.L": Vector3(42, 0, 0), "thigh.R": Vector3(26, 0, 0), "shin.R": Vector3(34, 0, 0),
 			"foot.R": Vector3(-22, 0, 0), "spine_upper": Vector3(8, 14, 0), "head": Vector3(-6, -18, 0)}
+	if opt.has("turns"):   # turns=upper_arm.L:40;0;-22,forearm.L:-50;0;0 (degrees about the model's axes)
+		t = {} if pose == "turns" else t
+		for row in str(opt["turns"]).split(","):
+			var v := row.get_slice(":", 1).split(";")
+			t[row.get_slice(":", 0)] = Vector3(float(v[0]), float(v[1]), float(v[2]))
 	# turns are given about the model's axes, in the order parent before child
 	for i in sk.get_bone_count():
 		var n := sk.get_bone_name(i)
@@ -130,9 +162,25 @@ func _pose(sk: Skeleton3D, pose: String) -> void:
 		sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i) * (g.inverse() * q * g))
 
 
+## Damaged versions are named <part>_broken and stay hidden until the part breaks.
+func _part_states(n: Node3D) -> void:
+	var broken := str(opt.get("broken", "")).split(",", false)
+	var tell := str(opt.get("tell", "")).split(",", false)
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var part := String(mi.name)
+		if part.ends_with("_broken"):
+			mi.visible = part.trim_suffix("_broken") in broken
+		elif part in broken:
+			mi.visible = false
+		if part in tell:
+			mi.set_instance_shader_parameter("tell_color", Color(1.0, 0.25, 0.08, 1.0))
+
+
 func _bounds(n: Node3D) -> AABB:
 	var out := AABB()
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if not mi.visible:
+			continue
 		var b := mi.global_transform * mi.get_aabb()
 		out = b if out.size == Vector3.ZERO else out.merge(b)
 	return out
@@ -165,7 +213,7 @@ func _stage() -> void:
 		sun.light_energy = l[1]
 		sun.light_color = l[2]
 		sun.shadow_enabled = l[3]
-		sun.directional_shadow_max_distance = 60.0
+		sun.directional_shadow_max_distance = float(opt.get("shadow", "60"))
 		stage.add_child(sun)
 	var floor_mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()

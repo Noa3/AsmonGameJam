@@ -228,7 +228,31 @@ def detail_cloth(g):
     g.material("data", "rough", "height", .55)
 
 
-RECIPES = {f.__name__: f for f in (detail_enamel, detail_metal, detail_soft, detail_cloth)}
+def detail_wood(g):
+    """Worn oiled timber, grain along U (1.0 m tile)."""
+    g.fbm("bend", 2, 3, it=4, p=.5)
+    g.fbm("rings_raw", 1, 9, it=3, p=.5)
+    g.warp("rings", "rings_raw", "bend", .10)
+    g.fbm("fibre_raw", 3, 90, it=5, p=.62)
+    g.warp("fibre", "fibre_raw", "bend", .05)
+    g.fbm("pore_raw", 14, 150, it=3, p=.6)
+    g.ramp("tone", "rings", [(.28, 0), (.46, .55), (.52, .25), (.72, 1)], 2)
+    g.ramp("fib", "fibre", [(.28, 0), (.72, 1)])
+    g.mix("tone2", "tone", "fib", .38)
+    g.ramp("crack", "fibre", [(.12, 1), (.28, 0)])
+    g.ramp("pore", "pore_raw", [(.20, 1), (.36, 0)])
+    g.mix("grime", "crack", "pore", .55)
+    g.fbm("rub", 5, it=6, p=.62)
+    g.ramp("rubbed", "rub", [(.30, 0), (.70, 1)])
+    g.rgb("data", "tone2", "grime", "rubbed")
+    g.ramp("h_f", "fibre", [(.18, 0), (.34, .62), (.80, 1)])
+    g.ramp("h_p", "pore_raw", [(.20, 0), (.36, 1)])
+    g.mix("height", "h_f", "h_p", .30)
+    g.ramp("rough", "fib", [(0, .74), (1, .46)])
+    g.material("data", "rough", "height", .20)
+
+
+RECIPES = {f.__name__: f for f in (detail_enamel, detail_metal, detail_soft, detail_cloth, detail_wood)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or RECIPES:

@@ -1,0 +1,504 @@
+[
+ {
+  "file": "game/assets/models/items/chest.glb",
+  "bytes": 728304,
+  "tris": 5160,
+  "verts": 10220,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "lid",
+   "root"
+  ],
+  "size": [
+   1.09,
+   0.72,
+   0.733
+  ],
+  "min": [
+   -0.542,
+   0.0,
+   -0.366
+  ],
+  "max": [
+   0.548,
+   0.72,
+   0.366
+  ],
+  "used_bones": [
+   "lid",
+   "root"
+  ],
+  "budget": 4000,
+  "flags": [
+   "5160 tris over the budget of 4000"
+  ]
+ },
+ {
+  "file": "game/assets/models/items/pickup.glb",
+  "bytes": 91352,
+  "tris": 1160,
+  "verts": 1655,
+  "surfaces": 4,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.492,
+   0.571,
+   0.524
+  ],
+  "min": [
+   -0.246,
+   0.0,
+   -0.24
+  ],
+  "max": [
+   0.246,
+   0.571,
+   0.284
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "parts": {
+   "crate": 524,
+   "orb": 116,
+   "ring_a": 280,
+   "ring_b": 240
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/mat_steel_plate.glb",
+  "bytes": 46128,
+  "tris": 446,
+  "verts": 873,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.528,
+   0.139,
+   0.416
+  ],
+  "min": [
+   -0.261,
+   0.012,
+   -0.208
+  ],
+  "max": [
+   0.268,
+   0.151,
+   0.208
+  ],
+  "used_bones": [],
+  "budget": 800,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/mat_aether_crystal.glb",
+  "bytes": 77636,
+  "tris": 730,
+  "verts": 1494,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.482,
+   0.536,
+   0.454
+  ],
+  "min": [
+   -0.24,
+   0.0,
+   -0.222
+  ],
+  "max": [
+   0.242,
+   0.536,
+   0.232
+  ],
+  "used_bones": [],
+  "budget": 800,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/mat_arcane_brass.glb",
+  "bytes": 21744,
+  "tris": 202,
+  "verts": 396,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.42,
+   0.263,
+   0.266
+  ],
+  "min": [
+   -0.21,
+   0.0,
+   -0.133
+  ],
+  "max": [
+   0.21,
+   0.263,
+   0.133
+  ],
+  "used_bones": [],
+  "budget": 800,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/cannonball.glb",
+  "bytes": 23692,
+  "tris": 288,
+  "verts": 426,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.332,
+   0.3,
+   0.332
+  ],
+  "min": [
+   -0.166,
+   0.0,
+   -0.166
+  ],
+  "max": [
+   0.166,
+   0.3,
+   0.166
+  ],
+  "used_bones": [],
+  "budget": 400,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/bolt.glb",
+  "bytes": 16460,
+  "tris": 162,
+  "verts": 291,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.137,
+   0.124,
+   0.61
+  ],
+  "min": [
+   -0.07,
+   -0.046,
+   -0.31
+  ],
+  "max": [
+   0.068,
+   0.078,
+   0.3
+  ],
+  "used_bones": [],
+  "budget": 400,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/aether_core.glb",
+  "bytes": 147088,
+  "tris": 1496,
+  "verts": 2845,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.238,
+   0.393,
+   0.15
+  ],
+  "min": [
+   -0.119,
+   0.004,
+   -0.075
+  ],
+  "max": [
+   0.119,
+   0.396,
+   0.075
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_01_gear.glb",
+  "bytes": 35072,
+  "tris": 344,
+  "verts": 656,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.476,
+   0.105,
+   0.476
+  ],
+  "min": [
+   -0.238,
+   0.0,
+   -0.238
+  ],
+  "max": [
+   0.238,
+   0.105,
+   0.238
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": [
+   "344 tris over the budget of 300"
+  ]
+ },
+ {
+  "file": "game/assets/models/items/debris_02_gear_half.glb",
+  "bytes": 27352,
+  "tris": 268,
+  "verts": 504,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.645,
+   0.05,
+   0.382
+  ],
+  "min": [
+   -0.306,
+   0.025,
+   -0.339
+  ],
+  "max": [
+   0.339,
+   0.075,
+   0.044
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_03_plate.glb",
+  "bytes": 21244,
+  "tris": 211,
+  "verts": 384,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.667,
+   0.176,
+   0.495
+  ],
+  "min": [
+   -0.325,
+   0.001,
+   -0.237
+  ],
+  "max": [
+   0.342,
+   0.178,
+   0.259
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_04_plate.glb",
+  "bytes": 21336,
+  "tris": 211,
+  "verts": 386,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.005,
+   0.207,
+   0.625
+  ],
+  "min": [
+   -0.486,
+   -0.048,
+   -0.285
+  ],
+  "max": [
+   0.519,
+   0.159,
+   0.34
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_05_pipe.glb",
+  "bytes": 24916,
+  "tris": 304,
+  "verts": 449,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.651,
+   0.211,
+   0.307
+  ],
+  "min": [
+   -0.368,
+   -0.014,
+   -0.242
+  ],
+  "max": [
+   0.283,
+   0.196,
+   0.065
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_06_spring.glb",
+  "bytes": 23976,
+  "tris": 266,
+  "verts": 434,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.481,
+   0.162,
+   0.163
+  ],
+  "min": [
+   -0.231,
+   0.005,
+   -0.081
+  ],
+  "max": [
+   0.25,
+   0.166,
+   0.082
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_07_piston.glb",
+  "bytes": 15648,
+  "tris": 174,
+  "verts": 272,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.77,
+   0.145,
+   0.16
+  ],
+  "min": [
+   -0.398,
+   -0.0,
+   -0.086
+  ],
+  "max": [
+   0.372,
+   0.145,
+   0.074
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_08_hand.glb",
+  "bytes": 26396,
+  "tris": 262,
+  "verts": 485,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.249,
+   0.109,
+   0.519
+  ],
+  "min": [
+   -0.09,
+   0.011,
+   -0.276
+  ],
+  "max": [
+   0.159,
+   0.119,
+   0.243
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_09_arm.glb",
+  "bytes": 26404,
+  "tris": 304,
+  "verts": 480,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.844,
+   0.29,
+   0.29
+  ],
+  "min": [
+   -0.34,
+   -0.025,
+   -0.145
+  ],
+  "max": [
+   0.504,
+   0.265,
+   0.145
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/items/debris_10_helm.glb",
+  "bytes": 15472,
+  "tris": 154,
+  "verts": 271,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.321,
+   0.326,
+   0.345
+  ],
+  "min": [
+   -0.169,
+   -0.036,
+   -0.181
+  ],
+  "max": [
+   0.152,
+   0.291,
+   0.164
+  ],
+  "used_bones": [],
+  "budget": 300,
+  "flags": []
+ }
+]

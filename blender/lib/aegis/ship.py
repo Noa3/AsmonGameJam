@@ -63,6 +63,26 @@ def bake_ao(ob, others=(), dist=.45, rays=40, lift=.004):
     return float(col[:, 0].mean())
 
 
+def smooth_ao(ob):
+    """One occlusion value per vertex and smooth side (rocks): fewer split vertices, no facets."""
+    me = ob.data
+    dg = bpy.context.evaluated_depsgraph_get()
+    dg.update()
+    ev = ob.evaluated_get(dg).data
+    n = len(me.loops)
+    vi, nr, col = np.empty(n, "i"), np.empty(n * 3, "f"), np.empty(n * 4, "f")
+    me.loops.foreach_get("vertex_index", vi)
+    ev.corner_normals.foreach_get("vector", nr)
+    ca = me.color_attributes["surf"]
+    ca.data.foreach_get("color", col)
+    col = col.reshape(-1, 4)
+    key = np.concatenate([vi[:, None], np.round(nr.reshape(-1, 3) * 50).astype("i")], 1)
+    _, g = np.unique(key, axis=0, return_inverse=True)
+    g = g.ravel()
+    col[:, 0] = (np.bincount(g, col[:, 0]) / np.bincount(g))[g]
+    ca.data.foreach_set("color", col.ravel())
+
+
 def single_material(ob, name="mech_part"):
     """The delivered mesh has one surface; the look comes from the vertex data."""
     me = ob.data

@@ -58,7 +58,7 @@ def nozzle(b, m, r, length, k=1.0, body="dark", lip="brass", glow="heat", segs=1
                 b.box((r * .10, r * .16, length * .5), mat=lip, bevel=.002 * k)
 
 
-def tank(b, base, r, h, k=1.0, mat="copper", segs=20):
+def tank(b, base, r, h, k=1.0, mat="copper", segs=20, rivets=10):
     """Riveted copper pressure tank standing on `base`."""
     with b.at(T(*base)):
         e = r * .10
@@ -71,8 +71,8 @@ def tank(b, base, r, h, k=1.0, mat="copper", segs=20):
                 mats=[mat, mat, "brass", "brass", mat, mat, mat, mat, mat, mat, "brass", "brass",
                       mat, mat, "brass"])
         for z in (e, h - e * 2):
-            for i in range(10):
-                a = 2 * math.pi * i / 10
+            for i in range(rivets):
+                a = 2 * math.pi * i / rivets
                 b.rivet(T(r * 1.10 * math.cos(a), r * 1.10 * math.sin(a), z) @ R("Z", math.degrees(a))
                         @ R("Y", 90), .009 * k, "gold", segs=5)
 

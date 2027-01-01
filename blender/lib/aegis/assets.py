@@ -6,7 +6,12 @@ A category module (blender/<category>/<module>.py) defines
         "chest": Asset(build=fn),                                   # one static mesh
         "gate": Asset(nodes={"frame": Node(fn), "leaf_l": Node(fn2, pivot=(x, y, z))}),
         "soldier": Asset(build=fn, bones={"root": (head, tail, None), ...}),   # skinned, rigid
+        "boss": Asset(parts={"torso": fn, "arm_l": fn2, "arm_l_broken": fn3}, bones={...}),
     }
+
+`parts` gives several skinned meshes on one rig. Use it for bosses: the engine can light up each part alone
+(instance shader parameter `tell_color`) and swap a part for its damaged version `<part>_broken`, which is
+in the file but not counted in the budget.
 
 `fn(b)` fills a geo.Build. Nodes are authored in world position; the exporter moves their origin to
 `pivot`, so the engine can turn them (doors, propellers, wheels). Skinned assets use `b.bone(name)`.
@@ -14,6 +19,7 @@ Run: blender/run.sh blender/build_assets.py -- <category>/<module> [asset ...]
 """
 import importlib.util
 import json
+import math
 import os
 import sys
 from dataclasses import dataclass, field
@@ -32,12 +38,14 @@ class Node:
     fn: object
     pivot: tuple = (0, 0, 0)
     parent: str = None
+    turn: tuple = (0, 0, 0)       # delivered rotation in degrees (Blender XYZ); rotation 0 = as authored
 
 
 @dataclass
 class Asset:
     build: object = None
     nodes: dict = None
+    parts: dict = None            # name -> fn, several skinned meshes on one rig
     bones: dict = None            # name -> (head, tail, parent[, roll axis])
     soft: dict = None             # bone chains with blended weights: {"cape": ["cape_1", ...]}
     material: str = "machine"     # machine | env | foliage | mech_part | toon
@@ -92,9 +100,20 @@ def chain_weights(ob, rig, chain):
                 ob.vertex_groups[idx[n]].add([v.index], w, "ADD")
 
 
-def finish(ob, a):
-    SH.bake_ao(ob, dist=a.ao, lift=min(.004, a.ao * .01))
+def finish(ob, a, others=()):
+    SH.bake_ao(ob, others, dist=a.ao, lift=min(.004, a.ao * .01))
+    if a.material == "env":
+        SH.smooth_ao(ob)
     SH.single_material(ob, a.material)
+
+
+def skin(ob, a, rig, name):
+    missing = {g.name for g in ob.vertex_groups} - set(a.bones)
+    assert not missing, f"{name}: pieces on unknown bones {missing}"
+    for chain in (a.soft or {}).values():
+        chain_weights(ob, rig, chain)
+    ob.modifiers.new("rig", "ARMATURE").object = rig
+    ob.parent = rig
 
 
 def make(name, a, category):
@@ -103,10 +122,22 @@ def make(name, a, category):
     obs = []
     if a.custom:
         obs = a.custom(name, rig)
+    elif a.parts:
+        by = {}
+        for n, fn in a.parts.items():
+            b = Build(n)
+            fn(b)
+            by[n] = b.to_object()
+        for n, ob in by.items():
+            base = n.removesuffix("_broken")
+            finish(ob, a, [o for m, o in by.items() if not m.endswith("_broken") and m != base])
+        for n, ob in by.items():
+            skin(ob, a, rig, f"{name}/{n}")
+        obs = list(by.values())
     elif a.nodes:
         by = {}
         for n, nd in a.nodes.items():
-            b = Build(n)
+            b = Build(n, env=a.material == "env")
             nd.fn(b)
             ob = b.to_object()
             ob.vertex_groups.clear()
@@ -120,29 +151,29 @@ def make(name, a, category):
             if nd.parent:
                 by[n].parent = by[nd.parent]
             by[n].location = p - q
+            by[n].rotation_euler = [math.radians(x) for x in nd.turn]
         obs = list(by.values())
     else:
-        b = Build(name)
+        b = Build(name, env=a.material == "env")
         a.build(b)
         ob = b.to_object()
         finish(ob, a)
         if rig:
-            missing = {g.name for g in ob.vertex_groups} - set(a.bones)
-            assert not missing, f"{name}: pieces on unknown bones {missing}"
-            for chain in (a.soft or {}).values():
-                chain_weights(ob, rig, chain)
-            ob.modifiers.new("rig", "ARMATURE").object = rig
-            ob.parent = rig
+            skin(ob, a, rig, name)
         else:
             ob.vertex_groups.clear()
         obs = [ob]
+    count = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs}
     path = f"{SH.GAME}/models/{a.out or category}/{name}.glb"
     SH.export_glb(path, obs, rig)
     rep = SH.report(path, rigid=not a.soft)
     rep["budget"] = a.budget
+    if len(obs) > 1:
+        rep["parts"] = count
+    shown = rep["tris"] - sum(k for n, k in count.items() if n.endswith("_broken"))
     flags = []
-    if a.budget and rep["tris"] > a.budget * 1.05:
-        flags.append(f"{rep['tris']} tris over the budget of {a.budget}")
+    if a.budget and shown > a.budget * 1.05:
+        flags.append(f"{shown} tris over the budget of {a.budget}")
     if a.size:
         # report size is glTF x, y up, z; the list gives Blender x, y, z
         have = (rep["size"][0], rep["size"][2], rep["size"][1])

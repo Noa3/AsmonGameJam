@@ -50,6 +50,15 @@ IMPORT=1 tools/review.sh out=/abs/dir files=res://assets/models/items/x.glb pers
 Options: `views=` front, q, ql, side, back, qb or any yaw in degrees; `pitch=`, `zoom=`, `at=x;y;z`
 (Godot axes: y up, z towards the viewer), `pose=rest|stand|stride`, `rarity=0..2`, `wear=0..1`,
 `thrust=0..1`, `primary=#hex secondary= tertiary=`, `name=` file name. One run at a time (lock).
+With `files=`: `turns=bone:x;y;z,...` bends a skinned model, `tell=part,part` lights single body parts,
+`broken=part,part` shows the damaged versions.
+
+## Bosses
+
+Use `Asset(parts={...}, bones={...})`: one rig, one skinned mesh per body part (torso, arm_l, arm_r, leg_l,
+weapon ...). The engine lights a part 0.6 s before its attack (`tell_color`, instance shader parameter), so
+every limb and weapon that attacks is its own part. A part that can break gets a second entry
+`<part>_broken`: same place, torn open, bent, glowing edges. Names use small letters and underscores.
 
 ## Axes and rules
 

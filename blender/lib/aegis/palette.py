@@ -1,9 +1,13 @@
-"""The one table of surface looks, shared by Blender previews and the Godot shader.
+"""The tables of surface looks, shared by Blender previews and the Godot shaders.
 
-`python3 blender/lib/aegis/palette.py` writes game/assets/shaders/aegis_palette.gdshaderinc from it.
+SURFACES belongs to machines (mech_part.gdshader), ENV to rocks, ruins, wood and ground (env_part.gdshader).
+
+`python3 blender/lib/aegis/palette.py` writes game/assets/shaders/aegis_palette.gdshaderinc
+and env_palette.gdshaderinc from them.
 Row: id, kind, colour 1, colour 2, edge/chip colour, dirt colour, (roughness lo, hi), metallic,
      edge strength, glow (0 none, 1 crystal, 2 filigree, 3 eye, 4 heat), detail layer
-Detail layers: 0 enamel, 1 metal, 2 leather and rubber, 3 cloth.
+Detail layers: 0 enamel, 1 metal, 2 leather and rubber, 3 cloth, 4 wood (grain along U, so along the longer
+side of a box face; lay boards out accordingly).
 """
 import os
 
@@ -36,11 +40,12 @@ SURFACES = {
     "cloth_red": (22, "cloth", "#6d1a1c", "#4c1012", "#8a3a34", "#1f0808", (.72, .90), 0, .10, 0, 3),
     "cloth_dark": (23, "cloth", "#2b1a22", "#170e14", "#4a3440", "#0a0608", (.72, .90), 0, .10, 0, 3),
     "canvas":    (24, "cloth", "#c9b795", "#a8946f", "#e0d2b4", "#4a3a24", (.78, .92), 0, .10, 0, 3),
-    "wood":      (25, "soft", "#7a5232", "#553620", "#a67c50", "#20140b", (.50, .74), 0, .60, 0, 2),
+    "wood":      (25, "soft", "#7a5232", "#553620", "#a67c50", "#20140b", (.50, .74), 0, .60, 0, 4),
     "bone":      (26, "soft", "#cdbfa2", "#a8987a", "#e6dcc4", "#3c2f20", (.42, .62), 0, .50, 0, 2),
     "fur":       (27, "cloth", "#4a4038", "#2c2621", "#7a6c5c", "#14100d", (.80, .95), 0, .10, 0, 3),
     "glass":     (28, "glow", "#e8b25a", "#ffcf7a", "#fff0c8", "#7a4a14", (.06, .14), 0, .30, 3, 1),
     "rust":      (29, "paint", "#6b3a22", "#4a2616", "#8a6a50", "#1c0f08", (.70, .92), 0, .80, 0, 0),
+    "envelope":  (30, "cloth", "#f2dcc4", "#dcbfa2", "#fff0dc", "#8a5f46", (.62, .82), 0, .10, 0, 3),   # airship hull
 }
 COUNT = 32
 # Colour areas the player can change (model list 4.7a): 1 primary, 2 secondary, 3 tertiary.
@@ -77,9 +82,75 @@ def gdshaderinc():
     return "\n".join(out) + "\n"
 
 
+# ---------------------------------------------------------------- environment
+# Texture layers in the order of SurfaceLibrary.ENV_LAYERS: (recipe, size of one tile in metres).
+ENV_LAYERS = [("env_cliff", 4.0), ("env_limestone", 2.5), ("env_ashlar", 4.0), ("env_rooftile", 2.0),
+              ("env_plaster", 3.0), ("env_planks", 2.0), ("env_bark", 1.2), ("env_moss", 2.0),
+              ("env_soil", 3.0), ("env_rubble", 2.5)]
+TRI, FLAT = 1, 0     # triplanar in object space, or the UV of the model (metres)
+ENV = {
+    # name: (id, layer, mapping, tile size factor, colour, recolour 0..1, rough offset, metallic,
+    #        normal depth, edge wear, moss, dirt, tone steps between pieces)
+    "rock":      (0, 0, TRI, 1.25, "#f4f8fd", 0, 0, 0, .75, .55, 1.0, .55, .10),
+    "rock_wet":  (1, 0, TRI, .7, "#c9c6c0", 0, -.16, 0, .8, .45, .35, .6, .22),
+    "limestone": (2, 1, TRI, 1.0, "#ffffff", 0, 0, 0, 1.0, .60, .75, .9, .42),
+    "core":      (3, 9, TRI, 1.0, "#f2ece0", 0, 0, 0, 1.0, .30, 1.0, .8, .20),
+    "ashlar":    (4, 2, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .60, .75, .9, .0),
+    "roof":      (5, 3, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .30, .55, .8, .34),
+    "plaster":   (6, 4, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .30, .35, .9, .06),
+    "planks":    (7, 5, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .35, .30, .8, .40),
+    "timber":    (8, 5, FLAT, 1.0, "#c8a888", 0, 0, 0, .9, .45, .30, .9, .34),
+    "bark":      (9, 6, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .20, .45, .7, .10),
+    "turf":      (10, 7, TRI, 1.0, "#ffffff", 0, 0, 0, 1.0, .0, .0, .3, .08),
+    "soil":      (11, 8, TRI, 1.0, "#ffffff", 0, 0, 0, 1.0, .10, .6, .3, .10),
+    "brass":     (12, 1, TRI, .5, "#a8783a", 1, -.38, 1, .5, .90, .10, 1.0, .10),
+    "iron":      (13, 1, TRI, .5, "#4a423b", 1, -.12, .7, .7, .50, .10, .8, .16),
+    "canvas":    (14, 4, FLAT, .8, "#b9a784", 1, .05, 0, .35, .20, .15, .9, .14),
+    "deadwood":  (15, 5, FLAT, 1.3, "#d8d6d2", 0, .03, 0, 1.0, .30, .40, .6, .12),
+    "char":      (16, 5, FLAT, 1.0, "#1c1917", 1, .05, 0, 1.2, .25, .05, .3, .20),
+    "terracotta": (17, 1, TRI, .7, "#a85a3c", 1, 0, 0, .7, .50, .45, .9, .36),
+    "straw":     (18, 5, FLAT, .6, "#a8935a", 1, .08, 0, 1.1, .20, .35, .7, .16),
+    "plaster_red": (19, 4, FLAT, 1.0, "#a86a4e", 1, 0, 0, 1.0, .30, .35, .9, .06),
+    "ember":     (20, 8, TRI, .5, "#2a2624", 1, .05, 0, 1.0, .10, .0, .2, .10),
+    "cloth":     (21, 4, FLAT, .6, "#6e2a22", 1, .05, 0, .3, .20, .05, .8, .12),
+}
+
+
+def surface_id(name, env=None):
+    """Id for COLOR.b. env None: look in the machine table first, as every mech does."""
+    if env is None:
+        env = name not in SURFACES
+    return (ENV if env else SURFACES)[name][0]
+
+
+def env_gdshaderinc():
+    fill = ("unused", 31, 0, TRI, 1, "#ff00ff", 1, 0, 0, 1, 0, 0, 0, 0)
+    rows = [fill] * COUNT
+    for name, r in ENV.items():
+        assert rows[r[0]] is fill, f"id {r[0]} used twice"
+        rows[r[0]] = (name,) + r
+
+    def vec4(fn):
+        return ",\n".join("\tvec4(%.4f, %.4f, %.4f, %.4f)" % fn(r) for r in rows)
+    out = ["// Generated by blender/lib/aegis/palette.py. Edit the table ENV there, not this file."]
+    out += [f"// {r[1]:2} {r[0]}" for r in rows if r[0] != "unused"]
+    out += [f"const int ENV_COUNT = {COUNT};", f"const int ENV_LAYER_COUNT = {len(ENV_LAYERS)};"]
+    out += [f"const float LAYER_{n[4:].upper()} = {i}.0;" for i, (n, _) in enumerate(ENV_LAYERS)]
+    out += [f"const float SIZE_{n[4:].upper()} = {m};" for n, m in ENV_LAYERS]
+    for head, nm, fn in (
+            ("colour (linear), 1 = replaces the colour of the texture", "ETINT", lambda r: (*linear(r[5]), r[6])),
+            ("layer, triplanar, tiles per metre, normal depth", "EMAP",
+             lambda r: (r[2], r[3], 1 / (ENV_LAYERS[r[2]][1] * r[4]), r[9])),
+            ("roughness offset, metallic, edge wear, tone steps", "EPHYS", lambda r: (r[7], r[8], r[10], r[13])),
+            ("moss, dirt", "EGROW", lambda r: (r[11], r[12], 0, 0))):
+        out.append(f"// {head}\nconst vec4 {nm}[{COUNT}] = {{\n{vec4(fn)}\n}};")
+    return "\n".join(out) + "\n"
+
+
 if __name__ == "__main__":
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-    p = os.path.join(root, "game", "assets", "shaders", "aegis_palette.gdshaderinc")
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    open(p, "w").write(gdshaderinc())
-    print(p)
+    for name, text in (("aegis_palette", gdshaderinc()), ("env_palette", env_gdshaderinc())):
+        p = os.path.join(root, "game", "assets", "shaders", name + ".gdshaderinc")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w").write(text)
+        print(p)
