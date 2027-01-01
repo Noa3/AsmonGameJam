@@ -20,6 +20,8 @@ const YARD_WAVES := [{"mobs": 8, "elites": 0}, {"mobs": 9, "elites": 3}, {"mobs"
 const HALL_WAVES := [{"mobs": 12, "elites": 2}, {"mobs": 12, "elites": 4}, {"mobs": 14, "elites": 6}]
 const SLAG_DPS := 25.0
 
+@export var spawn_boss := true
+var boss: FoundryColossus
 var section: int = Section.DROP
 var terrain: FoundryTerrain
 var player: MechBody
@@ -124,7 +126,13 @@ func _on_crossed() -> void:
 func _on_boss_gate() -> void:
 	if section == Section.BOSS:
 		SaveSystem.reach_checkpoint(MISSION_ID, &"boss")
-		boss_fight_requested.emit(Vector3(0, 0.2, FoundryTerrain.BOSS_Z - 10.0), Vector3(0, 0, FoundryTerrain.BOSS_Z))
+		var spawn := Vector3(0, 0.2, FoundryTerrain.BOSS_Z - 10.0)
+		boss_fight_requested.emit(spawn, Vector3(0, 0, FoundryTerrain.BOSS_Z))
+		if boss == null and spawn_boss:
+			boss = FoundryColossus.new()
+			add_child(boss)
+			boss.global_position = spawn
+			boss.reward_done.connect(func(_p): boss_defeated())   # mission ends after the reward choice
 
 func boss_defeated() -> void:
 	if section != Section.BOSS:

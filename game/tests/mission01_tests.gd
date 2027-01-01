@@ -69,7 +69,7 @@ func _run() -> void:
 	_check(requested[0] and ss.current_checkpoint(&"m1_valley") == &"boss", "boss gate saves checkpoint and requests boss fight")
 	await _ticks(2)
 	_check(m.boss != null and m.boss is IronPaladin, "Iron Paladin spawned in the arena")
-	m.boss.defeated.emit(&"iron_paladin")
+	m.boss.reward_done.emit(&"")
 	_check(ss.is_mission_done(&"m1_valley") and m.section == Mission01.Section.DONE, "boss defeated completes mission")
 	ss.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_m1.json"))
