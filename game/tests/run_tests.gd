@@ -281,6 +281,10 @@ func _run() -> void:
 		krc.tick(0.02)
 	# a normal light hit does 26 (mob keeps 24 AP); the x2 riposte does 52 and kills the 50 AP mob
 	_check(rip.ap == 0, "riposte hits for double damage (AP %d)" % rip.ap)
+	# the parry started a real-time slow-down; clear it so later tests run at normal speed
+	var tsfx := root.get_node_or_null("TimeScaleFX")
+	if tsfx != null:
+		tsfx.free()
 	Engine.time_scale = 1.0
 	kr.queue_free()
 
@@ -362,13 +366,14 @@ func _run() -> void:
 	_check(td.active_count() == 0, "marks fade out after their lifetime")
 	var tk := Klinge.new()
 	_world(tk)
+	tk.global_position = Vector3(600, 0.1, 600)   # away from mobs left by earlier tests
 	await _ticks(3)
-	var before := td.active_count()
+	var before := td.placed_total
 	td.clock_override = -1.0
 	tk.external_input = true
 	tk.in_move = Vector2(0, 1)
 	await _ticks(120)
-	_check(td.active_count() > before, "running leaves footprints (%d)" % td.active_count())
+	_check(td.placed_total > before, "running leaves footprints (%d new)" % (td.placed_total - before))
 	tk.queue_free()
 
 	print("FAILURES: %d" % failures)

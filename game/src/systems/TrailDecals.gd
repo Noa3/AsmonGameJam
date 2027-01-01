@@ -19,6 +19,7 @@ var _born: Array[float] = []
 var _next: int = 0
 var _tex: Dictionary = {}
 var clock_override: float = -1.0
+var placed_total: int = 0   ## all marks ever placed (tests)
 
 static func instance(tree: SceneTree) -> TrailDecals:
 	if is_instance_valid(_inst):
@@ -65,6 +66,7 @@ func _now() -> float:
 	return clock_override if clock_override >= 0.0 else Time.get_ticks_msec() / 1000.0
 
 func add(kind: Kind, point: Vector3, normal: Vector3, size: float, yaw: float) -> void:
+	placed_total += 1
 	var d: Decal
 	if _pool.size() < MAX_DECALS:
 		d = Decal.new()
