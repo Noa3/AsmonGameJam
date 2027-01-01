@@ -1,0 +1,81 @@
+[
+ {
+  "file": "game/assets/models/enemies/siege_cannon.glb",
+  "bytes": 896600,
+  "tris": 6622,
+  "verts": 12559,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "pitch",
+   "recoil",
+   "root",
+   "socket_muzzle",
+   "turret"
+  ],
+  "size": [
+   3.012,
+   3.85,
+   4.566
+  ],
+  "min": [
+   -1.506,
+   0.0,
+   -1.506
+  ],
+  "max": [
+   1.506,
+   3.85,
+   3.06
+  ],
+  "used_bones": [
+   "pitch",
+   "recoil",
+   "root",
+   "turret"
+  ],
+  "budget": 8000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/catwalk_turret.glb",
+  "bytes": 622568,
+  "tris": 4600,
+  "verts": 8702,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "pitch",
+   "recoil_L",
+   "recoil_R",
+   "root",
+   "socket_muzzle_L",
+   "socket_muzzle_R",
+   "turret"
+  ],
+  "size": [
+   1.158,
+   1.921,
+   1.57
+  ],
+  "min": [
+   -0.579,
+   -0.061,
+   -0.42
+  ],
+  "max": [
+   0.579,
+   1.86,
+   1.15
+  ],
+  "used_bones": [
+   "pitch",
+   "recoil_L",
+   "recoil_R",
+   "root",
+   "turret"
+  ],
+  "budget": 6000,
+  "flags": []
+ }
+]

@@ -73,6 +73,9 @@ Use `Asset(parts={...}, bones={...})`: one rig, one skinned mesh per body part (
 weapon ...). The engine lights a part 0.6 s before its attack (`tell_color`, instance shader parameter), so
 every limb and weapon that attacks is its own part. A part that can break gets a second entry
 `<part>_broken`: same place, torn open, bent, glowing edges. Names use small letters and underscores.
+`blender/run.sh blender/check_insideout.py -- mechs/falke` finds closed pieces that face inwards; run it before handing a
+module over. `loft()` turns bodies with two caps outwards by itself (`inward=True` keeps a room).
+
 A part must not have the name of a bone: Godot keeps node names unique and would call the bone `head_2`, so
 shared animations miss it. `extra={"part_suffix": "_part"}` exports such a part as `head_part` (`tell=head` still works).
 Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fracture faces come out black.
@@ -107,3 +110,30 @@ thickness, a raised metal border of constant width, chamfers and a back side. Pu
 
 Typical faults: closed-off normals (dark plate, missing border), plates that cut through each other,
 bare tubes as limbs, gaps at ankle, elbow and neck, details of one size only, everything the same colour.
+
+## Environment kit
+
+```
+tools/textures/env_recipes.py            ten tiling surfaces (env_*.ptex), rendered on the player's GPU
+tools/review_surfaces.sh /abs/dir        contact sheets; `all cold` measures the time of the first start
+blender/env/envlib.py                    noise, rock meshes, masonry (Wall, Opening), loose stones, timber beams
+blender/env/{rocks,foliage,ruins,castle,windmill,props}.py     models -> game/assets/models/env/
+blender/env/atlas.py                     the only image files: foliage atlas, 1024 px
+SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir views=mech,castle soot=0
+```
+
+- Surfaces: table `ENV` in `palette.py` (own ids, `env_palette.gdshaderinc`), material `env`. Use
+  `Build(name, env=True)` or `Asset(material="env")`; machine names and environment names never mix.
+- `env_part.gdshader` maps rocks and single stones triplanar in object space (scale of an instance does not
+  stretch them), masonry, boards and bark by UV in metres. Moss, earth, streaks and patches are placed in world
+  space. `env.tres`: `moss_amount`, `dirt_amount`, `soot` (0.7 = gorge of mission 2), `wetness`, `water_line`,
+  `streak_strength`, `macro_strength`. Terrain can use the same arrays: `SurfaceLibrary.apply_env_to(material)`.
+- `foliage.gdshader`: COLOR.r occlusion, .g sway, .b phase, .a colour value; `gust_point` bends plants below thrusters.
+  Needs MSAA for soft edges (alpha to coverage), works without.
+- Trees: `pine_*` near, `pine_*_lod1` from about 30 m, `pine_*_far` (three crossed pictures) from about 90 m.
+  After a change of a pine: build it, then run `atlas.py -- far` to renew its far picture.
+- Ruins snap on the 2 m grid: walls start at the origin and run along +X, free pieces are centred (see `ruins.py`).
+- `Wall`: `chips` sets how many arrises are broken, `mortar_step` the rows of uneven mortar. On a curved or tapering
+  wall keep `mortar_step` at 1.3 m or less, otherwise the mortar cuts through the stones.
+- A flat stone on a round tower sinks into it: give `Wall` the `radius`. Joints deeper than 2 cm or chamfers above
+  2 cm look like toy bricks. Occlusion of tall quads smears: split them (`dz`).

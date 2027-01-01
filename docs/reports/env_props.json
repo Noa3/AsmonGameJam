@@ -1,0 +1,434 @@
+[
+ {
+  "file": "game/assets/models/env/bridge.glb",
+  "bytes": 959744,
+  "tris": 9884,
+  "verts": 18727,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   30.007,
+   10.229,
+   8.904
+  ],
+  "min": [
+   -15.005,
+   -4.001,
+   -4.453
+  ],
+  "max": [
+   15.002,
+   6.228,
+   4.452
+  ],
+  "used_bones": [],
+  "budget": 10000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/log_a.glb",
+  "bytes": 79596,
+  "tris": 1164,
+  "verts": 1481,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   6.857,
+   2.022,
+   2.495
+  ],
+  "min": [
+   -3.344,
+   -0.634,
+   -1.106
+  ],
+  "max": [
+   3.513,
+   1.388,
+   1.389
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/log_b.glb",
+  "bytes": 12264,
+  "tris": 152,
+  "verts": 205,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.702,
+   1.255,
+   1.681
+  ],
+  "min": [
+   -1.114,
+   -0.03,
+   -0.376
+  ],
+  "max": [
+   1.587,
+   1.225,
+   1.305
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/stump_a.glb",
+  "bytes": 38144,
+  "tris": 592,
+  "verts": 689,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.274,
+   0.944,
+   2.268
+  ],
+  "min": [
+   -1.132,
+   -0.3,
+   -1.205
+  ],
+  "max": [
+   1.142,
+   0.644,
+   1.063
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/stump_b.glb",
+  "bytes": 42656,
+  "tris": 624,
+  "verts": 779,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.017,
+   2.373,
+   1.997
+  ],
+  "min": [
+   -1.001,
+   -0.3,
+   -0.953
+  ],
+  "max": [
+   1.016,
+   2.073,
+   1.043
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/tent.glb",
+  "bytes": 70740,
+  "tris": 1504,
+  "verts": 1254,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.887,
+   2.495,
+   4.015
+  ],
+  "min": [
+   -1.943,
+   -0.159,
+   -1.95
+  ],
+  "max": [
+   1.943,
+   2.336,
+   2.065
+  ],
+  "used_bones": [],
+  "budget": 2500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/tent_fallen.glb",
+  "bytes": 52172,
+  "tris": 1480,
+  "verts": 870,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.903,
+   1.391,
+   3.604
+  ],
+  "min": [
+   -1.952,
+   -0.103,
+   -1.802
+  ],
+  "max": [
+   1.952,
+   1.288,
+   1.801
+  ],
+  "used_bones": [],
+  "budget": 2500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/crate.glb",
+  "bytes": 27404,
+  "tris": 254,
+  "verts": 508,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.94,
+   0.613,
+   0.67
+  ],
+  "min": [
+   -0.47,
+   0.0,
+   -0.335
+  ],
+  "max": [
+   0.47,
+   0.613,
+   0.335
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/crate_broken.glb",
+  "bytes": 24992,
+  "tris": 230,
+  "verts": 460,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.191,
+   0.843,
+   0.735
+  ],
+  "min": [
+   -0.462,
+   -0.174,
+   -0.4
+  ],
+  "max": [
+   0.728,
+   0.669,
+   0.335
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/barrel.glb",
+  "bytes": 32388,
+  "tris": 540,
+  "verts": 576,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.607,
+   0.88,
+   0.609
+  ],
+  "min": [
+   -0.303,
+   0.0,
+   -0.304
+  ],
+  "max": [
+   0.304,
+   0.88,
+   0.304
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/campfire.glb",
+  "bytes": 49096,
+  "tris": 680,
+  "verts": 906,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.0,
+   1.292,
+   1.417
+  ],
+  "min": [
+   -1.0,
+   -0.12,
+   -0.676
+  ],
+  "max": [
+   1.0,
+   1.172,
+   0.741
+  ],
+  "used_bones": [],
+  "budget": 2500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/wagon.glb",
+  "bytes": 219980,
+  "tris": 3272,
+  "verts": 4142,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.997,
+   2.63,
+   3.289
+  ],
+  "min": [
+   -1.483,
+   -0.206,
+   -1.007
+  ],
+  "max": [
+   3.515,
+   2.424,
+   2.282
+  ],
+  "used_bones": [],
+  "budget": 6000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/fence_a.glb",
+  "bytes": 10248,
+  "tris": 112,
+  "verts": 168,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.241,
+   1.767,
+   0.235
+  ],
+  "min": [
+   -0.121,
+   -0.501,
+   -0.09
+  ],
+  "max": [
+   3.121,
+   1.267,
+   0.146
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/fence_b.glb",
+  "bytes": 10180,
+  "tris": 100,
+  "verts": 168,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.269,
+   1.785,
+   0.615
+  ],
+  "min": [
+   -0.148,
+   -0.503,
+   -0.078
+  ],
+  "max": [
+   3.12,
+   1.283,
+   0.537
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/signpost.glb",
+  "bytes": 13324,
+  "tris": 128,
+  "verts": 230,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.485,
+   2.74,
+   0.825
+  ],
+  "min": [
+   -0.681,
+   -0.502,
+   -0.488
+  ],
+  "max": [
+   0.804,
+   2.239,
+   0.338
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/handcart.glb",
+  "bytes": 76148,
+  "tris": 1076,
+  "verts": 1420,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.504,
+   0.891,
+   1.4
+  ],
+  "min": [
+   -1.075,
+   -0.02,
+   -0.7
+  ],
+  "max": [
+   1.429,
+   0.872,
+   0.7
+  ],
+  "used_bones": [],
+  "budget": 2500,
+  "flags": []
+ }
+]

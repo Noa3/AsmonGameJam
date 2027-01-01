@@ -1,0 +1,1184 @@
+[gd_scene load_steps=43 format=3]
+
+[ext_resource type="Script" path="res://scenes/test/FoundryReview.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/catwalk_turret.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_catwalk_bracket.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_catwalk_corner.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_catwalk_end.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_catwalk_mount.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_catwalk_straight.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_catwalk_tee.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_catwalk_trestle.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_column_12.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_column_20.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_crane.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_crane_runway.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_fan.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_floor.glb" id="m13"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_floor_channel.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_floor_half.glb" id="m15"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_gable.glb" id="m16"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_ladder.glb" id="m17"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_lamp_hall.glb" id="m18"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_lamp_wall.glb" id="m19"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_pipe_bend.glb" id="m20"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_pipe_hanger.glb" id="m21"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_pipe_straight.glb" id="m22"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_pipe_tee.glb" id="m23"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_pipe_valve.glb" id="m24"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_roof_gutter.glb" id="m25"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_roof_panel.glb" id="m26"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_roof_sawtooth.glb" id="m27"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_roof_sawtooth_side.glb" id="m28"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_roof_skylight.glb" id="m29"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_roof_vent.glb" id="m30"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_stairs.glb" id="m31"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_truss.glb" id="m32"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_upper_4.glb" id="m33"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_upper_8.glb" id="m34"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_upper_corner.glb" id="m35"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_base.glb" id="m36"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_corner.glb" id="m37"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_gate.glb" id="m38"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_narrow.glb" id="m39"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_window.glb" id="m40"]
+
+[node name="FoundryReview" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Hall" type="Node3D" parent="."]
+
+[node name="Walls" type="Node3D" parent="Hall"]
+
+[node name="Roof" type="Node3D" parent="Hall"]
+
+[node name="Fittings" type="Node3D" parent="Hall"]
+
+[node name="Columns" type="Node3D" parent="Hall"]
+
+[node name="Crane" type="Node3D" parent="Hall"]
+
+[node name="Floor" type="Node3D" parent="Hall"]
+
+[node name="Annex" type="Node3D" parent="Hall"]
+
+[node name="Catwalk" type="Node3D" parent="Hall"]
+
+[node name="Turrets" type="Node3D" parent="Hall"]
+
+[node name="Pipes" type="Node3D" parent="Hall"]
+
+[node name="Lamps" type="Node3D" parent="Hall"]
+
+[node name="wall_base_01" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 20)
+
+[node name="upper_8_01" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 12, 20)
+
+[node name="roof_gutter_01" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 20, 20)
+
+[node name="roof_panel_01" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 20, 20)
+
+[node name="roof_panel_02" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 24, 10)
+
+[node name="wall_base_02" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 0, -20)
+
+[node name="upper_8_02" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 12, -20)
+
+[node name="roof_gutter_02" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 20, -20)
+
+[node name="roof_panel_03" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 20, -20)
+
+[node name="roof_panel_04" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 24, -10)
+
+[node name="roof_vent_01" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 28, 0)
+
+[node name="wall_window_01" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 20)
+
+[node name="upper_8_03" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 12, 20)
+
+[node name="roof_gutter_03" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 20, 20)
+
+[node name="roof_panel_05" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 20, 20)
+
+[node name="roof_skylight_01" parent="Hall/Roof" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 24, 10)
+
+[node name="wall_window_02" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 0, -20)
+
+[node name="upper_8_04" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 12, -20)
+
+[node name="roof_gutter_04" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 20, -20)
+
+[node name="roof_panel_06" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 20, -20)
+
+[node name="roof_skylight_02" parent="Hall/Roof" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 24, -10)
+
+[node name="roof_vent_02" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 28, 0)
+
+[node name="wall_window_03" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 20)
+
+[node name="upper_8_05" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 12, 20)
+
+[node name="roof_gutter_05" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 20, 20)
+
+[node name="roof_panel_07" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 20, 20)
+
+[node name="roof_panel_08" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 24, 10)
+
+[node name="wall_window_04" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, -20)
+
+[node name="upper_8_06" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 12, -20)
+
+[node name="roof_gutter_06" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 20, -20)
+
+[node name="roof_panel_09" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 20, -20)
+
+[node name="roof_panel_10" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 24, -10)
+
+[node name="roof_vent_03" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 28, 0)
+
+[node name="wall_base_03" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 20)
+
+[node name="upper_8_07" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 12, 20)
+
+[node name="roof_gutter_07" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 20, 20)
+
+[node name="roof_panel_11" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 20, 20)
+
+[node name="roof_panel_12" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 24, 10)
+
+[node name="wall_base_04" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 0, -20)
+
+[node name="upper_8_08" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 12, -20)
+
+[node name="roof_gutter_08" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 20, -20)
+
+[node name="roof_panel_13" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 20, -20)
+
+[node name="roof_panel_14" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 24, -10)
+
+[node name="roof_vent_04" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 28, 0)
+
+[node name="wall_window_05" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 20)
+
+[node name="upper_8_09" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 12, 20)
+
+[node name="roof_gutter_09" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 20, 20)
+
+[node name="roof_panel_15" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 20, 20)
+
+[node name="roof_skylight_03" parent="Hall/Roof" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 24, 10)
+
+[node name="wall_window_06" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, -20)
+
+[node name="upper_8_10" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 12, -20)
+
+[node name="roof_gutter_10" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 20, -20)
+
+[node name="roof_panel_16" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 20, -20)
+
+[node name="roof_skylight_04" parent="Hall/Roof" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 24, -10)
+
+[node name="roof_vent_05" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 28, 0)
+
+[node name="wall_window_07" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 20)
+
+[node name="upper_8_11" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 12, 20)
+
+[node name="roof_gutter_11" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 20, 20)
+
+[node name="roof_panel_17" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 20, 20)
+
+[node name="roof_panel_18" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 24, 10)
+
+[node name="wall_window_08" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, -20)
+
+[node name="upper_8_12" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 12, -20)
+
+[node name="roof_gutter_12" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 20, -20)
+
+[node name="roof_panel_19" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 20, -20)
+
+[node name="roof_panel_20" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 24, -10)
+
+[node name="roof_vent_06" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 28, 0)
+
+[node name="wall_base_05" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 20)
+
+[node name="upper_8_13" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 12, 20)
+
+[node name="roof_gutter_13" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 20, 20)
+
+[node name="roof_panel_21" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 20, 20)
+
+[node name="roof_panel_22" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 24, 10)
+
+[node name="wall_base_06" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 0, -20)
+
+[node name="upper_8_14" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 12, -20)
+
+[node name="roof_gutter_14" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 20, -20)
+
+[node name="roof_panel_23" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 20, -20)
+
+[node name="roof_panel_24" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 24, -10)
+
+[node name="roof_vent_07" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 28, 0)
+
+[node name="wall_window_09" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 20)
+
+[node name="upper_8_15" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 12, 20)
+
+[node name="roof_gutter_15" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 20, 20)
+
+[node name="roof_panel_25" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 20, 20)
+
+[node name="roof_skylight_05" parent="Hall/Roof" instance=ExtResource("m29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 24, 10)
+
+[node name="wall_window_10" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -20)
+
+[node name="upper_8_16" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 12, -20)
+
+[node name="roof_gutter_16" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 20, -20)
+
+[node name="roof_panel_26" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 20, -20)
+
+[node name="roof_skylight_06" parent="Hall/Roof" instance=ExtResource("m29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 24, -10)
+
+[node name="roof_vent_08" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 28, 0)
+
+[node name="wall_window_11" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 20)
+
+[node name="upper_8_17" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 12, 20)
+
+[node name="roof_gutter_17" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 20, 20)
+
+[node name="roof_panel_27" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 20, 20)
+
+[node name="roof_panel_28" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 24, 10)
+
+[node name="wall_window_12" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 0, -20)
+
+[node name="upper_8_18" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 12, -20)
+
+[node name="roof_gutter_18" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 20, -20)
+
+[node name="roof_panel_29" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 20, -20)
+
+[node name="roof_panel_30" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 24, -10)
+
+[node name="roof_vent_09" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 28, 0)
+
+[node name="wall_base_07" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 20)
+
+[node name="upper_8_19" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 12, 20)
+
+[node name="roof_gutter_19" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 20, 20)
+
+[node name="roof_panel_31" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 20, 20)
+
+[node name="roof_panel_32" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 24, 10)
+
+[node name="wall_base_08" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36, 0, -20)
+
+[node name="upper_8_20" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36, 12, -20)
+
+[node name="roof_gutter_20" parent="Hall/Roof" instance=ExtResource("m25")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36, 20, -20)
+
+[node name="roof_panel_33" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36, 20, -20)
+
+[node name="roof_panel_34" parent="Hall/Roof" instance=ExtResource("m26")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36, 24, -10)
+
+[node name="roof_vent_10" parent="Hall/Roof" instance=ExtResource("m30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 28, 0)
+
+[node name="gable_01" parent="Hall/Walls" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 20, 0)
+
+[node name="wall_corner_01" parent="Hall/Walls" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 20)
+
+[node name="upper_corner_01" parent="Hall/Walls" instance=ExtResource("m35")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 12, 20)
+
+[node name="wall_corner_02" parent="Hall/Walls" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -20)
+
+[node name="upper_corner_02" parent="Hall/Walls" instance=ExtResource("m35")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 12, -20)
+
+[node name="gable_02" parent="Hall/Walls" instance=ExtResource("m16")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 20, 0)
+
+[node name="wall_corner_03" parent="Hall/Walls" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 20)
+
+[node name="upper_corner_03" parent="Hall/Walls" instance=ExtResource("m35")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 12, 20)
+
+[node name="wall_corner_04" parent="Hall/Walls" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -20)
+
+[node name="upper_corner_04" parent="Hall/Walls" instance=ExtResource("m35")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 12, -20)
+
+[node name="wall_gate_01" parent="Hall/Walls" instance=ExtResource("m38")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, 0)
+
+[node name="wall_narrow_01" parent="Hall/Walls" instance=ExtResource("m39")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, 10)
+
+[node name="wall_window_13" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, 16)
+
+[node name="upper_8_21" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 12, 4)
+
+[node name="upper_4_01" parent="Hall/Walls" instance=ExtResource("m33")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 12, 10)
+
+[node name="upper_8_22" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 12, 16)
+
+[node name="wall_narrow_02" parent="Hall/Walls" instance=ExtResource("m39")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -10)
+
+[node name="wall_window_14" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -16)
+
+[node name="upper_8_23" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 12, -4)
+
+[node name="upper_4_02" parent="Hall/Walls" instance=ExtResource("m33")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 12, -10)
+
+[node name="upper_8_24" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 12, -16)
+
+[node name="wall_base_09" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, 16)
+
+[node name="upper_8_25" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 12, 16)
+
+[node name="fan_01" parent="Hall/Fittings" instance=ExtResource("m12")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -39.7, 7.2, 16)
+
+[node name="wall_window_15" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, 8)
+
+[node name="upper_8_26" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 12, 8)
+
+[node name="wall_base_10" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, 0)
+
+[node name="upper_8_27" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 12, 0)
+
+[node name="fan_02" parent="Hall/Fittings" instance=ExtResource("m12")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -39.7, 7.2, 0)
+
+[node name="wall_window_16" parent="Hall/Walls" instance=ExtResource("m40")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, -8)
+
+[node name="upper_8_28" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 12, -8)
+
+[node name="wall_base_11" parent="Hall/Walls" instance=ExtResource("m36")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0, -16)
+
+[node name="upper_8_29" parent="Hall/Walls" instance=ExtResource("m34")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 12, -16)
+
+[node name="fan_03" parent="Hall/Fittings" instance=ExtResource("m12")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -39.7, 7.2, -16)
+
+[node name="truss_01" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 20, 0)
+
+[node name="truss_02" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 20, 0)
+
+[node name="truss_03" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 20, 0)
+
+[node name="truss_04" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 20, 0)
+
+[node name="truss_05" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+
+[node name="truss_06" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 20, 0)
+
+[node name="truss_07" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 20, 0)
+
+[node name="truss_08" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 20, 0)
+
+[node name="truss_09" parent="Hall/Roof" instance=ExtResource("m32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 20, 0)
+
+[node name="column_20_01" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0, 10)
+
+[node name="column_20_02" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, 0, -10)
+
+[node name="column_20_03" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 10)
+
+[node name="column_20_04" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16, 0, -10)
+
+[node name="column_20_05" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="column_20_06" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -10)
+
+[node name="column_20_07" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 10)
+
+[node name="column_20_08" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, -10)
+
+[node name="column_20_09" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 10)
+
+[node name="column_20_10" parent="Hall/Columns" instance=ExtResource("m9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32, 0, -10)
+
+[node name="crane_runway_01" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 12.8, 8)
+
+[node name="crane_runway_02" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 12.8, -8)
+
+[node name="crane_runway_03" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 12.8, 8)
+
+[node name="crane_runway_04" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 12.8, -8)
+
+[node name="crane_runway_05" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 12.8, 8)
+
+[node name="crane_runway_06" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 12.8, -8)
+
+[node name="crane_runway_07" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 12.8, 8)
+
+[node name="crane_runway_08" parent="Hall/Crane" instance=ExtResource("m11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 12.8, -8)
+
+[node name="crane_01" parent="Hall/Crane" instance=ExtResource("m10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 14, 0)
+
+[node name="floor_01" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 16)
+
+[node name="floor_02" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 8)
+
+[node name="floor_03" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 0)
+
+[node name="floor_channel_01" parent="Hall/Floor" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, -8)
+
+[node name="floor_04" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, -16)
+
+[node name="floor_05" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 16)
+
+[node name="floor_06" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 8)
+
+[node name="floor_07" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 0)
+
+[node name="floor_channel_02" parent="Hall/Floor" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, -8)
+
+[node name="floor_08" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, -16)
+
+[node name="floor_09" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 16)
+
+[node name="floor_10" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 8)
+
+[node name="floor_11" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 0)
+
+[node name="floor_channel_03" parent="Hall/Floor" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -8)
+
+[node name="floor_12" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -16)
+
+[node name="floor_13" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 16)
+
+[node name="floor_14" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8)
+
+[node name="floor_15" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 0)
+
+[node name="floor_channel_04" parent="Hall/Floor" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -8)
+
+[node name="floor_16" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -16)
+
+[node name="floor_17" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 16)
+
+[node name="floor_18" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 8)
+
+[node name="floor_19" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
+
+[node name="floor_channel_05" parent="Hall/Floor" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
+
+[node name="floor_20" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -16)
+
+[node name="floor_21" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 16)
+
+[node name="floor_22" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 8)
+
+[node name="floor_23" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+
+[node name="floor_channel_06" parent="Hall/Floor" instance=ExtResource("m14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -8)
+
+[node name="floor_24" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -16)
+
+[node name="floor_25" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 16)
+
+[node name="floor_26" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 8)
+
+[node name="floor_27" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0)
+
+[node name="floor_28" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -8)
+
+[node name="floor_29" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -16)
+
+[node name="floor_30" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 16)
+
+[node name="floor_31" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 8)
+
+[node name="floor_32" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
+
+[node name="floor_33" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -8)
+
+[node name="floor_34" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -16)
+
+[node name="floor_35" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 16)
+
+[node name="floor_36" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 8)
+
+[node name="floor_37" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 0)
+
+[node name="floor_38" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -8)
+
+[node name="floor_39" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -16)
+
+[node name="floor_40" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 16)
+
+[node name="floor_41" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 8)
+
+[node name="floor_42" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 0)
+
+[node name="floor_43" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -8)
+
+[node name="floor_44" parent="Hall/Floor" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -16)
+
+[node name="wall_window_01" parent="Hall/Annex" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16, 0, -40)
+
+[node name="roof_sawtooth_01" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 12, -20)
+
+[node name="roof_sawtooth_02" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 12, -30)
+
+[node name="floor_01" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -24)
+
+[node name="floor_02" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -32)
+
+[node name="floor_half_01" parent="Hall/Annex" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -38)
+
+[node name="wall_base_01" parent="Hall/Annex" instance=ExtResource("m36")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 0, -40)
+
+[node name="roof_sawtooth_03" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 12, -20)
+
+[node name="roof_sawtooth_04" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 12, -30)
+
+[node name="floor_03" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -24)
+
+[node name="floor_04" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -32)
+
+[node name="floor_half_02" parent="Hall/Annex" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -38)
+
+[node name="wall_window_02" parent="Hall/Annex" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -40)
+
+[node name="roof_sawtooth_05" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -20)
+
+[node name="roof_sawtooth_06" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -30)
+
+[node name="floor_05" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+
+[node name="floor_06" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -32)
+
+[node name="floor_half_03" parent="Hall/Annex" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -38)
+
+[node name="wall_base_02" parent="Hall/Annex" instance=ExtResource("m36")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, -40)
+
+[node name="roof_sawtooth_07" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 12, -20)
+
+[node name="roof_sawtooth_08" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 12, -30)
+
+[node name="floor_07" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -24)
+
+[node name="floor_08" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -32)
+
+[node name="floor_half_04" parent="Hall/Annex" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -38)
+
+[node name="wall_window_03" parent="Hall/Annex" instance=ExtResource("m40")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, -40)
+
+[node name="roof_sawtooth_09" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 12, -20)
+
+[node name="roof_sawtooth_10" parent="Hall/Annex" instance=ExtResource("m27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 12, -30)
+
+[node name="floor_09" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -24)
+
+[node name="floor_10" parent="Hall/Annex" instance=ExtResource("m13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -32)
+
+[node name="floor_half_05" parent="Hall/Annex" instance=ExtResource("m15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -38)
+
+[node name="wall_window_04" parent="Hall/Annex" instance=ExtResource("m40")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -24)
+
+[node name="wall_narrow_01" parent="Hall/Annex" instance=ExtResource("m39")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -30)
+
+[node name="wall_base_03" parent="Hall/Annex" instance=ExtResource("m36")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -36)
+
+[node name="roof_sawtooth_side_01" parent="Hall/Annex" instance=ExtResource("m28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 12, -20)
+
+[node name="roof_sawtooth_side_02" parent="Hall/Annex" instance=ExtResource("m28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 12, -30)
+
+[node name="wall_corner_01" parent="Hall/Annex" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -40)
+
+[node name="wall_window_05" parent="Hall/Annex" instance=ExtResource("m40")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 0, -24)
+
+[node name="wall_narrow_02" parent="Hall/Annex" instance=ExtResource("m39")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 0, -30)
+
+[node name="wall_base_04" parent="Hall/Annex" instance=ExtResource("m36")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 0, -36)
+
+[node name="roof_sawtooth_side_03" parent="Hall/Annex" instance=ExtResource("m28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 12, -20)
+
+[node name="roof_sawtooth_side_04" parent="Hall/Annex" instance=ExtResource("m28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 12, -30)
+
+[node name="wall_corner_02" parent="Hall/Annex" instance=ExtResource("m37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -40)
+
+[node name="column_12_01" parent="Hall/Annex" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -30)
+
+[node name="column_12_02" parent="Hall/Annex" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -30)
+
+[node name="column_12_03" parent="Hall/Annex" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -30)
+
+[node name="column_12_04" parent="Hall/Annex" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -30)
+
+[node name="catwalk_straight_01" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 6, 18)
+
+[node name="catwalk_straight_02" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 6, 18)
+
+[node name="catwalk_straight_03" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 6, 18)
+
+[node name="catwalk_straight_04" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 6, 18)
+
+[node name="catwalk_straight_05" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 6, 18)
+
+[node name="catwalk_straight_06" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6, 18)
+
+[node name="catwalk_straight_07" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 6, 18)
+
+[node name="catwalk_straight_08" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 6, 18)
+
+[node name="catwalk_straight_09" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 6, 18)
+
+[node name="catwalk_straight_10" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 6, 18)
+
+[node name="catwalk_straight_11" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6, 18)
+
+[node name="catwalk_straight_12" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 6, 18)
+
+[node name="catwalk_straight_13" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 18)
+
+[node name="catwalk_straight_14" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 6, 18)
+
+[node name="catwalk_straight_15" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 6, 18)
+
+[node name="catwalk_straight_16" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 6, 18)
+
+[node name="catwalk_corner_01" parent="Hall/Catwalk" instance=ExtResource("m2")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 6, 18)
+
+[node name="catwalk_straight_17" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, 15)
+
+[node name="catwalk_straight_18" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, 11)
+
+[node name="catwalk_straight_19" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, 7)
+
+[node name="catwalk_straight_20" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, 3)
+
+[node name="catwalk_straight_21" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, -1)
+
+[node name="catwalk_straight_22" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, -5)
+
+[node name="catwalk_straight_23" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, -9)
+
+[node name="catwalk_straight_24" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, -13)
+
+[node name="catwalk_mount_01" parent="Hall/Catwalk" instance=ExtResource("m4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, -16)
+
+[node name="catwalk_corner_02" parent="Hall/Catwalk" instance=ExtResource("m2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -38, 6, -18)
+
+[node name="catwalk_straight_25" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 6, -18)
+
+[node name="catwalk_straight_26" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 6, -18)
+
+[node name="catwalk_straight_27" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 6, -18)
+
+[node name="catwalk_straight_28" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 6, -18)
+
+[node name="catwalk_straight_29" parent="Hall/Catwalk" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 6, -18)
+
+[node name="catwalk_end_01" parent="Hall/Catwalk" instance=ExtResource("m3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 6, -18)
+
+[node name="catwalk_tee_01" parent="Hall/Catwalk" instance=ExtResource("m6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 6, 18)
+
+[node name="catwalk_mount_02" parent="Hall/Catwalk" instance=ExtResource("m4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 6, 18)
+
+[node name="catwalk_end_02" parent="Hall/Catwalk" instance=ExtResource("m3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 6, 18)
+
+[node name="catwalk_turret_01" parent="Hall/Turrets" instance=ExtResource("m0")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30, 6.06, 18)
+
+[node name="catwalk_turret_02" parent="Hall/Turrets" instance=ExtResource("m0")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6.06, -16)
+
+[node name="catwalk_bracket_01" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, 6, 18)
+
+[node name="catwalk_bracket_02" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24, 6, 18)
+
+[node name="catwalk_bracket_03" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16, 6, 18)
+
+[node name="catwalk_bracket_04" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 6, 18)
+
+[node name="catwalk_bracket_05" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 6, 18)
+
+[node name="catwalk_bracket_06" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 6, 18)
+
+[node name="catwalk_bracket_07" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 6, 18)
+
+[node name="catwalk_bracket_08" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24, 6, 18)
+
+[node name="catwalk_bracket_09" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32, 6, 18)
+
+[node name="catwalk_bracket_10" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 6, -18)
+
+[node name="catwalk_bracket_11" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6, -18)
+
+[node name="catwalk_bracket_12" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 6, -18)
+
+[node name="catwalk_bracket_13" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, 12)
+
+[node name="catwalk_bracket_14" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, 4)
+
+[node name="catwalk_bracket_15" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, -4)
+
+[node name="catwalk_bracket_16" parent="Hall/Catwalk" instance=ExtResource("m1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 6, -12)
+
+[node name="stairs_01" parent="Hall/Catwalk" instance=ExtResource("m31")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 28, 3, 15)
+
+[node name="stairs_02" parent="Hall/Catwalk" instance=ExtResource("m31")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 28, 0, 11)
+
+[node name="catwalk_trestle_01" parent="Hall/Catwalk" instance=ExtResource("m7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28, 0, 13.2)
+
+[node name="ladder_01" parent="Hall/Catwalk" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0, 21.1)
+
+[node name="ladder_02" parent="Hall/Catwalk" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 3, 21.1)
+
+[node name="ladder_03" parent="Hall/Catwalk" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 6, 21.1)
+
+[node name="ladder_04" parent="Hall/Catwalk" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 9, 21.1)
+
+[node name="ladder_05" parent="Hall/Catwalk" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 12, 21.1)
+
+[node name="ladder_06" parent="Hall/Catwalk" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 15, 21.1)
+
+[node name="ladder_07" parent="Hall/Catwalk" instance=ExtResource("m17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 18, 21.1)
+
+[node name="pipe_straight_01" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 9.5, -19)
+
+[node name="pipe_valve_01" parent="Hall/Pipes" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 9.5, -19)
+
+[node name="pipe_straight_02" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 9.5, -19)
+
+[node name="pipe_straight_03" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 9.5, -19)
+
+[node name="pipe_tee_01" parent="Hall/Pipes" instance=ExtResource("m23")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -21, 9.5, -19)
+
+[node name="pipe_straight_04" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 9.5, -19)
+
+[node name="pipe_straight_05" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 9.5, -19)
+
+[node name="pipe_straight_06" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 9.5, -19)
+
+[node name="pipe_straight_07" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 9.5, -19)
+
+[node name="pipe_valve_02" parent="Hall/Pipes" instance=ExtResource("m24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 9.5, -19)
+
+[node name="pipe_straight_08" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, -19)
+
+[node name="pipe_bend_01" parent="Hall/Pipes" instance=ExtResource("m20")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3, 9.5, -19)
+
+[node name="pipe_straight_09" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 3, 12.5, -19)
+
+[node name="pipe_straight_10" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 3, 16.5, -19)
+
+[node name="pipe_straight_11" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -21, 6.5, -19)
+
+[node name="pipe_straight_12" parent="Hall/Pipes" instance=ExtResource("m22")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -21, 2.5, -19)
+
+[node name="pipe_hanger_01" parent="Hall/Pipes" instance=ExtResource("m21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 9.5, -19)
+
+[node name="pipe_hanger_02" parent="Hall/Pipes" instance=ExtResource("m21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 9.5, -19)
+
+[node name="pipe_hanger_03" parent="Hall/Pipes" instance=ExtResource("m21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 9.5, -19)
+
+[node name="pipe_hanger_04" parent="Hall/Pipes" instance=ExtResource("m21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 9.5, -19)
+
+[node name="pipe_hanger_05" parent="Hall/Pipes" instance=ExtResource("m21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, -19)
+
+[node name="lamp_wall_01" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24, 9.6, 19.53)
+
+[node name="lamp_wall_02" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 4.5, -19.53)
+
+[node name="lamp_wall_03" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 9.6, 19.53)
+
+[node name="lamp_wall_04" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4.5, -19.53)
+
+[node name="lamp_wall_05" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 9.6, 19.53)
+
+[node name="lamp_wall_06" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4.5, -19.53)
+
+[node name="lamp_wall_07" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24, 9.6, 19.53)
+
+[node name="lamp_wall_08" parent="Hall/Lamps" instance=ExtResource("m19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 4.5, -19.53)
+
+[node name="lamp_hall_01" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 20, 15)
+
+[node name="lamp_hall_02" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 20, -15)
+
+[node name="lamp_hall_03" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 20, 15)
+
+[node name="lamp_hall_04" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 20, -15)
+
+[node name="lamp_hall_05" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 15)
+
+[node name="lamp_hall_06" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -15)
+
+[node name="lamp_hall_07" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 20, 15)
+
+[node name="lamp_hall_08" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 20, -15)
+
+[node name="lamp_hall_09" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 20, 15)
+
+[node name="lamp_hall_10" parent="Hall/Lamps" instance=ExtResource("m18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 20, -15)

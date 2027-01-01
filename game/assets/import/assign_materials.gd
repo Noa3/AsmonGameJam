@@ -10,7 +10,13 @@ const MATERIALS := {
 	"machine": "res://assets/materials/machine.tres",
 	"env": "res://assets/materials/env.tres",
 	"foliage": "res://assets/materials/foliage.tres",
-	"toon": "res://assets/materials/toon.tres",
+	"toon_skin": "res://assets/materials/toon_skin.tres",
+	"toon_hair": "res://assets/materials/toon_hair.tres",
+	"toon_cloth": "res://assets/materials/toon_cloth.tres",
+	"toon_leather": "res://assets/materials/toon_leather.tres",
+	"toon_metal": "res://assets/materials/toon_metal.tres",
+	"toon_eye": "res://assets/materials/toon_eye.tres",
+	"toon_crystal": "res://assets/materials/toon_crystal.tres",
 }
 
 

@@ -1,0 +1,56 @@
+[
+ {
+  "file": "game/assets/models/env/castle.glb",
+  "bytes": 5454496,
+  "tris": 57896,
+  "verts": 99129,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   63.552,
+   38.001,
+   46.724
+  ],
+  "min": [
+   -32.167,
+   -3.501,
+   -22.395
+  ],
+  "max": [
+   31.385,
+   34.5,
+   24.329
+  ],
+  "used_bones": [],
+  "budget": 60000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/castle_far.glb",
+  "bytes": 462232,
+  "tris": 5992,
+  "verts": 8849,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   63.513,
+   37.98,
+   45.362
+  ],
+  "min": [
+   -32.129,
+   -3.5,
+   -22.287
+  ],
+  "max": [
+   31.385,
+   34.48,
+   23.075
+  ],
+  "used_bones": [],
+  "budget": 6000,
+  "flags": []
+ }
+]

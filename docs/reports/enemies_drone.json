@@ -1,0 +1,66 @@
+[
+ {
+  "file": "game/assets/models/enemies/wasp_drone.glb",
+  "bytes": 1078008,
+  "tris": 7932,
+  "verts": 15050,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "antenna_L",
+   "antenna_R",
+   "body",
+   "gear_L",
+   "gear_R",
+   "gun",
+   "gun_recoil",
+   "jet_L",
+   "jet_R",
+   "root",
+   "stinger",
+   "tail_1",
+   "tail_2",
+   "tail_3",
+   "wing_BL",
+   "wing_BR",
+   "wing_FL",
+   "wing_FR"
+  ],
+  "size": [
+   1.98,
+   1.471,
+   1.588
+  ],
+  "min": [
+   -0.99,
+   -0.96,
+   -0.856
+  ],
+  "max": [
+   0.99,
+   0.51,
+   0.732
+  ],
+  "used_bones": [
+   "antenna_L",
+   "antenna_R",
+   "body",
+   "gear_L",
+   "gear_R",
+   "gun",
+   "gun_recoil",
+   "jet_L",
+   "jet_R",
+   "stinger",
+   "tail_1",
+   "tail_2",
+   "tail_3",
+   "wing_BL",
+   "wing_BR",
+   "wing_FL",
+   "wing_FR"
+  ],
+  "budget": 8000,
+  "flags": []
+ }
+]

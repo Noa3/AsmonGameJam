@@ -122,6 +122,7 @@ ENV = {
     "plaster_red": (19, 4, FLAT, 1.0, "#a86a4e", 1, 0, 0, 1.0, .30, .35, .9, .06),
     "ember":     (20, 8, TRI, .5, "#2a2624", 1, .05, 0, 1.0, .10, .0, .2, .10),
     "gravel":    (23, 8, TRI, .6, "#77797a", .6, 0, 0, 1.0, .10, .40, .25, .06),
+    "mortar":    (25, 1, TRI, .45, "#cfc6b8", 0, .04, 0, 1.0, .0, .45, .45, .0),
     "scree":     (24, 0, TRI, .8, "#d3d7db", 0, 0, 0, .8, .20, .42, .35, .22),
     "cloth":     (21, 4, FLAT, .6, "#6e2a22", 1, .05, 0, .3, .20, .05, .8, .12),
     # foundry brick: the ashlar courses at a quarter of their size; tone steps stay below .11 so that courses line up

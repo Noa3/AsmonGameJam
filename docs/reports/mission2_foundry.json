@@ -1,0 +1,1174 @@
+[
+ {
+  "file": "game/assets/models/mission2/foundry_wall_base.glb",
+  "bytes": 294756,
+  "tris": 2904,
+  "verts": 5721,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   12.014,
+   1.205
+  ],
+  "min": [
+   -4.0,
+   -0.014,
+   -0.51
+  ],
+  "max": [
+   4.0,
+   12.0,
+   0.695
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "masonry": 1120,
+   "iron": 1784
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_wall_window.glb",
+  "bytes": 223652,
+  "tris": 2081,
+  "verts": 4316,
+  "surfaces": 3,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   12.0,
+   1.17
+  ],
+  "min": [
+   -4.0,
+   0.0,
+   -0.51
+  ],
+  "max": [
+   4.0,
+   12.0,
+   0.66
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "masonry": 770,
+   "iron": 1174,
+   "glass": 137
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_wall_narrow.glb",
+  "bytes": 133760,
+  "tris": 1255,
+  "verts": 2547,
+  "surfaces": 3,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   12.0,
+   1.17
+  ],
+  "min": [
+   -2.0,
+   0.0,
+   -0.51
+  ],
+  "max": [
+   2.0,
+   12.0,
+   0.66
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "masonry": 542,
+   "iron": 654,
+   "glass": 59
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_wall_corner.glb",
+  "bytes": 148308,
+  "tris": 1404,
+  "verts": 2856,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.84,
+   12.0,
+   1.84
+  ],
+  "min": [
+   -0.92,
+   0.0,
+   -0.92
+  ],
+  "max": [
+   0.92,
+   12.0,
+   0.92
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "masonry": 672,
+   "iron": 732
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_wall_gate.glb",
+  "bytes": 1098076,
+  "tris": 9024,
+  "verts": 21588,
+  "surfaces": 6,
+  "images": 0,
+  "bones": [],
+  "size": [
+   16.0,
+   12.0,
+   2.414
+  ],
+  "min": [
+   -8.0,
+   0.0,
+   -0.66
+  ],
+  "max": [
+   8.0,
+   12.0,
+   1.754
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "masonry": 188,
+   "iron": 4906,
+   "leaf_l": 1908,
+   "leaf_l_glass": 56,
+   "leaf_r": 1908,
+   "leaf_r_glass": 58
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_upper_8.glb",
+  "bytes": 338108,
+  "tris": 2642,
+  "verts": 6656,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   8.0,
+   0.54
+  ],
+  "min": [
+   -4.0,
+   0.0,
+   -0.27
+  ],
+  "max": [
+   4.0,
+   8.0,
+   0.27
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "iron": 2344,
+   "glass": 298
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_upper_4.glb",
+  "bytes": 172668,
+  "tris": 1350,
+  "verts": 3371,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   8.0,
+   0.54
+  ],
+  "min": [
+   -2.0,
+   0.0,
+   -0.27
+  ],
+  "max": [
+   2.0,
+   8.0,
+   0.27
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "iron": 1198,
+   "glass": 152
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_upper_corner.glb",
+  "bytes": 165584,
+  "tris": 1172,
+  "verts": 3272,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.0,
+   9.3,
+   1.0
+  ],
+  "min": [
+   -0.5,
+   0.0,
+   -0.5
+  ],
+  "max": [
+   0.5,
+   9.3,
+   0.5
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_gable.glb",
+  "bytes": 317072,
+  "tris": 2970,
+  "verts": 6176,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   40.0,
+   7.991,
+   0.577
+  ],
+  "min": [
+   -20.0,
+   -0.031,
+   -0.289
+  ],
+  "max": [
+   20.0,
+   7.96,
+   0.289
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "iron": 2608,
+   "glass": 362
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_truss.glb",
+  "bytes": 208240,
+  "tris": 1598,
+  "verts": 4106,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.48,
+   7.947,
+   39.8
+  ],
+  "min": [
+   -0.24,
+   -0.167,
+   -19.9
+  ],
+  "max": [
+   0.24,
+   7.78,
+   19.9
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_roof_panel.glb",
+  "bytes": 19664,
+  "tris": 178,
+  "verts": 356,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   4.279,
+   10.039
+  ],
+  "min": [
+   -4.0,
+   -0.181,
+   -10.0
+  ],
+  "max": [
+   4.0,
+   4.097,
+   0.039
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_roof_skylight.glb",
+  "bytes": 45472,
+  "tris": 440,
+  "verts": 834,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   4.279,
+   10.039
+  ],
+  "min": [
+   -4.0,
+   -0.181,
+   -10.0
+  ],
+  "max": [
+   4.0,
+   4.097,
+   0.039
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "iron": 352,
+   "glass": 88
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_roof_sawtooth.glb",
+  "bytes": 146948,
+  "tris": 1236,
+  "verts": 2848,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   4.237,
+   10.199
+  ],
+  "min": [
+   -4.0,
+   -0.139,
+   -10.16
+  ],
+  "max": [
+   4.0,
+   4.097,
+   0.039
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "iron": 1074,
+   "glass": 162
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_roof_sawtooth_side.glb",
+  "bytes": 16980,
+  "tris": 158,
+  "verts": 302,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.36,
+   4.13,
+   10.052
+  ],
+  "min": [
+   -0.18,
+   -0.13,
+   -10.052
+  ],
+  "max": [
+   0.18,
+   4.0,
+   0.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_roof_vent.glb",
+  "bytes": 62032,
+  "tris": 596,
+  "verts": 1186,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   2.578,
+   3.95
+  ],
+  "min": [
+   -4.0,
+   -0.58,
+   -1.975
+  ],
+  "max": [
+   4.0,
+   1.998,
+   1.975
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_roof_gutter.glb",
+  "bytes": 50376,
+  "tris": 488,
+  "verts": 956,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.014,
+   0.57,
+   1.074
+  ],
+  "min": [
+   -4.007,
+   -0.43,
+   -0.148
+  ],
+  "max": [
+   4.007,
+   0.14,
+   0.926
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_column_20.glb",
+  "bytes": 207356,
+  "tris": 1636,
+  "verts": 4084,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.5,
+   20.0,
+   3.0
+  ],
+  "min": [
+   -0.75,
+   0.0,
+   -2.35
+  ],
+  "max": [
+   0.75,
+   20.0,
+   0.65
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_column_12.glb",
+  "bytes": 54880,
+  "tris": 572,
+  "verts": 1040,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.76,
+   12.0,
+   1.8
+  ],
+  "min": [
+   -0.38,
+   0.0,
+   -0.9
+  ],
+  "max": [
+   0.38,
+   12.0,
+   0.9
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_floor.glb",
+  "bytes": 3712,
+  "tris": 40,
+  "verts": 41,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   0.24,
+   8.0
+  ],
+  "min": [
+   -4.0,
+   -0.24,
+   -4.0
+  ],
+  "max": [
+   4.0,
+   0.0,
+   4.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_floor_channel.glb",
+  "bytes": 41472,
+  "tris": 384,
+  "verts": 760,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   0.698,
+   8.0
+  ],
+  "min": [
+   -4.0,
+   -0.62,
+   -4.0
+  ],
+  "max": [
+   4.0,
+   0.078,
+   4.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "setts": 36,
+   "iron": 348
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_catwalk_straight.glb",
+  "bytes": 91720,
+  "tris": 898,
+  "verts": 1766,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.043,
+   1.384,
+   2.032
+  ],
+  "min": [
+   -2.043,
+   -0.24,
+   -1.016
+  ],
+  "max": [
+   2.0,
+   1.144,
+   1.016
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_catwalk_mount.glb",
+  "bytes": 89660,
+  "tris": 884,
+  "verts": 1725,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.043,
+   1.384,
+   2.032
+  ],
+  "min": [
+   -1.043,
+   -0.24,
+   -1.016
+  ],
+  "max": [
+   1.0,
+   1.144,
+   1.016
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_catwalk_corner.glb",
+  "bytes": 58628,
+  "tris": 592,
+  "verts": 1115,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.046,
+   1.384,
+   2.016
+  ],
+  "min": [
+   -1.043,
+   -0.24,
+   -1.0
+  ],
+  "max": [
+   1.003,
+   1.144,
+   1.016
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_catwalk_tee.glb",
+  "bytes": 41748,
+  "tris": 408,
+  "verts": 787,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.043,
+   1.384,
+   2.016
+  ],
+  "min": [
+   -1.043,
+   -0.24,
+   -1.0
+  ],
+  "max": [
+   1.0,
+   1.144,
+   1.016
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_catwalk_end.glb",
+  "bytes": 81404,
+  "tris": 833,
+  "verts": 1559,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.046,
+   1.384,
+   2.032
+  ],
+  "min": [
+   -1.043,
+   -0.24,
+   -1.016
+  ],
+  "max": [
+   1.003,
+   1.144,
+   1.016
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_catwalk_bracket.glb",
+  "bytes": 16568,
+  "tris": 132,
+  "verts": 296,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.36,
+   1.9,
+   2.553
+  ],
+  "min": [
+   -0.18,
+   -2.05,
+   -1.573
+  ],
+  "max": [
+   0.18,
+   -0.15,
+   0.98
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_catwalk_trestle.glb",
+  "bytes": 25348,
+  "tris": 222,
+  "verts": 468,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.34,
+   2.98,
+   2.04
+  ],
+  "min": [
+   -0.17,
+   0.0,
+   -1.02
+  ],
+  "max": [
+   0.17,
+   2.98,
+   1.02
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_stairs.glb",
+  "bytes": 72360,
+  "tris": 680,
+  "verts": 1390,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.014,
+   4.058,
+   1.975
+  ],
+  "min": [
+   -2.009,
+   -0.006,
+   -0.988
+  ],
+  "max": [
+   2.004,
+   4.053,
+   0.988
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_ladder.glb",
+  "bytes": 34140,
+  "tris": 320,
+  "verts": 640,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.808,
+   3.0,
+   1.244
+  ],
+  "min": [
+   -0.404,
+   0.0,
+   -0.5
+  ],
+  "max": [
+   0.404,
+   3.0,
+   0.744
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_pipe_straight.glb",
+  "bytes": 100864,
+  "tris": 876,
+  "verts": 1959,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.045,
+   0.78,
+   0.76
+  ],
+  "min": [
+   -2.022,
+   -0.39,
+   -0.38
+  ],
+  "max": [
+   2.022,
+   0.39,
+   0.38
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_pipe_bend.glb",
+  "bytes": 69944,
+  "tris": 804,
+  "verts": 1324,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.427,
+   0.78,
+   1.427
+  ],
+  "min": [
+   -1.047,
+   -0.39,
+   -1.047
+  ],
+  "max": [
+   0.38,
+   0.39,
+   0.38
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_pipe_tee.glb",
+  "bytes": 63748,
+  "tris": 604,
+  "verts": 1220,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.045,
+   0.84,
+   1.403
+  ],
+  "min": [
+   -1.023,
+   -0.42,
+   -1.023
+  ],
+  "max": [
+   1.023,
+   0.42,
+   0.38
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_pipe_valve.glb",
+  "bytes": 148972,
+  "tris": 1508,
+  "verts": 2855,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.045,
+   1.54,
+   0.76
+  ],
+  "min": [
+   -1.023,
+   -0.42,
+   -0.38
+  ],
+  "max": [
+   1.023,
+   1.12,
+   0.38
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "body": 1296,
+   "wheel": 212
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_pipe_hanger.glb",
+  "bytes": 22824,
+  "tris": 232,
+  "verts": 414,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.3,
+   1.514,
+   1.02
+  ],
+  "min": [
+   -0.15,
+   -1.2,
+   -0.6
+  ],
+  "max": [
+   0.15,
+   0.314,
+   0.42
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_fan.glb",
+  "bytes": 187736,
+  "tris": 1648,
+  "verts": 3650,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   4.0,
+   0.939
+  ],
+  "min": [
+   -2.0,
+   -0.0,
+   0.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   0.939
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "frame": 1266,
+   "blades": 382
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_lamp_wall.glb",
+  "bytes": 47632,
+  "tris": 546,
+  "verts": 892,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.513,
+   1.204,
+   1.072
+  ],
+  "min": [
+   -0.257,
+   -0.764,
+   0.0
+  ],
+  "max": [
+   0.257,
+   0.44,
+   1.072
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_lamp_hall.glb",
+  "bytes": 31028,
+  "tris": 347,
+  "verts": 571,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.94,
+   4.24,
+   0.94
+  ],
+  "min": [
+   -0.47,
+   -4.24,
+   -0.47
+  ],
+  "max": [
+   0.47,
+   0.0,
+   0.47
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_crane_runway.glb",
+  "bytes": 179392,
+  "tris": 1356,
+  "verts": 3536,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   16.0,
+   1.2,
+   0.4
+  ],
+  "min": [
+   -8.0,
+   0.0,
+   -0.2
+  ],
+  "max": [
+   8.0,
+   1.2,
+   0.2
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_crane.glb",
+  "bytes": 1324700,
+  "tris": 13413,
+  "verts": 25788,
+  "surfaces": 5,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.4,
+   9.99,
+   16.72
+  ],
+  "min": [
+   -2.2,
+   -6.65,
+   -8.36
+  ],
+  "max": [
+   2.2,
+   3.34,
+   8.36
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "bridge": 6449,
+   "bridge_glass": 96,
+   "trolley": 3472,
+   "hoist": 1132,
+   "ladle": 2264
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_floor_plates.glb",
+  "bytes": 169152,
+  "tris": 1380,
+  "verts": 3320,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   0.245,
+   8.0
+  ],
+  "min": [
+   -4.0,
+   -0.24,
+   -4.0
+  ],
+  "max": [
+   4.0,
+   0.005,
+   4.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/foundry_floor_half.glb",
+  "bytes": 2672,
+  "tris": 20,
+  "verts": 23,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   0.24,
+   4.0
+  ],
+  "min": [
+   -4.0,
+   -0.24,
+   -2.0
+  ],
+  "max": [
+   4.0,
+   0.0,
+   2.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ }
+]

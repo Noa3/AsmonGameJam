@@ -1,0 +1,696 @@
+[
+ {
+  "file": "game/assets/parts/falke/helm/default.glb",
+  "bytes": 891508,
+  "tris": 6914,
+  "verts": 12331,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   0.529,
+   1.325,
+   0.821
+  ],
+  "min": [
+   -0.264,
+   5.676,
+   -0.461
+  ],
+  "max": [
+   0.264,
+   7.001,
+   0.36
+  ],
+  "used_bones": [
+   "head",
+   "neck"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/torso/default.glb",
+  "bytes": 2384312,
+  "tris": 17894,
+  "verts": 33315,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   1.015,
+   2.305,
+   1.142
+  ],
+  "min": [
+   -0.508,
+   3.575,
+   -0.627
+  ],
+  "max": [
+   0.508,
+   5.88,
+   0.515
+  ],
+  "used_bones": [
+   "hatch",
+   "pelvis",
+   "spine_lower",
+   "spine_upper"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/l_shoulder/default.glb",
+  "bytes": 936452,
+  "tris": 7149,
+  "verts": 12971,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   1.473,
+   1.356,
+   0.919
+  ],
+  "min": [
+   0.34,
+   4.839,
+   -0.612
+  ],
+  "max": [
+   1.813,
+   6.195,
+   0.307
+  ],
+  "used_bones": [
+   "shoulder.L"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/r_shoulder/default.glb",
+  "bytes": 936184,
+  "tris": 7149,
+  "verts": 12967,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   1.473,
+   1.356,
+   0.919
+  ],
+  "min": [
+   -1.813,
+   4.839,
+   -0.612
+  ],
+  "max": [
+   -0.34,
+   6.195,
+   0.307
+  ],
+  "used_bones": [
+   "shoulder.R"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/l_arm/default.glb",
+  "bytes": 897080,
+  "tris": 6901,
+  "verts": 12414,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   1.374,
+   1.793,
+   0.457
+  ],
+  "min": [
+   0.389,
+   3.778,
+   -0.227
+  ],
+  "max": [
+   1.764,
+   5.571,
+   0.231
+  ],
+  "used_bones": [
+   "forearm.L",
+   "hand.L",
+   "upper_arm.L"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/r_arm/default.glb",
+  "bytes": 901124,
+  "tris": 6850,
+  "verts": 12478,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   1.367,
+   1.812,
+   0.392
+  ],
+  "min": [
+   -1.756,
+   3.759,
+   -0.227
+  ],
+  "max": [
+   -0.389,
+   5.571,
+   0.166
+  ],
+  "used_bones": [
+   "forearm.R",
+   "hand.R",
+   "upper_arm.R"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/l_leg/default.glb",
+  "bytes": 1588524,
+  "tris": 12267,
+  "verts": 22109,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   0.828,
+   4.475,
+   1.12
+  ],
+  "min": [
+   0.062,
+   0.0,
+   -0.414
+  ],
+  "max": [
+   0.89,
+   4.475,
+   0.706
+  ],
+  "used_bones": [
+   "foot.L",
+   "shin.L",
+   "thigh.L",
+   "toe.L"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/r_leg/default.glb",
+  "bytes": 1589140,
+  "tris": 12267,
+  "verts": 22118,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   0.828,
+   4.475,
+   1.12
+  ],
+  "min": [
+   -0.89,
+   0.0,
+   -0.414
+  ],
+  "max": [
+   -0.062,
+   4.475,
+   0.706
+  ],
+  "used_bones": [
+   "foot.R",
+   "shin.R",
+   "thigh.R",
+   "toe.R"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/torso/default_cape.glb",
+  "bytes": 384192,
+  "tris": 3272,
+  "verts": 5192,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "hatch",
+   "head",
+   "neck",
+   "pelvis",
+   "root",
+   "shin.L",
+   "shin.R",
+   "shoulder.L",
+   "shoulder.R",
+   "socket_cape",
+   "socket_core",
+   "socket_weapon_R",
+   "socket_winch_L",
+   "spine_lower",
+   "spine_upper",
+   "thigh.L",
+   "thigh.R",
+   "thruster_back_L",
+   "thruster_back_R",
+   "thruster_shoulder_L",
+   "thruster_shoulder_R",
+   "toe.L",
+   "toe.R",
+   "upper_arm.L",
+   "upper_arm.R"
+  ],
+  "size": [
+   2.092,
+   3.456,
+   0.636
+  ],
+  "min": [
+   -1.046,
+   0.648,
+   -0.762
+  ],
+  "max": [
+   1.046,
+   4.103,
+   -0.126
+  ],
+  "used_bones": [
+   "cape_1",
+   "cape_2",
+   "cape_3",
+   "cape_4",
+   "cape_5"
+  ]
+ },
+ {
+  "file": "game/assets/parts/falke/weapon/spear.glb",
+  "bytes": 348248,
+  "tris": 3806,
+  "verts": 6747,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.266,
+   8.05,
+   0.388
+  ],
+  "min": [
+   -0.133,
+   -4.21,
+   -0.194
+  ],
+  "max": [
+   0.133,
+   3.84,
+   0.194
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/falke/weapon/winch.glb",
+  "bytes": 410324,
+  "tris": 4392,
+  "verts": 7967,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.769,
+   0.811,
+   0.559
+  ],
+  "min": [
+   -0.276,
+   -0.269,
+   -0.25
+  ],
+  "max": [
+   0.493,
+   0.542,
+   0.309
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/falke/weapon/anchor.glb",
+  "bytes": 97308,
+  "tris": 1080,
+  "verts": 1860,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.595,
+   0.863,
+   0.162
+  ],
+  "min": [
+   -0.297,
+   -0.8,
+   -0.081
+  ],
+  "max": [
+   0.297,
+   0.063,
+   0.081
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/falke/weapon/chain_link.glb",
+  "bytes": 15036,
+  "tris": 168,
+  "verts": 260,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.14,
+   0.234,
+   0.042
+  ],
+  "min": [
+   -0.07,
+   -0.117,
+   -0.021
+  ],
+  "max": [
+   0.07,
+   0.117,
+   0.021
+  ],
+  "used_bones": []
+ }
+]

@@ -43,7 +43,7 @@
 			"to_port": 0
 		},
 		{
-			"from": "relief",
+			"from": "relief_buf",
 			"from_port": 0,
 			"to": "rel_s",
 			"to_port": 0
@@ -61,7 +61,7 @@
 			"to_port": 1
 		},
 		{
-			"from": "fine",
+			"from": "fine_buf",
 			"from_port": 0,
 			"to": "height",
 			"to_port": 0
@@ -73,13 +73,13 @@
 			"to_port": 1
 		},
 		{
-			"from": "fine",
+			"from": "fine_buf",
 			"from_port": 0,
 			"to": "t0",
 			"to_port": 0
 		},
 		{
-			"from": "relief",
+			"from": "relief_buf",
 			"from_port": 0,
 			"to": "t0",
 			"to_port": 1
@@ -97,13 +97,13 @@
 			"to_port": 1
 		},
 		{
-			"from": "t1",
+			"from": "t1_buf",
 			"from_port": 0,
 			"to": "col0",
 			"to_port": 0
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "cav",
 			"to_port": 0
@@ -145,7 +145,7 @@
 			"to_port": 2
 		},
 		{
-			"from": "t1",
+			"from": "t1_buf",
 			"from_port": 0,
 			"to": "rough",
 			"to_port": 0
@@ -157,19 +157,19 @@
 			"to_port": 0
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "height_d",
 			"to_port": 1
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "ao_out",
 			"to_port": 0
 		},
 		{
-			"from": "height_d",
+			"from": "height_d_buf",
 			"from_port": 0,
 			"to": "normal_out",
 			"to_port": 0
@@ -205,10 +205,40 @@
 			"to_port": 5
 		},
 		{
-			"from": "height_d",
+			"from": "height_d_buf",
 			"from_port": 0,
 			"to": "Material",
 			"to_port": 7
+		},
+		{
+			"from": "relief",
+			"from_port": 0,
+			"to": "relief_buf",
+			"to_port": 0
+		},
+		{
+			"from": "fine",
+			"from_port": 0,
+			"to": "fine_buf",
+			"to_port": 0
+		},
+		{
+			"from": "height",
+			"from_port": 0,
+			"to": "height_buf",
+			"to_port": 0
+		},
+		{
+			"from": "t1",
+			"from_port": 0,
+			"to": "t1_buf",
+			"to_port": 0
+		},
+		{
+			"from": "height_d",
+			"from_port": 0,
+			"to": "height_d_buf",
+			"to_port": 0
 		}
 	],
 	"label": "Graph",
@@ -441,8 +471,8 @@
 		{
 			"name": "rel_s",
 			"node_position": {
-				"x": 260,
-				"y": 300
+				"x": 520,
+				"y": 450
 			},
 			"parameters": {
 				"gradient": {
@@ -495,8 +525,8 @@
 		{
 			"name": "t0",
 			"node_position": {
-				"x": 260,
-				"y": 450
+				"x": 520,
+				"y": 600
 			},
 			"parameters": {
 				"amount": 0.35,
@@ -519,7 +549,7 @@
 		{
 			"name": "col0",
 			"node_position": {
-				"x": 1040,
+				"x": 1300,
 				"y": 150
 			},
 			"parameters": {
@@ -528,38 +558,38 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.17254901960784313,
-							"g": 0.22745098039215686,
+							"b": 0.21176470588235294,
+							"g": 0.25882352941176473,
 							"pos": 0.25,
-							"r": 0.37254901960784315
+							"r": 0.35294117647058826
 						},
 						{
 							"a": 1,
-							"b": 0.22745098039215686,
-							"g": 0.30196078431372547,
+							"b": 0.26666666666666666,
+							"g": 0.3215686274509804,
 							"pos": 0.3825,
-							"r": 0.5019607843137255
+							"r": 0.4549019607843137
 						},
 						{
 							"a": 1,
-							"b": 0.2823529411764706,
-							"g": 0.37254901960784315,
+							"b": 0.3215686274509804,
+							"g": 0.3843137254901961,
 							"pos": 0.515,
-							"r": 0.596078431372549
+							"r": 0.5294117647058824
 						},
 						{
 							"a": 1,
-							"b": 0.34901960784313724,
-							"g": 0.4549019607843137,
+							"b": 0.396078431372549,
+							"g": 0.4627450980392157,
 							"pos": 0.6475,
-							"r": 0.6705882352941176
+							"r": 0.592156862745098
 						},
 						{
 							"a": 1,
-							"b": 0.4666666666666667,
-							"g": 0.5725490196078431,
+							"b": 0.49411764705882355,
+							"g": 0.5607843137254902,
 							"pos": 0.78,
-							"r": 0.7411764705882353
+							"r": 0.6549019607843137
 						}
 					],
 					"type": "Gradient"
@@ -570,7 +600,7 @@
 		{
 			"name": "cav",
 			"node_position": {
-				"x": 1560,
+				"x": 1820,
 				"y": 0
 			},
 			"parameters": {
@@ -600,7 +630,7 @@
 		{
 			"name": "col1",
 			"node_position": {
-				"x": 1820,
+				"x": 2080,
 				"y": 0
 			},
 			"parameters": {
@@ -629,7 +659,7 @@
 			"name": "lich",
 			"node_position": {
 				"x": 260,
-				"y": 600
+				"y": 300
 			},
 			"parameters": {
 				"gradient": {
@@ -675,7 +705,7 @@
 		{
 			"name": "albedo",
 			"node_position": {
-				"x": 2080,
+				"x": 2340,
 				"y": 0
 			},
 			"parameters": {
@@ -687,7 +717,7 @@
 		{
 			"name": "rough",
 			"node_position": {
-				"x": 1040,
+				"x": 1300,
 				"y": 300
 			},
 			"parameters": {
@@ -733,7 +763,7 @@
 		{
 			"name": "height_d",
 			"node_position": {
-				"x": 1560,
+				"x": 1820,
 				"y": 150
 			},
 			"parameters": {
@@ -745,7 +775,7 @@
 		{
 			"name": "ao_out",
 			"node_position": {
-				"x": 1560,
+				"x": 1820,
 				"y": 300
 			},
 			"parameters": {
@@ -775,7 +805,7 @@
 		{
 			"name": "normal_out",
 			"node_position": {
-				"x": 1820,
+				"x": 2340,
 				"y": 150
 			},
 			"parameters": {
@@ -801,7 +831,7 @@
 			"export_paths": {},
 			"name": "Material",
 			"node_position": {
-				"x": 2340,
+				"x": 2600,
 				"y": 0
 			},
 			"parameters": {
@@ -822,6 +852,66 @@
 				"sss": 0
 			},
 			"type": "material"
+		},
+		{
+			"name": "relief_buf",
+			"node_position": {
+				"x": 260,
+				"y": 450
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "fine_buf",
+			"node_position": {
+				"x": 260,
+				"y": 600
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "height_buf",
+			"node_position": {
+				"x": 1560,
+				"y": 0
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "t1_buf",
+			"node_position": {
+				"x": 1040,
+				"y": 150
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "height_d_buf",
+			"node_position": {
+				"x": 2080,
+				"y": 150
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
 		}
 	],
 	"parameters": {},

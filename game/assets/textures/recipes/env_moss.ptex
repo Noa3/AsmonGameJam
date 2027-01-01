@@ -7,13 +7,13 @@
 			"to_port": 0
 		},
 		{
-			"from": "cush0",
+			"from": "cush0_buf",
 			"from_port": 0,
 			"to": "cush",
 			"to_port": 0
 		},
 		{
-			"from": "clump",
+			"from": "clump_buf",
 			"from_port": 0,
 			"to": "cush",
 			"to_port": 1
@@ -25,13 +25,13 @@
 			"to_port": 0
 		},
 		{
-			"from": "bl0_r",
+			"from": "bl0_r_buf",
 			"from_port": 0,
 			"to": "bl0",
 			"to_port": 0
 		},
 		{
-			"from": "clump",
+			"from": "clump_buf",
 			"from_port": 0,
 			"to": "bl0",
 			"to_port": 1
@@ -43,13 +43,13 @@
 			"to_port": 0
 		},
 		{
-			"from": "bl1_r",
+			"from": "bl1_r_buf",
 			"from_port": 0,
 			"to": "bl1",
 			"to_port": 0
 		},
 		{
-			"from": "clump",
+			"from": "clump_buf",
 			"from_port": 0,
 			"to": "bl1",
 			"to_port": 1
@@ -61,13 +61,13 @@
 			"to_port": 0
 		},
 		{
-			"from": "bl2_r",
+			"from": "bl2_r_buf",
 			"from_port": 0,
 			"to": "bl2",
 			"to_port": 0
 		},
 		{
-			"from": "clump",
+			"from": "clump_buf",
 			"from_port": 0,
 			"to": "bl2",
 			"to_port": 1
@@ -109,7 +109,7 @@
 			"to_port": 0
 		},
 		{
-			"from": "clump",
+			"from": "clump_buf",
 			"from_port": 0,
 			"to": "h0",
 			"to_port": 1
@@ -127,7 +127,7 @@
 			"to_port": 1
 		},
 		{
-			"from": "fuzz",
+			"from": "fuzz_buf",
 			"from_port": 0,
 			"to": "height",
 			"to_port": 0
@@ -139,13 +139,13 @@
 			"to_port": 1
 		},
 		{
-			"from": "clump",
+			"from": "clump_buf",
 			"from_port": 0,
 			"to": "t0",
 			"to_port": 0
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "t0",
 			"to_port": 1
@@ -181,7 +181,7 @@
 			"to_port": 2
 		},
 		{
-			"from": "fuzz",
+			"from": "fuzz_buf",
 			"from_port": 0,
 			"to": "rough",
 			"to_port": 0
@@ -193,19 +193,19 @@
 			"to_port": 0
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "height_d",
 			"to_port": 1
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "ao_out",
 			"to_port": 0
 		},
 		{
-			"from": "height_d",
+			"from": "height_d_buf",
 			"from_port": 0,
 			"to": "normal_out",
 			"to_port": 0
@@ -241,10 +241,58 @@
 			"to_port": 5
 		},
 		{
-			"from": "height_d",
+			"from": "height_d_buf",
 			"from_port": 0,
 			"to": "Material",
 			"to_port": 7
+		},
+		{
+			"from": "clump",
+			"from_port": 0,
+			"to": "clump_buf",
+			"to_port": 0
+		},
+		{
+			"from": "fuzz",
+			"from_port": 0,
+			"to": "fuzz_buf",
+			"to_port": 0
+		},
+		{
+			"from": "cush0",
+			"from_port": 0,
+			"to": "cush0_buf",
+			"to_port": 0
+		},
+		{
+			"from": "bl0_r",
+			"from_port": 0,
+			"to": "bl0_r_buf",
+			"to_port": 0
+		},
+		{
+			"from": "bl1_r",
+			"from_port": 0,
+			"to": "bl1_r_buf",
+			"to_port": 0
+		},
+		{
+			"from": "bl2_r",
+			"from_port": 0,
+			"to": "bl2_r_buf",
+			"to_port": 0
+		},
+		{
+			"from": "height",
+			"from_port": 0,
+			"to": "height_buf",
+			"to_port": 0
+		},
+		{
+			"from": "height_d",
+			"from_port": 0,
+			"to": "height_d_buf",
+			"to_port": 0
 		}
 	],
 	"label": "Graph",
@@ -335,7 +383,7 @@
 		{
 			"name": "cush",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 0
 			},
 			"parameters": {
@@ -380,7 +428,7 @@
 		{
 			"name": "bl0",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 150
 			},
 			"parameters": {
@@ -425,7 +473,7 @@
 		{
 			"name": "bl1",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 300
 			},
 			"parameters": {
@@ -470,7 +518,7 @@
 		{
 			"name": "bl2",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 450
 			},
 			"parameters": {
@@ -483,7 +531,7 @@
 		{
 			"name": "bl_a",
 			"node_position": {
-				"x": 780,
+				"x": 1040,
 				"y": 0
 			},
 			"parameters": {
@@ -495,7 +543,7 @@
 		{
 			"name": "blades0",
 			"node_position": {
-				"x": 1040,
+				"x": 1300,
 				"y": 0
 			},
 			"parameters": {
@@ -507,7 +555,7 @@
 		{
 			"name": "blades",
 			"node_position": {
-				"x": 1300,
+				"x": 1560,
 				"y": 0
 			},
 			"parameters": {
@@ -537,7 +585,7 @@
 		{
 			"name": "h0",
 			"node_position": {
-				"x": 780,
+				"x": 1040,
 				"y": 150
 			},
 			"parameters": {
@@ -549,7 +597,7 @@
 		{
 			"name": "h1",
 			"node_position": {
-				"x": 1560,
+				"x": 1820,
 				"y": 0
 			},
 			"parameters": {
@@ -561,7 +609,7 @@
 		{
 			"name": "height",
 			"node_position": {
-				"x": 1820,
+				"x": 2080,
 				"y": 0
 			},
 			"parameters": {
@@ -573,7 +621,7 @@
 		{
 			"name": "t0",
 			"node_position": {
-				"x": 2080,
+				"x": 2600,
 				"y": 0
 			},
 			"parameters": {
@@ -585,7 +633,7 @@
 		{
 			"name": "col0",
 			"node_position": {
-				"x": 2340,
+				"x": 2860,
 				"y": 0
 			},
 			"parameters": {
@@ -594,38 +642,38 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.10196078431372549,
-							"g": 0.1450980392156863,
+							"b": 0.10980392156862745,
+							"g": 0.15294117647058825,
 							"pos": 0.28,
-							"r": 0.12549019607843137
+							"r": 0.13725490196078433
 						},
 						{
 							"a": 1,
-							"b": 0.1411764705882353,
-							"g": 0.22745098039215686,
+							"b": 0.15294117647058825,
+							"g": 0.2235294117647059,
 							"pos": 0.39,
-							"r": 0.19607843137254902
+							"r": 0.2
 						},
 						{
 							"a": 1,
-							"b": 0.1843137254901961,
-							"g": 0.3058823529411765,
+							"b": 0.19215686274509805,
+							"g": 0.2901960784313726,
 							"pos": 0.5,
-							"r": 0.26666666666666666
+							"r": 0.2627450980392157
 						},
 						{
 							"a": 1,
-							"b": 0.2196078431372549,
-							"g": 0.3764705882352941,
+							"b": 0.23529411764705882,
+							"g": 0.34901960784313724,
 							"pos": 0.61,
-							"r": 0.34509803921568627
+							"r": 0.32941176470588235
 						},
 						{
 							"a": 1,
-							"b": 0.3137254901960784,
-							"g": 0.45098039215686275,
+							"b": 0.3058823529411765,
+							"g": 0.41568627450980394,
 							"pos": 0.72,
-							"r": 0.45098039215686275
+							"r": 0.4235294117647059
 						}
 					],
 					"type": "Gradient"
@@ -699,7 +747,7 @@
 		{
 			"name": "albedo",
 			"node_position": {
-				"x": 2600,
+				"x": 3120,
 				"y": 0
 			},
 			"parameters": {
@@ -711,8 +759,8 @@
 		{
 			"name": "rough",
 			"node_position": {
-				"x": 260,
-				"y": 750
+				"x": 520,
+				"y": 0
 			},
 			"parameters": {
 				"gradient": {
@@ -757,7 +805,7 @@
 		{
 			"name": "height_d",
 			"node_position": {
-				"x": 2080,
+				"x": 2600,
 				"y": 150
 			},
 			"parameters": {
@@ -769,7 +817,7 @@
 		{
 			"name": "ao_out",
 			"node_position": {
-				"x": 2080,
+				"x": 2600,
 				"y": 300
 			},
 			"parameters": {
@@ -799,7 +847,7 @@
 		{
 			"name": "normal_out",
 			"node_position": {
-				"x": 2340,
+				"x": 3120,
 				"y": 150
 			},
 			"parameters": {
@@ -825,7 +873,7 @@
 			"export_paths": {},
 			"name": "Material",
 			"node_position": {
-				"x": 2860,
+				"x": 3380,
 				"y": 0
 			},
 			"parameters": {
@@ -846,6 +894,102 @@
 				"sss": 0
 			},
 			"type": "material"
+		},
+		{
+			"name": "clump_buf",
+			"node_position": {
+				"x": 260,
+				"y": 750
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "fuzz_buf",
+			"node_position": {
+				"x": 260,
+				"y": 900
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "cush0_buf",
+			"node_position": {
+				"x": 520,
+				"y": 150
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "bl0_r_buf",
+			"node_position": {
+				"x": 520,
+				"y": 300
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "bl1_r_buf",
+			"node_position": {
+				"x": 520,
+				"y": 450
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "bl2_r_buf",
+			"node_position": {
+				"x": 520,
+				"y": 600
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "height_buf",
+			"node_position": {
+				"x": 2340,
+				"y": 0
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "height_d_buf",
+			"node_position": {
+				"x": 2860,
+				"y": 150
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
 		}
 	],
 	"parameters": {},

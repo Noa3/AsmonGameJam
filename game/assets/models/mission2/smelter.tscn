@@ -1,0 +1,69 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_floor.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_base.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_corner.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_narrow.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_portal.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_window.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/smelter_furnaces.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/smelter_roof.glb" id="m7"]
+
+[node name="Smelter" type="Node3D"]
+
+[node name="wall_portal_01" parent="." instance=ExtResource("m4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="wall_narrow_01" parent="." instance=ExtResource("m3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 8)
+
+[node name="wall_base_01" parent="." instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, -8)
+
+[node name="wall_window_01" parent="." instance=ExtResource("m5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8, 0, 4)
+
+[node name="floor_01" parent="." instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
+
+[node name="wall_window_02" parent="." instance=ExtResource("m5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8, 0, -4)
+
+[node name="floor_02" parent="." instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+
+[node name="wall_corner_01" parent="." instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 8)
+
+[node name="wall_corner_02" parent="." instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
+
+[node name="wall_narrow_02" parent="." instance=ExtResource("m3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 8)
+
+[node name="wall_base_02" parent="." instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, -8)
+
+[node name="wall_window_03" parent="." instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8, 0, 4)
+
+[node name="floor_03" parent="." instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+
+[node name="wall_window_04" parent="." instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8, 0, -4)
+
+[node name="floor_04" parent="." instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
+
+[node name="wall_corner_03" parent="." instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 8)
+
+[node name="wall_corner_04" parent="." instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
+
+[node name="smelter_roof_01" parent="." instance=ExtResource("m7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 0)
+
+[node name="smelter_furnaces_01" parent="." instance=ExtResource("m6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.6)

@@ -1,0 +1,73 @@
+[
+ {
+  "file": "game/assets/models/mission2/crane.glb",
+  "bytes": 2190400,
+  "tris": 19953,
+  "verts": 42934,
+  "surfaces": 7,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.207,
+   40.58,
+   38.815
+  ],
+  "min": [
+   -5.104,
+   -0.6,
+   -12.26
+  ],
+  "max": [
+   5.104,
+   39.98,
+   26.555
+  ],
+  "used_bones": [],
+  "budget": 20000,
+  "parts": {
+   "tower": 9246,
+   "feet": 224,
+   "jib": 9599,
+   "trolley": 308,
+   "rope": 32,
+   "hook": 436,
+   "jib_glass": 108
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/crane_lod1.glb",
+  "bytes": 436260,
+  "tris": 4529,
+  "verts": 8346,
+  "surfaces": 6,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.207,
+   40.58,
+   38.615
+  ],
+  "min": [
+   -5.104,
+   -0.6,
+   -12.06
+  ],
+  "max": [
+   5.104,
+   39.98,
+   26.555
+  ],
+  "used_bones": [],
+  "budget": 4800,
+  "parts": {
+   "tower": 1622,
+   "feet": 224,
+   "jib": 2231,
+   "trolley": 184,
+   "rope": 32,
+   "hook": 236
+  },
+  "flags": []
+ }
+]

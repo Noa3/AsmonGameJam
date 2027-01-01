@@ -1,0 +1,145 @@
+[
+ {
+  "file": "game/assets/models/mission2/railbridge_span.glb",
+  "bytes": 285676,
+  "tris": 2520,
+  "verts": 5604,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   5.68,
+   6.888,
+   10.623
+  ],
+  "min": [
+   -2.84,
+   -0.762,
+   -5.073
+  ],
+  "max": [
+   2.84,
+   6.126,
+   5.55
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/railbridge_end.glb",
+  "bytes": 270060,
+  "tris": 2350,
+  "verts": 5300,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   5.9,
+   7.036,
+   10.123
+  ],
+  "min": [
+   -2.95,
+   -0.91,
+   -5.073
+  ],
+  "max": [
+   2.95,
+   6.126,
+   5.05
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/railbridge_pier.glb",
+  "bytes": 405720,
+  "tris": 3020,
+  "verts": 8016,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.89,
+   17.1,
+   6.38
+  ],
+  "min": [
+   -5.445,
+   -18.01,
+   -3.19
+  ],
+  "max": [
+   5.445,
+   -0.91,
+   3.19
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "stone": 60,
+   "iron": 2960
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/railbridge_abutment.glb",
+  "bytes": 57408,
+  "tris": 574,
+  "verts": 1092,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.16,
+   19.35,
+   11.35
+  ],
+  "min": [
+   -4.08,
+   -17.8,
+   -1.75
+  ],
+  "max": [
+   4.08,
+   1.55,
+   9.6
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/railbridge_60.glb",
+  "bytes": 1638608,
+  "tris": 15600,
+  "verts": 32128,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.89,
+   24.13,
+   78.4
+  ],
+  "min": [
+   -5.445,
+   -18.01,
+   -39.2
+  ],
+  "max": [
+   5.445,
+   6.12,
+   39.2
+  ],
+  "used_bones": [],
+  "budget": 15000,
+  "parts": {
+   "stone": 1268,
+   "iron": 14332
+  },
+  "flags": []
+ }
+]

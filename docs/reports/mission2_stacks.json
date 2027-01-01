@@ -1,0 +1,293 @@
+[
+ {
+  "file": "game/assets/models/mission2/stack_40.glb",
+  "bytes": 107688,
+  "tris": 1390,
+  "verts": 2013,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   5.75,
+   42.0,
+   5.75
+  ],
+  "min": [
+   -2.875,
+   0.0,
+   -2.875
+  ],
+  "max": [
+   2.875,
+   42.0,
+   2.875
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "brick": 514,
+   "iron": 876
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/stack_26.glb",
+  "bytes": 98176,
+  "tris": 1294,
+  "verts": 1827,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.5,
+   28.0,
+   4.5
+  ],
+  "min": [
+   -2.25,
+   0.0,
+   -2.25
+  ],
+  "max": [
+   2.25,
+   28.0,
+   2.25
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "brick": 514,
+   "iron": 780
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/stack_iron_18.glb",
+  "bytes": 93896,
+  "tris": 1004,
+  "verts": 1799,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   14.799,
+   18.0,
+   13.064
+  ],
+  "min": [
+   -7.303,
+   0.0,
+   -4.566
+  ],
+  "max": [
+   7.496,
+   18.0,
+   8.498
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/stove_20.glb",
+  "bytes": 243948,
+  "tris": 2552,
+  "verts": 4705,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   7.847,
+   20.1,
+   7.342
+  ],
+  "min": [
+   -4.181,
+   0.0,
+   -3.671
+  ],
+  "max": [
+   3.666,
+   20.1,
+   3.671
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "base": 112,
+   "iron": 2440
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/bunker_14.glb",
+  "bytes": 170696,
+  "tris": 1458,
+  "verts": 3343,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   6.135,
+   13.502,
+   6.0
+  ],
+  "min": [
+   -3.135,
+   0.0,
+   -3.0
+  ],
+  "max": [
+   3.0,
+   13.502,
+   3.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/water_tower_12.glb",
+  "bytes": 174476,
+  "tris": 1834,
+  "verts": 3373,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   5.3,
+   12.618,
+   5.3
+  ],
+  "min": [
+   -2.65,
+   -0.018,
+   -2.65
+  ],
+  "max": [
+   2.65,
+   12.6,
+   2.65
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/pipe_bridge_16.glb",
+  "bytes": 169464,
+  "tris": 1672,
+  "verts": 3289,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   16.063,
+   8.718,
+   4.4
+  ],
+  "min": [
+   -8.031,
+   -0.008,
+   -2.2
+  ],
+  "max": [
+   8.031,
+   8.71,
+   2.2
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/shed_brick_12.glb",
+  "bytes": 159752,
+  "tris": 1727,
+  "verts": 3026,
+  "surfaces": 3,
+  "images": 0,
+  "bones": [],
+  "size": [
+   12.8,
+   6.968,
+   9.891
+  ],
+  "min": [
+   -6.4,
+   0.0,
+   -4.536
+  ],
+  "max": [
+   6.4,
+   6.968,
+   5.354
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "walls": 900,
+   "iron": 716,
+   "glass": 111
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/shed_coal_16.glb",
+  "bytes": 178628,
+  "tris": 1608,
+  "verts": 3488,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   16.4,
+   7.299,
+   9.047
+  ],
+  "min": [
+   -8.2,
+   -0.178,
+   -4.524
+  ],
+  "max": [
+   8.2,
+   7.121,
+   4.524
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/stack_twin_12.glb",
+  "bytes": 108412,
+  "tris": 1148,
+  "verts": 2058,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   6.4,
+   12.0,
+   3.0
+  ],
+  "min": [
+   -3.2,
+   0.0,
+   -1.5
+  ],
+  "max": [
+   3.2,
+   12.0,
+   1.5
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "flue": 36,
+   "iron": 1112
+  },
+  "flags": []
+ }
+]

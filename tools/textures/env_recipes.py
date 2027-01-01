@@ -51,6 +51,22 @@ class Env(Graph):
         self.link(src, name)
         return name
 
+    def buffers(self):
+        """Renders shared nodes once. Without this every user repeats the whole branch in its own shader,
+        and a warp repeats its source five times: the first start takes several times longer."""
+        kind = {n["name"]: n["type"] for n in self.nodes}
+        warps = {n["name"] for n in self.nodes if n["type"] == "warp"}
+        for n in list(kind):
+            if kind[n] not in ("fbm", "blend", "colorize", "warp", "rotate", "transform", "fill_to_random_grey"):
+                continue
+            use = [c for c in self.links if c["from"] == n]
+            if len(use) + 3 * sum(c["to"] in warps for c in use) < 2:
+                continue
+            self.add(n + "_buf", "buffer", size=10, lod=0)
+            for c in use:
+                c["from"] = n + "_buf"
+            self.link(n, n + "_buf")
+
     def done(self, albedo, rough, height, normal, ao=(.15, .55, .55)):
         """ao: height below which the cavity is dark, height where it ends, darkness."""
         self.fbm("dither", 300, it=2, p=.6)
@@ -83,7 +99,7 @@ def env_cliff(g):
     g.cell_id("chip_i0", "chip_c")
     g.warp("chip_i", "chip_i0", "fine", .03)
     g.cell("crack_c", 3, 2)
-    g.ramp("crack0", "crack_c", [(0, 0), (.012, 1)], out=1)
+    g.ramp("crack0", "crack_c", [(0, 0), (.006, 1)], out=1)
     g.warp("crack", "crack0", "bend", .09)
     g.grey("slab_l", "slab_i", 0, 1, .25, .85)
     g.mix("h0", "slab_l", "bed", .42)
@@ -91,21 +107,24 @@ def env_cliff(g):
     g.mix("h1b", "h1", "facets", .42)
     g.mix("h2", "h1b", "chip_i", .14)
     g.mix("h3", "h2", "fine", .20)
-    g.grey("slab_g", "slab_b", 0, 1, .80, 1)
+    g.grey("slab_g", "slab_b", 0, 1, .90, 1)
+    g.fbm("micro", 150, it=3, p=.7)
     g.mix("h4", "h3", "slab_g", 1, MULT)
-    g.grey("crack_g", "crack", 0, 1, .45, 1)
-    g.mix("height", "h4", "crack_g", 1, MULT)
+    g.grey("crack_g", "crack", 0, 1, .66, 1)
+    g.mix("h5", "h4", "crack_g", 1, MULT)
+    g.mix("height", "h5", "micro", .10)
     g.mix("t0", "relief", "bed", .45)
     g.mix("t1", "t0", "fine", .35)
-    g.mix("t2", "t1", "slab_i", .16)
-    g.shades("col0", "t2", ["#403f3e", "#585755", "#6e6c68", "#85827b", "#a09c92"], .32, .68)
-    g.grey("cav", "height", .12, .42, .42, 1)
+    g.mix("t2", "t1", "slab_i", .10)
+    g.shades("col0", "t2", ["#5f5d5a", "#777570", "#8a8782", "#9b9892", "#aeaaa2"], .28, .72)
+    g.grey("cav", "height", .12, .42, .62, 1)
     g.mix("col1", "col0", "cav", .9, MULT)
     g.fbm("lich_n", 9, it=7, p=.68)
     g.ramp("lich", "lich_n", [(.60, 0), (.68, 1)])
     g.add("lich_c", "uniform", color=dict(type="Color", r=.66, g=.66, b=.60, a=1))
-    g.mix("albedo", "col1", "lich_c", .42, NORMAL, "lich")
-    g.grey("rough", "t2", .3, .7, .94, .76)
+    g.mix("albedo", "col1", "lich_c", .30, NORMAL, "lich")
+    g.mix("ro_n", "relief", "micro", .4)
+    g.grey("rough", "ro_n", .3, .7, .96, .66)
     g.done("albedo", "rough", "height", 1.0, (.15, .45, .45))
 
 
@@ -115,9 +134,9 @@ def env_limestone(g):
     g.fbm("fine", 46, it=5, p=.66)
     g.fbm("bed0", 3, 20, it=5, p=.55)
     g.warp("bed", "bed0", "relief", .04)
-    g.fbm("pit_c", 30, 38, it=4, p=.55)
+    g.fbm("pit_c", 62, 76, it=4, p=.60)
     g.fbm("pit_w", 7, it=4, p=.6)
-    g.ramp("pit_0", "pit_c", [(.27, 1), (.38, 0)], 2)
+    g.ramp("pit_0", "pit_c", [(.26, 1), (.40, 0)], 2)
     g.grey("pit_m", "pit_w", .42, .60)
     g.cell("flake_c", 9, 11)
     g.grey("flake0", "flake_c", 0, .8)
@@ -125,24 +144,27 @@ def env_limestone(g):
     g.mix("pits", "pit_0", "pit_m", 1, MULT)
     g.mix("h0", "relief", "bed", .35)
     g.mix("h0b", "h0", "flake", .30)
-    g.mix("h1", "h0b", "fine", .26)
+    g.fbm("micro", 140, it=3, p=.7)
+    g.mix("h1a", "h0b", "fine", .20)
+    g.mix("h1", "h1a", "micro", .16)
     g.grey("pits_i", "pits", 0, 1, 1, .60)
     g.mix("height", "h1", "pits_i", 1, MULT)
     g.mix("t0", "relief", "fine", .30)
     g.mix("t1", "t0", "bed", .25)
-    g.shades("col0", "t1", ["#9c8d74", "#b6a78b", "#c8bb9f", "#d6cab0", "#e2d9c3"], .30, .72)
+    g.shades("col0", "t1", ["#938a7d", "#9f9688", "#a99f90", "#b2a999", "#bdb5a6"], .26, .76)
     g.fbm("stain_n", 3, 2, it=7, p=.62)
     g.ramp("stain", "stain_n", [(.50, 0), (.72, 1)])
-    g.add("stain_c", "uniform", color=dict(type="Color", r=.50, g=.42, b=.31, a=1))
-    g.mix("col1", "col0", "stain_c", .45, NORMAL, "stain")
-    g.grey("pit_d", "pits", 0, 1, 1, .62)
-    g.mix("col2", "col1", "pit_d", .8, MULT)
+    g.add("stain_c", "uniform", color=dict(type="Color", r=.49, g=.43, b=.34, a=1))
+    g.mix("col1", "col0", "stain_c", .28, NORMAL, "stain")
+    g.grey("pit_d", "pits", 0, 1, 1, .78)
+    g.mix("col2", "col1", "pit_d", .6, MULT)
     g.fbm("algae_n", 13, it=7, p=.7)
     g.ramp("algae", "algae_n", [(.58, 0), (.70, 1)])
     g.add("algae_c", "uniform", color=dict(type="Color", r=.36, g=.35, b=.30, a=1))
-    g.mix("albedo", "col2", "algae_c", .40, NORMAL, "algae")
-    g.grey("rough", "t1", .3, .7, .92, .74)
-    g.done("albedo", "rough", "height", .75, (.10, .40, .55))
+    g.mix("albedo", "col2", "algae_c", .16, NORMAL, "algae")
+    g.mix("ro_n", "relief", "micro", .4)
+    g.grey("rough", "ro_n", .3, .7, .95, .66)
+    g.done("albedo", "rough", "height", .50, (.10, .40, .55))
 
 
 def env_ashlar(g):
@@ -150,7 +172,7 @@ def env_ashlar(g):
     g.fbm("relief", 7, it=8, p=.60)
     g.fbm("fine", 60, it=5, p=.66)
     g.fbm("wob", 14, it=5, p=.6)
-    g.add("wall", "bricks_uneven3", rows=8, iterations=6, min_size=.40, mortar=.045, bevel=.09, round=.05, corner=.1)
+    g.add("wall", "bricks_uneven3", rows=8, iterations=14, min_size=.17, mortar=.03, bevel=.06, round=.04, corner=.1)
     g.add("blk0", "fill_to_random_grey", edgecolor=.5)
     g.link("wall", "blk0", 0, 1)
     g.warp("blk", "blk0", "wob", .006)
@@ -162,14 +184,14 @@ def env_ashlar(g):
     g.mix("height", "h1", "fine", .10)
     g.mix("t0", "relief", "fine", .30)
     g.mix("t1", "t0", "blk", .34)
-    g.shades("col0", "t1", ["#94866d", "#b0a186", "#c5b79b", "#d4c8ae", "#e0d6c0"], .28, .74)
-    g.shades("mortar", "fine", ["#5f5444", "#8a7d68"], .3, .7)
+    g.shades("col0", "t1", ["#8f8679", "#9c9385", "#a79e8e", "#b1a898", "#bcb4a5"], .26, .76)
+    g.shades("mortar", "fine", ["#6b6254", "#8d8473"], .3, .7)
     g.grey("m_mask", "face", .10, .42)
     g.mix("col1", "mortar", "col0", 1, NORMAL, "m_mask")
     g.fbm("stain_n", 5, 2, it=7, p=.64)
     g.ramp("stain", "stain_n", [(.50, 0), (.72, 1)])
-    g.add("stain_c", "uniform", color=dict(type="Color", r=.45, g=.38, b=.28, a=1))
-    g.mix("albedo", "col1", "stain_c", .45, NORMAL, "stain")
+    g.add("stain_c", "uniform", color=dict(type="Color", r=.45, g=.40, b=.33, a=1))
+    g.mix("albedo", "col1", "stain_c", .24, NORMAL, "stain")
     g.grey("rough", "t1", .3, .7, .92, .76)
     g.done("albedo", "rough", "height", .75, (.06, .40, .40))
 
@@ -192,7 +214,7 @@ def env_rooftile(g):
     g.mix("height", "h1", "fine", .06)
     g.mix("t0", "relief", "fine", .35)
     g.mix("t1", "t0", "id", .35)
-    g.shades("col0", "t1", ["#5f3a2c", "#804d3a", "#985f48", "#ab7459", "#bd9277"], .25, .78)
+    g.shades("col0", "t1", ["#5a4236", "#745244", "#876252", "#977665", "#a78f7e"], .25, .78)
     g.grey("cav", "height", .15, .55, .38, 1)
     g.mix("col1", "col0", "cav", 1, MULT)
     g.fbm("lich_n", 11, it=7, p=.7)
@@ -220,7 +242,7 @@ def env_plaster(g):
     g.grey("rub_h", "rub", 0, 1, .05, .45)
     g.mix("height", "h1", "rub_h", 1, NORMAL, "loss")
     g.mix("t0", "relief", "fine", .25)
-    g.shades("col0", "t0", ["#a8926f", "#c3b08c", "#d5c6a5", "#e0d5ba"], .28, .72)
+    g.shades("col0", "t0", ["#978a72", "#aa9d84", "#b8ac94", "#c5bba6"], .28, .72)
     g.fbm("streak_n", 16, 2, it=6, p=.62)
     g.ramp("streak", "streak_n", [(.50, 0), (.75, 1)])
     g.add("streak_c", "uniform", color=dict(type="Color", r=.40, g=.34, b=.25, a=1))
@@ -255,7 +277,7 @@ def env_planks(g):
     g.mix("height", "h2", "board", 1, MULT)
     g.mix("t0", "ring", "grain", .40)
     g.mix("t1", "t0", "bid", .30)
-    g.shades("col0", "t1", ["#3a2d22", "#5a4836", "#77644f", "#90806a", "#a89a86"], .25, .75)
+    g.shades("col0", "t1", ["#40362c", "#5b4e41", "#746759", "#8a7e70", "#9f9587"], .25, .75)
     g.grey("cav", "height", .05, .45, .28, 1)
     g.mix("albedo", "col0", "cav", 1, MULT)
     g.grey("rough", "t1", .25, .75, .93, .74)
@@ -282,7 +304,7 @@ def env_bark(g):
     g.fbm("tone_n", 6, 4, it=6, p=.6)
     g.mix("t0", "tone_n", "fine", .35)
     g.mix("t1", "t0", "height", .35)
-    g.shades("col0", "t1", ["#241c16", "#41332a", "#5f4e42", "#7c6b5e", "#978a7d"], .22, .72)
+    g.shades("col0", "t1", ["#2b2622", "#443b34", "#5c524a", "#756b62", "#8d857b"], .22, .72)
     g.grey("cav", "height", .08, .45, .35, 1)
     g.mix("albedo", "col0", "cav", .9, MULT)
     g.grey("rough", "height", 0, .7, .97, .84)
@@ -308,7 +330,7 @@ def env_moss(g):
     g.mix("h1", "h0", "blades", .40)
     g.mix("height", "h1", "fuzz", .25)
     g.mix("t0", "height", "clump", .35)
-    g.shades("col0", "t0", ["#20251a", "#323a24", "#444e2f", "#586038", "#737350"], .28, .72)
+    g.shades("col0", "t0", ["#23271c", "#333927", "#434a31", "#54593c", "#6c6a4e"], .28, .72)
     g.fbm("dry_n", 6, it=6, p=.66)
     g.ramp("dry", "dry_n", [(.50, 0), (.70, 1)])
     g.add("dry_c", "uniform", color=dict(type="Color", r=.47, g=.42, b=.25, a=1))
@@ -362,14 +384,14 @@ def env_rubble(g):
     g.warp("id", "big_i", "relief", .035)
     g.mix("t0", "relief", "fine", .40)
     g.mix("t1", "t0", "id", .40)
-    g.shades("st_c", "t1", ["#7d705b", "#9c8e75", "#b7aa8f", "#cdc1a8"], .25, .75)
-    g.shades("mo_c", "fine", ["#5c5140", "#85785f", "#a0937a"], .25, .75)
+    g.shades("st_c", "t1", ["#766d5f", "#8c8273", "#a0968500"[:7], "#b4ab9b"], .25, .75)
+    g.shades("mo_c", "fine", ["#665d50", "#7f7566", "#948a78"], .25, .75)
     g.grey("st_m", "s0", .16, .32)
     g.mix("c0", "mo_c", "st_c", 1, NORMAL, "st_m")
     g.grey("cav", "height", .03, .35, .40, 1)
     g.mix("albedo", "c0", "cav", .9, MULT)
     g.grey("rough", "t1", .3, .7, .95, .80)
-    g.done("albedo", "rough", "height", .80, (.04, .35, .40))
+    g.done("albedo", "rough", "height", .70, (.04, .35, .40))
 
 
 RECIPES = {f.__name__: f for f in (env_cliff, env_limestone, env_ashlar, env_rooftile, env_plaster, env_planks,
@@ -379,5 +401,6 @@ if __name__ == "__main__":
     for n in sys.argv[1:] or RECIPES:
         g = Env()
         RECIPES[n](g)
+        g.buffers()
         g.save(n)
         print(n, len(g.nodes), "nodes", os.path.getsize(os.path.join(OUT, n + ".ptex")), "bytes")

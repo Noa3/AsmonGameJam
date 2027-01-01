@@ -22,7 +22,7 @@ uniform vec3 dirt_color : source_color = vec3(0.29, 0.255, 0.205);
 /// Dark splash zone just above the origin of the model, in metres. 0 = off.
 uniform float foot_height : hint_range(0.0, 4.0) = 0.7;
 /// Light and dark patches over many metres, hides the tiling.
-uniform float macro_strength : hint_range(0.0, 1.0) = 0.55;
+uniform float macro_strength : hint_range(0.0, 1.0) = 0.65;
 /// Smoke and ash. Mission 2 uses 0.7 for its gorge.
 uniform float soot : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 soot_color : source_color = vec3(0.075, 0.068, 0.064);
@@ -30,6 +30,8 @@ uniform vec3 soot_color : source_color = vec3(0.075, 0.068, 0.064);
 uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 /// World height of a water line: stones below it are wet.
 uniform float water_line = -1000.0;
+/// Dark run-off marks on steep faces.
+uniform float streak_strength : hint_range(0.0, 1.0) = 0.65;
 uniform vec3 global_tint : source_color = vec3(1.0);
 
 varying flat int surf;
@@ -83,6 +85,24 @@ Layer sample_tri(float id, vec3 p, vec3 dx, vec3 dy, vec3 n) {
 	return l;
 }
 
+// Colour only, for the second and larger scale.
+vec4 sample_col(float id, vec3 p, vec3 dx, vec3 dy, vec3 n) {
+	vec3 w = pow(abs(n), vec3(5.0));
+	w = max(w / (w.x + w.y + w.z) - 0.12, 0.0);
+	w /= w.x + w.y + w.z;
+	vec4 c = vec4(0.0);
+	if (w.x > 0.0) {
+		c += textureGrad(env_albedo, vec3(p.z, -p.y, id), vec2(dx.z, -dx.y), vec2(dy.z, -dy.y)) * w.x;
+	}
+	if (w.y > 0.0) {
+		c += textureGrad(env_albedo, vec3(p.zx, id), dx.zx, dy.zx) * w.y;
+	}
+	if (w.z > 0.0) {
+		c += textureGrad(env_albedo, vec3(p.x, -p.y, id), vec2(dx.x, -dx.y), vec2(dy.x, -dy.y)) * w.z;
+	}
+	return c;
+}
+
 void fragment() {
 	int id = clamp(surf, 0, ENV_COUNT - 1);
 	vec4 map = EMAP[id];
@@ -110,6 +130,11 @@ void fragment() {
 			// every stone shows another part of the texture
 			vec3 off = vec3(piece * 7.31, piece * 3.77, piece * 5.13) * step(0.101, phys.w);
 			l = sample_tri(map.x, o_pos * map.z + off, dpx * map.z, dpy * map.z, n);
+			if (EGROW[id].z > 0.0) {
+				float k = map.z * 0.233;
+				vec4 wide = sample_col(map.x, o_pos * k + 0.5, dpx * k, dpy * k, n);
+				l.col = mix(l.col, wide, EGROW[id].z * vec4(1.0, 1.0, 1.0, 0.4));
+			}
 		} else {
 			vec2 uv = vec2(UV.x, -UV.y) * map.z;
 			uv.y += piece * 7.31 * step(0.11, phys.w);
@@ -130,16 +155,24 @@ void fragment() {
 	vec3 col = mix(l.col.rgb * tint.rgb, tint.rgb * (0.45 + 1.5 * dot(l.col.rgb, vec3(0.30, 0.55, 0.15))), tint.a);
 	col *= 1.0 + (piece - 0.5) * phys.w;
 	col *= mix(vec3(1.0), mix(vec3(0.95, 0.99, 1.04), vec3(1.05, 1.0, 0.92), fract(piece * 7.7)), min(phys.w * 1.6, 1.0));
-	col *= mix(1.0, mix(0.66, 1.28, big * 0.6 + mid * 0.4), macro_strength * (1.0 - 0.6 * phys.y));
+	col *= mix(1.0, mix(0.72, 1.24, big * 0.6 + mid * 0.4), macro_strength * (1.0 - 0.6 * phys.y));
 	float rough = clamp(l.orm.y + phys.x, 0.05, 1.0);
 
 	// worn, lighter ridges, broken up by the height of the texture
 	float worn = edge * phys.z * smoothstep(0.15, 0.65, h + mid * 0.25);
-	col = mix(col, min(col * 1.55 + 0.02, vec3(0.80)), worn * 0.62);
+	col = mix(col, min(col * 1.30 + 0.012, vec3(0.62)), worn * 0.60);
 	rough = mix(rough, mix(0.90, 0.34, phys.y), worn * 0.5);
 
-	// run-off streaks and grime below ledges
-	col *= 1.0 - 0.30 * cavity * mid;
+	// water runs down steep faces: dark algae streaks, a little lighter lime between them
+	if (has_env) {
+		vec2 su = abs(wn0.x) > abs(wn0.z) ? w_pos.zy : w_pos.xy;
+		float run = texture(env_albedo, vec3(su * vec2(0.62, 0.030) + 0.17, LAYER_MOSS)).a;
+		float steep = 1.0 - smoothstep(0.35, 0.75, abs(wn0.y));
+		float streak = smoothstep(0.47, 0.66, run + (mid - 0.5) * 0.14) * steep * streak_strength * (1.0 - phys.y);
+		col = mix(col, col * vec3(0.66, 0.67, 0.67), streak);
+		rough = mix(rough, rough * 0.90, streak);
+	}
+	col *= 1.0 - 0.22 * cavity * mid;
 
 	vec3 bumped = normalize(n + l.bump * map.w);
 	vec3 wn = ax_x * bumped.x + ax_y * bumped.y + ax_z * bumped.z;
@@ -155,15 +188,18 @@ void fragment() {
 
 	// moss and grass settle where water and earth stay
 	float up = smoothstep(0.18, 0.92, wn.y * 0.65 + wn0.y * 0.35);
-	float want = up * 0.86 + cavity * 0.38 * smoothstep(-0.35, 0.35, wn0.y) + foot * 0.20 + (big - 0.5) * 0.50 + (mid - 0.5) * 0.55;
+	float want = up * 0.84 + cavity * 0.30 * smoothstep(0.10, 0.55, wn.y) + foot * 0.10 + (big - 0.5) * 0.50 + (mid - 0.5) * 0.55;
+	want += flat_top * 0.14;
 	float moss = want * grow.x - (1.0 - moss_amount * (1.0 - soot * 0.9)) * 0.95 + 0.06;
-	moss = smoothstep(0.0, 0.26, moss + (0.5 - h) * 0.34) * step(0.001, moss_amount);
+	moss = smoothstep(0.0, 0.34, moss + (0.5 - h) * 0.50) * step(0.001, moss_amount);
 	if (has_env && moss > 0.003) {
-		vec2 mp = w_pos.xz / SIZE_MOSS + w_pos.y * 0.13;
+		vec2 mp = w_pos.xz / (SIZE_MOSS * 0.62) + w_pos.y * 0.13;
 		vec4 mc = texture(env_albedo, vec3(mp, LAYER_MOSS));
 		vec2 mn = texture(env_normal, vec3(mp, LAYER_MOSS)).xy * 2.0 - 1.0;
-		moss = clamp(smoothstep(0.0, 0.55, moss * 1.25 - 0.30 + mc.a * 0.45), 0.0, 1.0);
-		col = mix(col, mc.rgb * moss_tint * mix(0.75, 1.2, mid), moss);
+		moss = smoothstep(0.0, 0.95, moss * 1.60 - 0.66 + mc.a * 0.85);
+		vec3 mossy = mc.rgb * moss_tint * mix(0.72, 1.12, mid);
+		mossy = mix(mossy, dirt_color * 0.8, 0.25 * smoothstep(0.35, 0.8, big)); // dry, earthy patches
+		col = mix(col, mossy, moss * 0.94);
 		rough = mix(rough, 0.95, moss);
 		metal *= 1.0 - moss;
 		vec3 m_n = normalize(wn0 + vec3(mn.x, 0.0, -mn.y) * 0.9);

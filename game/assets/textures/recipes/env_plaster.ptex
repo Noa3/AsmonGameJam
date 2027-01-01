@@ -7,13 +7,13 @@
 			"to_port": 0
 		},
 		{
-			"from": "crack0",
+			"from": "crack0_buf",
 			"from_port": 0,
 			"to": "crack",
 			"to_port": 0
 		},
 		{
-			"from": "relief",
+			"from": "relief_buf",
 			"from_port": 0,
 			"to": "crack",
 			"to_port": 1
@@ -37,13 +37,13 @@
 			"to_port": 0
 		},
 		{
-			"from": "rub_i",
+			"from": "rub_i_buf",
 			"from_port": 0,
 			"to": "rub_p",
 			"to_port": 0
 		},
 		{
-			"from": "rub_i",
+			"from": "rub_i_buf",
 			"from_port": 0,
 			"to": "rub_s",
 			"to_port": 0
@@ -73,25 +73,25 @@
 			"to_port": 1
 		},
 		{
-			"from": "rub_x",
+			"from": "rub_x_buf",
 			"from_port": 0,
 			"to": "rub",
 			"to_port": 0
 		},
 		{
-			"from": "relief",
+			"from": "relief_buf",
 			"from_port": 0,
 			"to": "rub",
 			"to_port": 1
 		},
 		{
-			"from": "relief",
+			"from": "relief_buf",
 			"from_port": 0,
 			"to": "trowel",
 			"to_port": 0
 		},
 		{
-			"from": "fine",
+			"from": "fine_buf",
 			"from_port": 0,
 			"to": "h0",
 			"to_port": 0
@@ -109,7 +109,7 @@
 			"to_port": 0
 		},
 		{
-			"from": "crack_g",
+			"from": "crack_g_buf",
 			"from_port": 0,
 			"to": "h1",
 			"to_port": 0
@@ -121,7 +121,7 @@
 			"to_port": 1
 		},
 		{
-			"from": "rub",
+			"from": "rub_buf",
 			"from_port": 0,
 			"to": "rub_h",
 			"to_port": 0
@@ -139,25 +139,25 @@
 			"to_port": 1
 		},
 		{
-			"from": "loss",
+			"from": "loss_buf",
 			"from_port": 0,
 			"to": "height",
 			"to_port": 2
 		},
 		{
-			"from": "fine",
+			"from": "fine_buf",
 			"from_port": 0,
 			"to": "t0",
 			"to_port": 0
 		},
 		{
-			"from": "relief",
+			"from": "relief_buf",
 			"from_port": 0,
 			"to": "t0",
 			"to_port": 1
 		},
 		{
-			"from": "t0",
+			"from": "t0_buf",
 			"from_port": 0,
 			"to": "col0",
 			"to_port": 0
@@ -187,7 +187,7 @@
 			"to_port": 2
 		},
 		{
-			"from": "crack_g",
+			"from": "crack_g_buf",
 			"from_port": 0,
 			"to": "col2",
 			"to_port": 0
@@ -199,7 +199,7 @@
 			"to_port": 1
 		},
 		{
-			"from": "rub",
+			"from": "rub_buf",
 			"from_port": 0,
 			"to": "rub_c",
 			"to_port": 0
@@ -217,13 +217,13 @@
 			"to_port": 1
 		},
 		{
-			"from": "loss",
+			"from": "loss_buf",
 			"from_port": 0,
 			"to": "albedo",
 			"to_port": 2
 		},
 		{
-			"from": "t0",
+			"from": "t0_buf",
 			"from_port": 0,
 			"to": "rough",
 			"to_port": 0
@@ -235,19 +235,19 @@
 			"to_port": 0
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "height_d",
 			"to_port": 1
 		},
 		{
-			"from": "height",
+			"from": "height_buf",
 			"from_port": 0,
 			"to": "ao_out",
 			"to_port": 0
 		},
 		{
-			"from": "height_d",
+			"from": "height_d_buf",
 			"from_port": 0,
 			"to": "normal_out",
 			"to_port": 0
@@ -283,10 +283,76 @@
 			"to_port": 5
 		},
 		{
-			"from": "height_d",
+			"from": "height_d_buf",
 			"from_port": 0,
 			"to": "Material",
 			"to_port": 7
+		},
+		{
+			"from": "relief",
+			"from_port": 0,
+			"to": "relief_buf",
+			"to_port": 0
+		},
+		{
+			"from": "fine",
+			"from_port": 0,
+			"to": "fine_buf",
+			"to_port": 0
+		},
+		{
+			"from": "crack0",
+			"from_port": 0,
+			"to": "crack0_buf",
+			"to_port": 0
+		},
+		{
+			"from": "loss",
+			"from_port": 0,
+			"to": "loss_buf",
+			"to_port": 0
+		},
+		{
+			"from": "rub_i",
+			"from_port": 0,
+			"to": "rub_i_buf",
+			"to_port": 0
+		},
+		{
+			"from": "rub_x",
+			"from_port": 0,
+			"to": "rub_x_buf",
+			"to_port": 0
+		},
+		{
+			"from": "rub",
+			"from_port": 0,
+			"to": "rub_buf",
+			"to_port": 0
+		},
+		{
+			"from": "crack_g",
+			"from_port": 0,
+			"to": "crack_g_buf",
+			"to_port": 0
+		},
+		{
+			"from": "height",
+			"from_port": 0,
+			"to": "height_buf",
+			"to_port": 0
+		},
+		{
+			"from": "t0",
+			"from_port": 0,
+			"to": "t0_buf",
+			"to_port": 0
+		},
+		{
+			"from": "height_d",
+			"from_port": 0,
+			"to": "height_d_buf",
+			"to_port": 0
 		}
 	],
 	"label": "Graph",
@@ -377,7 +443,7 @@
 		{
 			"name": "crack",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 0
 			},
 			"parameters": {
@@ -493,7 +559,7 @@
 		{
 			"name": "rub_p",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 150
 			},
 			"parameters": {
@@ -523,7 +589,7 @@
 		{
 			"name": "rub_s",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 300
 			},
 			"parameters": {
@@ -553,7 +619,7 @@
 		{
 			"name": "rub_sz",
 			"node_position": {
-				"x": 780,
+				"x": 1040,
 				"y": 0
 			},
 			"parameters": {
@@ -565,7 +631,7 @@
 		{
 			"name": "rub_x",
 			"node_position": {
-				"x": 1040,
+				"x": 1300,
 				"y": 0
 			},
 			"parameters": {
@@ -577,7 +643,7 @@
 		{
 			"name": "rub",
 			"node_position": {
-				"x": 1300,
+				"x": 1820,
 				"y": 0
 			},
 			"parameters": {
@@ -590,8 +656,8 @@
 		{
 			"name": "trowel",
 			"node_position": {
-				"x": 260,
-				"y": 600
+				"x": 520,
+				"y": 0
 			},
 			"parameters": {
 				"gradient": {
@@ -620,7 +686,7 @@
 		{
 			"name": "h0",
 			"node_position": {
-				"x": 520,
+				"x": 780,
 				"y": 450
 			},
 			"parameters": {
@@ -632,7 +698,7 @@
 		{
 			"name": "crack_g",
 			"node_position": {
-				"x": 780,
+				"x": 1040,
 				"y": 150
 			},
 			"parameters": {
@@ -662,8 +728,8 @@
 		{
 			"name": "h1",
 			"node_position": {
-				"x": 1040,
-				"y": 150
+				"x": 1560,
+				"y": 0
 			},
 			"parameters": {
 				"amount": 1,
@@ -674,7 +740,7 @@
 		{
 			"name": "rub_h",
 			"node_position": {
-				"x": 1560,
+				"x": 2340,
 				"y": 0
 			},
 			"parameters": {
@@ -704,7 +770,7 @@
 		{
 			"name": "height",
 			"node_position": {
-				"x": 1820,
+				"x": 2600,
 				"y": 0
 			},
 			"parameters": {
@@ -716,8 +782,8 @@
 		{
 			"name": "t0",
 			"node_position": {
-				"x": 260,
-				"y": 750
+				"x": 520,
+				"y": 150
 			},
 			"parameters": {
 				"amount": 0.25,
@@ -728,8 +794,8 @@
 		{
 			"name": "col0",
 			"node_position": {
-				"x": 520,
-				"y": 600
+				"x": 1040,
+				"y": 300
 			},
 			"parameters": {
 				"gradient": {
@@ -737,31 +803,31 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.43529411764705883,
-							"g": 0.5725490196078431,
+							"b": 0.4470588235294118,
+							"g": 0.5411764705882353,
 							"pos": 0.28,
-							"r": 0.6588235294117647
+							"r": 0.592156862745098
 						},
 						{
 							"a": 1,
-							"b": 0.5490196078431373,
-							"g": 0.6901960784313725,
+							"b": 0.5176470588235295,
+							"g": 0.615686274509804,
 							"pos": 0.42666666666666664,
-							"r": 0.7647058823529411
+							"r": 0.6666666666666666
 						},
 						{
 							"a": 1,
-							"b": 0.6470588235294118,
-							"g": 0.7764705882352941,
+							"b": 0.5803921568627451,
+							"g": 0.6745098039215687,
 							"pos": 0.5733333333333333,
-							"r": 0.8352941176470589
+							"r": 0.7215686274509804
 						},
 						{
 							"a": 1,
-							"b": 0.7294117647058823,
-							"g": 0.8352941176470589,
+							"b": 0.6509803921568628,
+							"g": 0.7333333333333333,
 							"pos": 0.72,
-							"r": 0.8784313725490196
+							"r": 0.7725490196078432
 						}
 					],
 					"type": "Gradient"
@@ -789,7 +855,7 @@
 			"name": "streak",
 			"node_position": {
 				"x": 260,
-				"y": 900
+				"y": 600
 			},
 			"parameters": {
 				"gradient": {
@@ -835,8 +901,8 @@
 		{
 			"name": "col1",
 			"node_position": {
-				"x": 780,
-				"y": 300
+				"x": 1300,
+				"y": 150
 			},
 			"parameters": {
 				"amount": 0.45,
@@ -847,8 +913,8 @@
 		{
 			"name": "col2",
 			"node_position": {
-				"x": 1040,
-				"y": 300
+				"x": 1560,
+				"y": 150
 			},
 			"parameters": {
 				"amount": 0.7,
@@ -859,7 +925,7 @@
 		{
 			"name": "rub_c",
 			"node_position": {
-				"x": 1560,
+				"x": 2340,
 				"y": 150
 			},
 			"parameters": {
@@ -896,7 +962,7 @@
 		{
 			"name": "albedo",
 			"node_position": {
-				"x": 1820,
+				"x": 2600,
 				"y": 150
 			},
 			"parameters": {
@@ -908,8 +974,8 @@
 		{
 			"name": "rough",
 			"node_position": {
-				"x": 520,
-				"y": 750
+				"x": 1040,
+				"y": 450
 			},
 			"parameters": {
 				"gradient": {
@@ -954,7 +1020,7 @@
 		{
 			"name": "height_d",
 			"node_position": {
-				"x": 2080,
+				"x": 3120,
 				"y": 0
 			},
 			"parameters": {
@@ -966,7 +1032,7 @@
 		{
 			"name": "ao_out",
 			"node_position": {
-				"x": 2080,
+				"x": 3120,
 				"y": 150
 			},
 			"parameters": {
@@ -996,7 +1062,7 @@
 		{
 			"name": "normal_out",
 			"node_position": {
-				"x": 2340,
+				"x": 3640,
 				"y": 0
 			},
 			"parameters": {
@@ -1022,7 +1088,7 @@
 			"export_paths": {},
 			"name": "Material",
 			"node_position": {
-				"x": 2600,
+				"x": 3900,
 				"y": 0
 			},
 			"parameters": {
@@ -1043,6 +1109,138 @@
 				"sss": 0
 			},
 			"type": "material"
+		},
+		{
+			"name": "relief_buf",
+			"node_position": {
+				"x": 260,
+				"y": 750
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "fine_buf",
+			"node_position": {
+				"x": 260,
+				"y": 900
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "crack0_buf",
+			"node_position": {
+				"x": 520,
+				"y": 300
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "loss_buf",
+			"node_position": {
+				"x": 520,
+				"y": 450
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "rub_i_buf",
+			"node_position": {
+				"x": 520,
+				"y": 600
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "rub_x_buf",
+			"node_position": {
+				"x": 1560,
+				"y": 300
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "rub_buf",
+			"node_position": {
+				"x": 2080,
+				"y": 0
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "crack_g_buf",
+			"node_position": {
+				"x": 1300,
+				"y": 300
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "height_buf",
+			"node_position": {
+				"x": 2860,
+				"y": 0
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "t0_buf",
+			"node_position": {
+				"x": 780,
+				"y": 600
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
+		},
+		{
+			"name": "height_d_buf",
+			"node_position": {
+				"x": 3380,
+				"y": 0
+			},
+			"parameters": {
+				"lod": 0,
+				"size": 10
+			},
+			"type": "buffer"
 		}
 	],
 	"parameters": {},

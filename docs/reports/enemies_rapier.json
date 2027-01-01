@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/models/enemies/blue_rapier.glb",
-  "bytes": 16960344,
-  "tris": 129804,
-  "verts": 237312,
+  "bytes": 17088432,
+  "tris": 130684,
+  "verts": 239118,
   "surfaces": 12,
   "images": 0,
   "bones": [
@@ -196,8 +196,8 @@
   "parts": {
    "torso": 19200,
    "head": 9822,
-   "arm_l": 8660,
-   "arm_r": 8660,
+   "arm_l": 9100,
+   "arm_r": 9100,
    "leg_l": 8216,
    "leg_r": 8216,
    "coat": 12684,
@@ -211,9 +211,9 @@
  },
  {
   "file": "game/assets/models/enemies/blue_rapier_weapon.glb",
-  "bytes": 411584,
+  "bytes": 405536,
   "tris": 4336,
-  "verts": 8000,
+  "verts": 7874,
   "surfaces": 1,
   "images": 0,
   "bones": [],

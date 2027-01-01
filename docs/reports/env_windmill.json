@@ -1,0 +1,33 @@
+[
+ {
+  "file": "game/assets/models/env/windmill.glb",
+  "bytes": 949580,
+  "tris": 11612,
+  "verts": 18275,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.866,
+   14.774,
+   15.395
+  ],
+  "min": [
+   -5.692,
+   -0.501,
+   -5.445
+  ],
+  "max": [
+   5.173,
+   14.273,
+   9.95
+  ],
+  "used_bones": [],
+  "budget": 12000,
+  "parts": {
+   "windmill": 10312,
+   "sails": 1300
+  },
+  "flags": []
+ }
+]

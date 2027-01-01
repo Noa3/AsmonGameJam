@@ -1,16 +1,18 @@
 ---
 title: AEGIS – Modellliste für die 3D-Produktion
-version: 1.3 (Grundlage: GDD v0.3 und docs/MISSIONS.md, 2027-01-01)
+version: 1.5 (Grundlage: GDD v0.3 und docs/MISSIONS.md, 2027-01-01)
 ---
 
 # AEGIS – The Thirteenth Strike: 3D-Modellliste
 
-> ## 🆕 Änderungen in v1.2 und v1.3 (gegenüber v1.0)
+> ## 🆕 Änderungen in v1.2 bis v1.5 (gegenüber v1.0)
 > Wer v1.0 schon hat: **Neu oder geändert ist nur Folgendes** (alles ist in der CSV in den Spalten `version` und `aenderung` markiert).
 > 1. **Das Spiel hat jetzt 3 Missionen** (Tal des Schwertes, Die Messingschmiede, Der dreizehnte Schlag). Neue Modelle dafür: Abschnitt **12**.
 > 2. **Cineastische Bosskämpfe:** Bosse sind in Nahaufnahme zu sehen. Darum höhere Qualität, Abschnitt **12.3**. Geändert: Eisen-Paladin (90k), Crimson Claw und Blue Rapier (80k, jetzt **P0**, Bosse von Mission 3).
 > 4. **Keine Rücken-Tanks mehr** an Klinge, Falke und Bastion (Abschnitt **4.4a**). Die Referenzbilder zeigen sie noch, in diesem Punkt gelten sie **nicht**.
 > 3. **Look der Spieler-Mechs:** metallisches Elfenbein mit Gold, vom Spieler umfärbbar (Abschnitt **4.7a**, Maskentextur `_mask.png`).
+> 5. **Sichtbarer Schaden an allen Mech-Teilen und Reparatur-Gel zum Mitnehmen** (v1.4): Abschnitt **4.7b**. Betrifft jedes Spieler-Mech-Teil (Innenhülle + Schadens-Textur) und 3 neue Modelle.
+> 6. **Boss-Belohnungs-Aufsätze** (v1.5): nach jedem Boss wählt der Spieler eins von zwei Mech-Teilen mit Sonderfähigkeit. Umsetzung als **6 kleine goldene Aufsatzstücke** auf den normalen Teilen (Abschnitt **4.7c**). Die Fähigkeiten sind **vorläufig**.
 > Unverändert bleiben alle übrigen Einträge und die Regeln aus den Abschnitten 1–11.
 
 **Für wen:** den Agenten, der die 3D-Modelle baut. Du kennst das Projekt nicht, deshalb steht hier alles, was du brauchst. Die Liste ist aus dem Game Design Document (`GDD.md`, v0.3) und den Referenzbildern in `art/` abgeleitet. Wo das GDD etwas offen lässt, steht **(Annahme)**. Solche Punkte sind nicht bestätigt: im Zweifel erst kurz mit Noa klären oder eine Skizze zur Wahl vorlegen.
@@ -142,6 +144,58 @@ Der Look der drei Spieler-Mechs ist **metallisches Elfenbein mit Gold** (Verglei
 
 Rarität (Grau/Blau/Gold) bleibt ein zusätzlicher Effekt (Kristall-Glühen, Filigran) und wirkt nicht auf die Spielerfarben.
 
+### 4.7b 🆕 Schaden und Reparatur (Entscheidung Noa, 2027-01-01, v1.4)
+
+Jedes Mech-Teil kann **einzeln sichtbar beschädigt** werden (ein zerschossener Arm sieht anders aus als ein heiler Torso) und der Spieler kann es unterwegs mit einem mitgenommenen **Reparatur-Gel** (Name offen, Arbeitstitel) **begrenzt wieder reparieren**. Wie viel Schaden was bewirkt, klärt die Spielentwicklung, du lieferst nur das Aussehen.
+
+**Weg mit wenig Modellieraufwand: Schaden kommt aus Textur und Shader, nicht aus Schadens-Meshes.** Es werden **keine** zweiten Mesh-Versionen pro Teil gebaut und **keine** Shape Keys verwendet. Pro Teil brauchst du nur:
+
+1. **Schadens-Textur `_wear.png`** (ersetzt die alte einkanalige Wear-Maske, jetzt **RGB, 512 × 512, BC7**):
+   - **R = Abnutzung** (Kratzer, Rußflecken, abgeplatzte Farbe, blankes Metall)
+   - **G = Dellen und Risse** (Tiefe, der Shader mischt damit Normalen und verschiebt Details leicht)
+   - **B = aufgerissene Stellen** (dort wird die Panzerung „weggeschnitten“ und darunter die Innenhülle sichtbar)
+   Die Maske ist **für jede Stelle schon vorgemalt** und wird vom Schadensstand des Teils (0 bis 1) aufgedeckt. Sie ist so angelegt, dass die Schäden zuerst an den exponierten Kanten und Außenflächen erscheinen und erst später an geschützten Stellen.
+2. **Innenhülle („Innenleben“)** pro Teil: eine **einfache, verkleinerte Unterschale** (Rohre, Kolben, dunkle Mechanik, Kabel) direkt unter der Panzerung, **im selben Mesh und im selben Material** (UVs in einem reservierten Streifen der Textur, z. B. unten links 64 × 64 oder 128 × 128, neutral dunkles Metall). So kostet sie **keinen zusätzlichen Draw Call**. Sie zählt zum Dreiecksbudget des Teils, **höchstens ca. 10 %** davon.
+3. **Lose Plattenstücke:** pro Mech-Klasse **4–6 Panzerplatten-Splitter** (`MECH-<KLASSE>-PLATES`), die bei starkem Schaden abfallen oder wegfliegen. Sie werden von **allen Teilen der Klasse gemeinsam genutzt**, nicht pro Teil.
+
+**Damit Umfärben und gemischte Teile weiter gehen:**
+- Die Schadens-Textur ist **unabhängig** von der Farbmaske `_mask.png` (4.7a). Beschädigte Stellen zeigen **blankes Metall** (Farbe nicht aus der Maske), die Spielerfarbe bleibt also auf dem Rest der Fläche korrekt.
+- **Aufgerissene Stellen (Kanal B) dürfen nie im Anschlussring liegen** (mindestens die 2 Ringe um jeden Anschluss, siehe 4.2), damit Teile verschiedener Varianten nahtlos zusammenpassen.
+- Jedes Teil führt seinen **eigenen Schadensstand**, die Teile eines Mechs können verschieden beschädigt sein. Alle Teile einer Klasse müssen dieselben Kanäle gleich belegen (R/G/B wie oben), sonst stimmt die Darstellung bei gemischten Teilen nicht.
+- **Nahaufnahme:** G und B sind so zu malen, dass sie auch in der Kamera aus wenigen Metern gut aussehen (Kanten mit Ausbrüchen, Funkenkontakte, gerissene Bleche). Die Innenhülle muss deshalb glaubwürdig aussehen und nicht nur dunkel sein.
+- Der **Kristall** in der Brust wird **nie** aufgerissen, er leuchtet bei Schaden höchstens flackernd (Shader).
+
+**Reparatur-Gel** (Arbeitstitel, Name offen): kleine Modelle zum Mitnehmen, siehe Tabelle unten. Das **Auftragen** (Gel überzieht das Teil, Risse schließen sich) ist ein **Shader-Effekt**, kein Modell.
+
+### 4.7c 🆕 Boss-Belohnungen: goldene Aufsatzstücke (v1.5, vorläufig)
+
+Nach jedem Boss wählt der Spieler **eins von zwei** Mech-Teilen mit besonderer Fähigkeit; das Teil wird sofort am Mech ausgerüstet und ist sichtbar. Damit nicht 18 neue Teile (6 × 3 Klassen) nötig sind, ist jedes Belohnungsteil das **normale Teil dieses Slots plus ein kleines goldenes Aufsatzstück („Trophäe“)**, gezeigt mit Gold-Rarität. Du baust also **6 Aufsatzstücke** (`TRO-*`), **nicht** 18 Teile. Die Fähigkeiten und Paarungen sind **vorläufig**, Noa hat sie noch nicht bestätigt. Nur die Formen sind hier gefragt.
+
+| Boss | Option A | Slot | Option B | Slot |
+|---|---|---|---|---|
+| Mission 1: Eisen-Paladin | **Hammerschlag** | rechtes Bein | **Aufwind** | linkes Bein |
+| Mission 2: Schmiede-Koloss | **Glutklinge** | rechter Arm | **Kesseldruck** | Torso |
+| Mission 3: Crimson Claw und Blue Rapier | **Letzter Funke** | linke Schulter | **Klingentanz** | linker Arm |
+
+**Formvorschläge (Annahme, Details dürfen abweichen, wenn sie besser erkennbar sind):**
+
+| ID | Fähigkeit | Sitz | Form |
+|---|---|---|---|
+| `TRO-HAMMERSCHLAG` | Landeschockwelle | rechtes Schienbein, Außenseite | Schienbeinplatte mit Amboss-/Hammerkopf-Emblem und Stoßringen |
+| `TRO-AUFWIND` | Start ohne THRUST-Kosten | linke Wade, Außenseite | Flügelartige Goldfedern/-finnen, nach oben geschwungen, kleine Lüftungsschlitze |
+| `TRO-GLUTKLINGE` | Schwere Angriffe entzünden | rechter Unterarm, Außenseite | Armschiene mit kurzer Klingenfinne und **glühenden Glutschlitzen** (fest orange emissiv) |
+| `TRO-KESSELDRUCK` | THRUST lädt beim Gleiten | Torso **vorn, auf dem Bauch unter der Kristall-Raute** | **Flache Druckplatte** mit rundem Manometer und Ventil, kurze Rohranschlüsse. **Kein Zylinder, kein Tank, nichts Rückenartiges** (Rücken-Tanks sind gestrichen, 4.4a), flach und nicht höher als ca. 10 % der Torsotiefe, nicht über Schulterhöhe |
+| `TRO-FUNKE` | Einmal pro Mission überleben | linke Schulter, **Vorderseite der Schulterplatte** | Goldener Funken-/Sternkamm mit eingefasstem **türkisem Kristall-Splitter** (emissiv) |
+| `TRO-KLINGENTANZ` | Perfekte Parade bringt Vorteile | linker **Oberarm**, Außenseite | Goldband mit **Fächer aus 3 geschwungenen Klingenfinnen** |
+
+**Regeln, damit sie an allen drei Mechs passen:**
+- **Ein Modell pro Aufsatz, einmal gebaut in Klinge-Größe** (Höhe 5 m, Aufsatz ca. 0,3–0,6 m). Die Engine skaliert pro Klasse mit der Mechhöhe (Falke ×1,4, Bastion ×1,8). **Nicht pro Klasse neu modellieren.**
+- **Montagefläche:** Jedes Teil der betroffenen Slots (**rechtes Bein, linkes Bein, rechter Arm, Torso, linke Schulter, linker Arm**) reserviert eine **freie, flache bis leicht gebogene Fläche** von ca. 0,25 × 0,25 m (Klinge-Maßstab) **ohne eigenes Detail**, und enthält dort ein **Empty/Bone `trophy_mount`** (an der Stelle, an der der Aufsatz sitzt, Z-Achse zeigt aus der Fläche). Das gilt für **alle** Teile des Slots: Standard und Varianten aller Klassen, sonst passt es bei gemischten Teilen nicht.
+- **Rückseite des Aufsatzes:** flacher Sockel mit Schürze (**3–5 mm überlappend**, wie bei Anschlüssen), damit er auf die verschieden geformten Flächen der drei Klassen passt. Keine Skin-Gewichte: Aufsätze sind **starr** und hängen an einem Bone (BoneAttachment).
+- **Kollisionen beachten:** Bastions Schild hält die **linke Hand**, darum sitzt Klingentanz am **Oberarm** und nicht am Unterarm. Bastions Kupferkessel auf der Schulter: Funke sitzt vorn an der Schulterplatte, der Kessel dahinter. Falkes Stoffbahnen am Schurz: Kesseldruck sitzt höher, auf dem Bauch.
+- **Material:** **ein gemeinsames Material und ein gemeinsamer Textur-Atlas** für alle sechs (1024 Albedo/Normal, 512 ORM, Emissive-Maske im Alpha). Gold ist **fest** (nicht umfärbbar, gehört nicht zur `_mask.png`), die Leuchtflächen (Glut orange, Kristall türkis) sind emissiv. **Tri-Budget je Aufsatz ≤ 2.000.**
+- Sie müssen **auf einen Blick erkennbar** sein (Streaming, Workshop-Vorschau): eigene Silhouette, kräftiges Gold.
+
 ### 4.8 Texturen pro Teil
 
 | Map | Größe | Format | Inhalt |
@@ -149,7 +203,7 @@ Rarität (Grau/Blau/Gold) bleibt ein zusätzlicher Effekt (Kristall-Glühen, Fil
 | `_albedo.png` | 1024 × 1024 | BC7 | Grundfarbe, Emissive-Maske im Alpha |
 | `_normal.png` | 1024 × 1024 | BC5 | Tangent-Space-Normal |
 | `_orm.png` | 512 × 512 | BC7 | R = AO, G = Rauheit, B = Metall |
-| `_wear.png` | 512 × 512 | BC4 | Abnutzungs-Maske |
+| `_wear.png` | 512 × 512 | **BC7, RGB** (v1.4) | R Abnutzung, G Dellen/Risse, B aufgerissene Stellen (siehe 4.7b) |
 | `_mask.png` | 512 × 512 | BC7 | Umfärb-Maske: R Primär, G Sekundär, B Tertiär (siehe 4.7a) |
 
 Außerdem Vertex-Farben mit gebackenem AO. Liefere die PNGs unkomprimiert, die Kompression macht der Godot-Import.
@@ -362,6 +416,8 @@ Slots im Dateinamen: `helm`, `torso`, `l_shoulder`, `r_shoulder`, `l_arm`, `r_ar
 - [ ] Teile einer Klasse: Anschluss-Loops identisch (mit `connector_object` geprüft)
 - [ ] Rig: Starre Gewichte, jede Vertex-Gruppe genau ein Bone, Bone-Namen aus 4.3
 - [ ] Texturen benannt und im richtigen Format (4.8)
+- [ ] Teile der Slots r/l Bein, r/l Arm, Torso, l Schulter: `trophy_mount` + freie Montagefläche (4.7c)
+- [ ] Spieler-Mechs: Innenhülle im selben Mesh/Material (≤ 10 % der Tris), `_wear.png` RGB, keine aufgerissenen Stellen am Anschlussring (4.7b)
 - [ ] Spieler-Mechs: `_mask.png` vorhanden, Albedo der Farbbereiche neutral grau, Kristall nicht in der Maske (4.7a)
 - [ ] Im Godot-Import geprüft (nicht nur in Blender)
 
@@ -445,3 +501,35 @@ Gilt zusätzlich zu Abschnitt 8. Reihenfolge nach Mission: **Mission 1 zuerst** 
 2. Crimson Claw 5 m, Blue Rapier 4 m (Höhen unbestätigt).
 3. Ob der Äther-Kern ein eigenes Gegner-Objekt ist oder Teil der Festungs-Kulisse (Annahme: eigenes Objekt).
 4. Boss-Texturen 2 × 2048 sind eine Annahme und hängen vom Speicherbudget ab.
+
+### 12.6 🆕 Nachtrag v1.4: Modelle für Schaden und Reparatur
+
+| ID | Modell | Prio | Größe | Tris LOD0 | Hinweis |
+|---|---|---|---|---|---|
+| `ITM-REPAIR` | Reparatur-Gel-Behälter (Arbeitstitel, Name offen), zum Mitnehmen | P0 | 0,4 m | 1.500 | Dose/Spritze oder Kartusche, türkis-durchscheinendes Gel, Messing/Elfenbein-Stil der Mechs; als Pickup in der Welt und als Gegenstand im Menü lesbar; Gel-Füllstand per Shader |
+| `ITM-REPAIR-EMPTY` | leerer Behälter / Verbrauchs-Stufen | P1 | 0,4 m | 1.200 | gleiche Form, leer; Variante mit Füllstandsanzeige |
+| `SHP-REPAIRSTATION` | Reparatur-Station im Hangar (Arm mit Düse) | P1 | ca. 3 m | 8.000 | Für Werkstatt und Zwischensequenzen; Düsen-Bone, Schlauch als Bone-Kette |
+| `MECH-KLINGE-PLATES` | Klinge: lose Panzerplatten-Splitter (4–6) | P1 | 0,2–0,8 m | 300 | von allen Klinge-Teilen gemeinsam genutzt |
+| `MECH-FALKE-PLATES` | Falke: lose Panzerplatten-Splitter (4–6) | P1 | 0,2–0,8 m | 300 | wie oben |
+| `MECH-BASTION-PLATES` | Bastion: lose Panzerplatten-Splitter (4–6) | P1 | 0,3–1,2 m | 400 | wie oben |
+
+**Geändert (keine neuen Zeilen):** Alle 24 Standard-Mech-Teile (`MECH-*-DEF`) und die Varianten `MECH-*-ALT1/ALT2` bekommen **Innenhülle** und **Schadens-Textur**. In der CSV steht dort „GEÄNDERT v1.4“.
+
+**Offen (Annahmen):** Name des Gels. Ob auch Waffen, Schild und Cape Schaden zeigen (Annahme: Waffen und Schild ja, nur als Textur, ohne Innenhülle; Cape reißt per Shader).
+
+### 12.7 🆕 Nachtrag v1.5: Boss-Belohnungs-Aufsätze
+
+| ID | Modell | Prio | Größe | Tris LOD0 | Hinweis |
+|---|---|---|---|---|---|
+| `TRO-HAMMERSCHLAG` | Aufsatz: Hammerschlag (r. Bein, Mission 1) | P0 | 0,3–0,6 m | 2.000 | vorläufig; Details in 4.7c |
+| `TRO-AUFWIND` | Aufsatz: Aufwind (l. Bein, Mission 1) | P0 | 0,3–0,6 m | 2.000 | vorläufig |
+| `TRO-GLUTKLINGE` | Aufsatz: Glutklinge (r. Arm, Mission 2) | P0 | 0,3–0,6 m | 2.000 | vorläufig; Glut emissiv |
+| `TRO-KESSELDRUCK` | Aufsatz: Kesseldruck (Torso, Mission 2) | P0 | 0,3–0,6 m | 2.000 | vorläufig; flach, **kein Tank** |
+| `TRO-FUNKE` | Aufsatz: Letzter Funke (l. Schulter, Mission 3) | P0 | 0,3–0,6 m | 2.000 | vorläufig; türkiser Splitter emissiv |
+| `TRO-KLINGENTANZ` | Aufsatz: Klingentanz (l. Oberarm, Mission 3) | P0 | 0,3–0,6 m | 2.000 | vorläufig |
+
+**Reihenfolge:** Für den ersten Test (nur Klinge) genügen `TRO-HAMMERSCHLAG` und `TRO-AUFWIND` plus die `trophy_mount` an Klinge-Beinen. Die anderen vier folgen mit den Missionen 2 und 3.
+
+**Geändert (keine neuen Zeilen):** Die Standard-Teile (und Varianten) von rechtem Bein, linkem Bein, rechtem Arm, Torso, linker Schulter und linkem Arm aller drei Klassen bekommen Montagefläche und `trophy_mount`. In der CSV „GEÄNDERT v1.5“.
+
+**Nicht zu modellieren:** der goldene Schubdüsen-Schweif nach dem letzten Boss (Effekt).

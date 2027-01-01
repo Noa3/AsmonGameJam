@@ -1,0 +1,488 @@
+[
+ {
+  "file": "game/assets/models/env/boulder_a.glb",
+  "bytes": 135820,
+  "tris": 2700,
+  "verts": 2460,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.012,
+   2.301,
+   2.904
+  ],
+  "min": [
+   -2.009,
+   -0.313,
+   -1.454
+  ],
+  "max": [
+   2.003,
+   1.988,
+   1.45
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/boulder_b.glb",
+  "bytes": 123556,
+  "tris": 2400,
+  "verts": 2242,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.106,
+   2.534,
+   2.503
+  ],
+  "min": [
+   -1.551,
+   -0.346,
+   -1.253
+  ],
+  "max": [
+   1.555,
+   2.188,
+   1.25
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/boulder_f.glb",
+  "bytes": 127348,
+  "tris": 2400,
+  "verts": 2321,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.201,
+   3.362,
+   2.0
+  ],
+  "min": [
+   -1.101,
+   -0.466,
+   -0.995
+  ],
+  "max": [
+   1.1,
+   2.897,
+   1.005
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/river_a.glb",
+  "bytes": 23192,
+  "tris": 700,
+  "verts": 364,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.502,
+   0.638,
+   1.103
+  ],
+  "min": [
+   -0.752,
+   -0.088,
+   -0.552
+  ],
+  "max": [
+   0.751,
+   0.55,
+   0.551
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/cliff_a.glb",
+  "bytes": 668596,
+  "tris": 9799,
+  "verts": 12672,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   26.447,
+   17.623,
+   11.214
+  ],
+  "min": [
+   -13.221,
+   -2.013,
+   -9.201
+  ],
+  "max": [
+   13.226,
+   15.611,
+   2.012
+  ],
+  "used_bones": [],
+  "budget": 10000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/cliff_c.glb",
+  "bytes": 438332,
+  "tris": 7199,
+  "verts": 8200,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   15.117,
+   11.566,
+   7.402
+  ],
+  "min": [
+   -7.559,
+   -2.004,
+   -6.201
+  ],
+  "max": [
+   7.559,
+   9.561,
+   1.201
+  ],
+  "used_bones": [],
+  "budget": 10000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/boulder_c.glb",
+  "bytes": 98708,
+  "tris": 1900,
+  "verts": 1787,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.59,
+   1.343,
+   1.905
+  ],
+  "min": [
+   -1.302,
+   -0.188,
+   -0.951
+  ],
+  "max": [
+   1.288,
+   1.155,
+   0.954
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/boulder_d.glb",
+  "bytes": 122736,
+  "tris": 2400,
+  "verts": 2225,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.512,
+   1.741,
+   2.199
+  ],
+  "min": [
+   -1.754,
+   -0.239,
+   -1.099
+  ],
+  "max": [
+   1.758,
+   1.502,
+   1.1
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/boulder_e.glb",
+  "bytes": 74400,
+  "tris": 1400,
+  "verts": 1343,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.697,
+   1.277,
+   1.393
+  ],
+  "min": [
+   -0.851,
+   -0.182,
+   -0.696
+  ],
+  "max": [
+   0.846,
+   1.095,
+   0.697
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/river_b.glb",
+  "bytes": 17364,
+  "tris": 520,
+  "verts": 265,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.0,
+   0.488,
+   0.8
+  ],
+  "min": [
+   -0.5,
+   -0.067,
+   -0.4
+  ],
+  "max": [
+   0.5,
+   0.42,
+   0.4
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/river_c.glb",
+  "bytes": 14980,
+  "tris": 420,
+  "verts": 228,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.751,
+   0.417,
+   0.5
+  ],
+  "min": [
+   -0.375,
+   -0.058,
+   -0.25
+  ],
+  "max": [
+   0.375,
+   0.359,
+   0.25
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/river_d.glb",
+  "bytes": 35936,
+  "tris": 1000,
+  "verts": 592,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.104,
+   0.929,
+   1.511
+  ],
+  "min": [
+   -1.055,
+   -0.131,
+   -0.752
+  ],
+  "max": [
+   1.049,
+   0.798,
+   0.76
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/cliff_b.glb",
+  "bytes": 659476,
+  "tris": 9799,
+  "verts": 12482,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.595,
+   22.695,
+   10.443
+  ],
+  "min": [
+   -10.301,
+   -2.011,
+   -8.202
+  ],
+  "max": [
+   10.295,
+   20.684,
+   2.241
+  ],
+  "used_bones": [],
+  "budget": 10000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/cliff_d.glb",
+  "bytes": 536056,
+  "tris": 8199,
+  "verts": 10111,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   27.648,
+   9.572,
+   8.036
+  ],
+  "min": [
+   -13.824,
+   -2.011,
+   -6.202
+  ],
+  "max": [
+   13.824,
+   7.561,
+   1.834
+  ],
+  "used_bones": [],
+  "budget": 10000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/cliff_e.glb",
+  "bytes": 410492,
+  "tris": 6999,
+  "verts": 7645,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   12.043,
+   15.534,
+   7.473
+  ],
+  "min": [
+   -6.021,
+   -2.002,
+   -6.202
+  ],
+  "max": [
+   6.023,
+   13.532,
+   1.271
+  ],
+  "used_bones": [],
+  "budget": 10000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/cliff_f.glb",
+  "bytes": 340412,
+  "tris": 5200,
+  "verts": 6410,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   18.498,
+   8.066,
+   6.562
+  ],
+  "min": [
+   -9.25,
+   -2.004,
+   -5.201
+  ],
+  "max": [
+   9.248,
+   6.062,
+   1.361
+  ],
+  "used_bones": [],
+  "budget": 10000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/scree_a.glb",
+  "bytes": 302168,
+  "tris": 2964,
+  "verts": 5893,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   11.254,
+   3.103,
+   5.456
+  ],
+  "min": [
+   -5.563,
+   -0.822,
+   -2.5
+  ],
+  "max": [
+   5.691,
+   2.281,
+   2.956
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/env/scree_b.glb",
+  "bytes": 226556,
+  "tris": 2130,
+  "verts": 4422,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   7.113,
+   2.23,
+   4.519
+  ],
+  "min": [
+   -3.5,
+   -0.815,
+   -1.871
+  ],
+  "max": [
+   3.613,
+   1.415,
+   2.648
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ }
+]

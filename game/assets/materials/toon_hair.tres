@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/toon_part.gdshader" id="1"]
+[ext_resource type="Material" path="res://assets/materials/toon_outline.tres" id="2"]
+
+[resource]
+next_pass = ExtResource("2")
+shader = ExtResource("1")
+shader_parameter/kind = 1
+shader_parameter/saturation = 1.0
+shader_parameter/shade_tint = Color(0.8, 0.68, 1, 1)
+shader_parameter/deep_tint = Color(0.6, 0.5, 0.75, 1)
+shader_parameter/edge = 0.22
+shader_parameter/softness = 0.045
+shader_parameter/fold_shift = 0.75
+shader_parameter/shade_level = 0.2
+shader_parameter/rim_strength = 0.35
+shader_parameter/ring_color = Color(0.55, 0.5, 0.9, 1)
+shader_parameter/ring_strength = 1.25

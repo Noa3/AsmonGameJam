@@ -490,8 +490,11 @@ class Build:
                               mat=mat, bevel=bevel, caps=caps)
 
     def loft(self, rings, mat="dark", bevel=0.0, caps=(True, True), closed=True, mats=None,
-             smooth=40, angle=30):
-        """Skin equal-length point rings (each counter-clockwise seen from the last ring)."""
+             smooth=40, angle=30, inward=False):
+        """Skin equal-length point rings (each counter-clockwise seen from the last ring).
+
+        A body with both caps is turned outwards by itself, mirrored rings included; inward=True keeps a room.
+        """
         n = len(rings[0])
         verts = [p for r in rings for p in r]
         faces, fm = [], []
@@ -506,6 +509,11 @@ class Build:
         if closed and caps[1]:
             faces.append([(len(rings) - 1) * n + k for k in range(n)])
             fm.append(mats[-1] if mats else mat)
+        if closed and caps[0] and caps[1] and not inward:
+            c = sum((V(p) for p in verts), V((0, 0, 0))) / len(verts)
+            q = [V(p) - c for p in verts]
+            if sum(q[f[0]].dot(q[f[i]].cross(q[f[i + 1]])) for f in faces for i in range(1, len(f) - 1)) < 0:
+                faces = [f[::-1] for f in faces]
         return self.add(verts, faces, fm, bevel=bevel, smooth=smooth, angle=angle)
 
     def tube(self, path, r, segs=8, mat="dark", caps=(True, True), squash=1.0, bevel=0.0):

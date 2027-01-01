@@ -330,7 +330,7 @@ def torus(b, R_, r, m, segs=6, n=28, mat=G):
             c, s = math.cos(a), math.sin(a)
             rings.append([V(((R_ + r * math.cos(t)) * c, (R_ + r * math.cos(t)) * s, r * math.sin(t)))
                           for t in (2 * math.pi * k / segs for k in range(segs))])
-        b.loft(rings, mat=mat, caps=(False, False), smooth=60)
+        b.loft(rings[::-1], mat=mat, caps=(False, False), smooth=60)     # reversed: the skin faces outwards
 
 
 def ball(b, p, r, mat=G, segs=8):

@@ -1,0 +1,95 @@
+[
+ {
+  "file": "game/assets/models/mission2/foundry_wall_portal.glb",
+  "bytes": 229316,
+  "tris": 2150,
+  "verts": 4452,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.0,
+   12.2,
+   1.17
+  ],
+  "min": [
+   -4.0,
+   -0.2,
+   -0.51
+  ],
+  "max": [
+   4.0,
+   12.0,
+   0.66
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "masonry": 786,
+   "iron": 1364
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/smelter_roof.glb",
+  "bytes": 145460,
+  "tris": 1436,
+  "verts": 2792,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   16.4,
+   4.099,
+   17.453
+  ],
+  "min": [
+   -8.2,
+   -0.126,
+   -8.726
+  ],
+  "max": [
+   8.2,
+   3.973,
+   8.726
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "iron": 1432,
+   "glass": 4
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/smelter_furnaces.glb",
+  "bytes": 126528,
+  "tris": 1208,
+  "verts": 2428,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   9.0,
+   12.0,
+   3.885
+  ],
+  "min": [
+   -4.5,
+   0.0,
+   -1.0
+  ],
+  "max": [
+   4.5,
+   12.0,
+   2.885
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "masonry": 272,
+   "iron": 936
+  },
+  "flags": []
+ }
+]

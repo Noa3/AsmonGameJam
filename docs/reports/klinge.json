@@ -133,9 +133,9 @@
  },
  {
   "file": "game/assets/parts/klinge/l_shoulder/default.glb",
-  "bytes": 330088,
+  "bytes": 329748,
   "tris": 2528,
-  "verts": 4463,
+  "verts": 4458,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -197,9 +197,9 @@
  },
  {
   "file": "game/assets/parts/klinge/r_shoulder/default.glb",
-  "bytes": 329208,
+  "bytes": 328460,
   "tris": 2528,
-  "verts": 4450,
+  "verts": 4439,
   "surfaces": 1,
   "images": 0,
   "bones": [

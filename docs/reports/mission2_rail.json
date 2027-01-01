@@ -1,0 +1,264 @@
+[
+ {
+  "file": "game/assets/models/mission2/rail_straight.glb",
+  "bytes": 57756,
+  "tris": 612,
+  "verts": 1070,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.403,
+   0.55,
+   8.0
+  ],
+  "min": [
+   -2.207,
+   0.0,
+   -4.0
+  ],
+  "max": [
+   2.196,
+   0.55,
+   4.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "bed": 124,
+   "track": 488
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/rail_curve.glb",
+  "bytes": 116132,
+  "tris": 1340,
+  "verts": 2192,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   7.227,
+   0.55,
+   13.075
+  ],
+  "min": [
+   -2.15,
+   0.0,
+   -13.075
+  ],
+  "max": [
+   5.077,
+   0.55,
+   0.0
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "bed": 124,
+   "track": 1216
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/rail_buffer.glb",
+  "bytes": 71976,
+  "tris": 750,
+  "verts": 1374,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.0,
+   1.74,
+   2.9
+  ],
+  "min": [
+   -1.5,
+   0.43,
+   -2.2
+  ],
+  "max": [
+   1.5,
+   2.17,
+   0.7
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/rail_switch_stand.glb",
+  "bytes": 59176,
+  "tris": 614,
+  "verts": 1097,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.4,
+   1.85,
+   1.209
+  ],
+  "min": [
+   -0.9,
+   0.0,
+   -0.759
+  ],
+  "max": [
+   1.5,
+   1.85,
+   0.45
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "stand": 470,
+   "lever": 144
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/wagon_flat.glb",
+  "bytes": 541408,
+  "tris": 5508,
+  "verts": 10411,
+  "surfaces": 7,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.316,
+   2.221,
+   12.96
+  ],
+  "min": [
+   -1.658,
+   -0.035,
+   -6.48
+  ],
+  "max": [
+   1.658,
+   2.186,
+   6.48
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "body": 2532,
+   "bogie_1": 704,
+   "axle_1": 392,
+   "axle_2": 392,
+   "bogie_2": 704,
+   "axle_3": 392,
+   "axle_4": 392
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/wagon_ore.glb",
+  "bytes": 405520,
+  "tris": 3806,
+  "verts": 7890,
+  "surfaces": 3,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.18,
+   3.298,
+   7.16
+  ],
+  "min": [
+   -1.59,
+   -0.035,
+   -3.58
+  ],
+  "max": [
+   1.59,
+   3.263,
+   3.58
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "body": 3022,
+   "axle_1": 392,
+   "axle_2": 392
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/locomotive.glb",
+  "bytes": 1020812,
+  "tris": 10638,
+  "verts": 19616,
+  "surfaces": 13,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.251,
+   4.235,
+   10.13
+  ],
+  "min": [
+   -1.626,
+   -0.035,
+   -4.85
+  ],
+  "max": [
+   1.626,
+   4.2,
+   5.28
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "body": 5676,
+   "glass": 12,
+   "axle_1": 620,
+   "axle_2": 930,
+   "axle_3": 930,
+   "axle_4": 930,
+   "axle_5": 620,
+   "rod_l": 248,
+   "main_l": 128,
+   "cross_l": 84,
+   "rod_r": 248,
+   "main_r": 128,
+   "cross_r": 84
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission2/tender.glb",
+  "bytes": 309076,
+  "tris": 2932,
+  "verts": 5989,
+  "surfaces": 3,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.014,
+   2.958,
+   4.766
+  ],
+  "min": [
+   -1.508,
+   -0.035,
+   -2.66
+  ],
+  "max": [
+   1.506,
+   2.923,
+   2.106
+  ],
+  "used_bones": [],
+  "budget": 0,
+  "parts": {
+   "body": 1660,
+   "axle_1": 636,
+   "axle_2": 636
+  },
+  "flags": []
+ }
+]

@@ -14,10 +14,13 @@ signal ready_to_use
 const RECIPES := "res://assets/textures/recipes/%s.tres"
 ## Order = layer index in aegis_palette.gdshaderinc.
 const DETAIL_LAYERS: Array[String] = ["detail_enamel", "detail_metal", "detail_soft", "detail_cloth", "detail_wood"]
-## Every material that uses mech_part.gdshader and lives in a file.
+## Every material in a file that reads the detail layers: mech_part.gdshader and toon_part.gdshader.
 const DETAIL_MATERIALS: Array[String] = [
 	"res://assets/materials/mech_part.tres",   # player mechs: recolourable
 	"res://assets/materials/machine.tres",     # enemies, airship, items: fixed colours
+	"res://assets/materials/toon_cloth.tres",  # characters (toon_part.gdshader, same parameters)
+	"res://assets/materials/toon_leather.tres",
+	"res://assets/materials/toon_metal.tres",
 ]
 ## Order = layer index in env_palette.gdshaderinc (ENV_LAYERS in blender/lib/aegis/palette.py).
 const ENV_LAYERS: Array[String] = ["env_cliff", "env_limestone", "env_ashlar", "env_rooftile", "env_plaster",

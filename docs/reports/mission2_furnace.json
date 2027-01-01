@@ -1,0 +1,37 @@
+[
+ {
+  "file": "game/assets/models/mission2/furnace.glb",
+  "bytes": 2524816,
+  "tris": 25704,
+  "verts": 49228,
+  "surfaces": 6,
+  "images": 0,
+  "bones": [],
+  "size": [
+   15.632,
+   21.02,
+   19.75
+  ],
+  "min": [
+   -9.632,
+   -0.22,
+   -10.3
+  ],
+  "max": [
+   6.0,
+   20.8,
+   9.45
+  ],
+  "used_bones": [],
+  "budget": 25000,
+  "parts": {
+   "masonry": 480,
+   "iron": 24001,
+   "runner": 35,
+   "door_1": 396,
+   "door_2": 396,
+   "door_3": 396
+  },
+  "flags": []
+ }
+]

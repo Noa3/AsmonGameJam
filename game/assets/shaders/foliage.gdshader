@@ -12,11 +12,11 @@ uniform sampler2D atlas_normal : filter_linear_mipmap_anisotropic, repeat_disabl
 uniform float alpha_cut : hint_range(0.05, 0.9) = 0.42;
 uniform vec3 tint : source_color = vec3(1.0);
 /// Second tone that single plants and branches drift to (dry or young growth).
-uniform vec3 tint_b : source_color = vec3(0.86, 0.82, 0.55);
-uniform float tint_mix : hint_range(0.0, 1.0) = 0.35;
+uniform vec3 tint_b : source_color = vec3(0.84, 0.80, 0.62);
+uniform float tint_mix : hint_range(0.0, 1.0) = 0.25;
 uniform float normal_depth : hint_range(0.0, 2.0) = 0.8;
-uniform float translucency : hint_range(0.0, 2.0) = 0.9;
-uniform vec3 translucent_color : source_color = vec3(0.62, 0.74, 0.22);
+uniform float translucency : hint_range(0.0, 2.0) = 0.6;
+uniform vec3 translucent_color : source_color = vec3(0.60, 0.68, 0.34);
 /// Direction (x, z) in world space and strength of the wind in metres at weight 1.
 uniform vec2 wind_direction = vec2(0.8, 0.6);
 uniform float wind_strength : hint_range(0.0, 3.0) = 0.45;
@@ -60,7 +60,7 @@ void fragment() {
 	vec3 col = tex.rgb * mix(vec3(1.0), tint, green) * mix(vec3(1.0), tint_b * 1.35, drift);
 	float ao = COLOR.r;
 	col *= mix(0.42, 1.06, ao) * mix(0.84, 1.14, rnd);
-	col = mix(col, vec3(0.05, 0.047, 0.045), soot * 0.8);
+	col = mix(col, vec3(0.020, 0.0185, 0.0175) * mix(0.6, 1.6, rnd), soot * 0.85);
 	ALBEDO = col;
 	ROUGHNESS = 0.82;
 	SPECULAR = 0.25;
