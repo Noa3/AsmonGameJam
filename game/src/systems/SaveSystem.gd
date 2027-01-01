@@ -31,6 +31,7 @@ func _default() -> Dictionary:
 		"gel": 3,
 		"ko_total": 0,
 		"boss_seen": [],           # boss ids whose entrance was watched (skippable next time)
+		"abilities": {},           # boss id -> chosen ability id (permanent, one of two)
 		"flags": {},               # reserved for story decisions
 	}
 
@@ -109,3 +110,21 @@ func mark_boss_seen(boss: StringName) -> void:
 ## First attempt shows the entrance; later attempts may skip it.
 func can_skip_boss_entrance(boss: StringName) -> bool:
 	return String(boss) in data["boss_seen"]
+
+## ---- boss rewards: after each boss the player keeps ONE of two permanent abilities ----
+## The pair per boss is defined in docs/BOSS-REWARDS.md / the reward table (later data file).
+func choose_ability(boss: StringName, ability: StringName) -> bool:
+	if data["abilities"].has(String(boss)):
+		return false   # the choice is final for this playthrough
+	data["abilities"][String(boss)] = String(ability)
+	save_game()
+	return true
+
+func ability_for(boss: StringName) -> StringName:
+	return StringName(data["abilities"].get(String(boss), ""))
+
+func has_ability(ability: StringName) -> bool:
+	return String(ability) in data["abilities"].values()
+
+func reward_pending(boss: StringName) -> bool:
+	return String(boss) in data["boss_seen"] and not data["abilities"].has(String(boss))
