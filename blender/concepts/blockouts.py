@@ -1044,3 +1044,24 @@ if not only or "aetherpulse" in only:
     sheet_core(out, True)
 if not only or "beastb" in only:
     sheet_beastb(out)
+
+
+# ------------------------------------------------------------------ alternative armour sets of the player mechs
+# altkit.py (frame, plates, pose, pictures), altklinge.py, altfalke.py, altbastion.py. Groups: altklinge, altfalke,
+# altbastion (colour sheet and silhouettes each) and altmixed. They also write the JPEG files for docs/concepts.
+def sheets_alt(groups):
+    import importlib
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import altkit as AK
+    designs = {c: importlib.import_module("alt" + c).DESIGNS for c in ("klinge", "falke", "bastion")}
+    for c in designs:
+        if "alt" + c in groups:
+            AK.sheet(c, designs[c], out)
+            AK.silhouettes(c, designs[c], out)
+    if "altmixed" in groups:
+        AK.mixed(designs, out)
+
+
+sheets_alt([g for g in ("altklinge", "altfalke", "altbastion", "altmixed") if not only or g in only])

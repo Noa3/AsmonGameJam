@@ -79,3 +79,79 @@ fur hide, iron plates with brass trim, amber eyes.
 combat role (pounce) and a clearly different picture — sloped back, tucked waist and sabres read at a glance
 from a distance — while needing the least new armour. B is the pick if a mid-boss-like living battering ram
 is wanted; A is the cheapest to build and the most alike the boar.
+
+## Open choices: alternative armour sets `MECH-*-ALT1` and `MECH-*-ALT2`
+
+Three directions per class, Noa picks two each. Every set has all eight parts (helm, torso, shoulders, arms, legs) on the
+skeleton, connector positions and trophy mounts of the finished mech, 5,900 to 8,000 triangles, in the standing pose.
+Cape, tabard, weapons and shield are the standard ones; the alternatives are drawn without Bastion's shield so that the
+body stays visible.
+
+| Picture | Shows |
+|---|---|
+| `alt_klinge.jpg`, `alt_falke.jpg`, `alt_bastion.jpg` | standard mech, A, B, C in the same light |
+| `alt_silhouettes_klinge.jpg`, `alt_silhouettes_falke.jpg`, `alt_silhouettes_bastion.jpg` | the same four as black front views, cloth in grey, no weapons |
+| `alt_mixed.jpg` | standard mech with helm and left shoulder of A, B and C (rows: Klinge, Falke, Bastion) |
+
+Rebuild: `blender/run.sh blender/concepts/blockouts.py -- out_dir altklinge altfalke altbastion altmixed`. The designs are in
+`altklinge.py`, `altfalke.py`, `altbastion.py`, the shared frame in `altkit.py`. The standard mechs come from the same
+builders as the exported parts, but with Blender materials, so the surface looks a little different from the engine.
+
+Measured: the six real trophies cross no armour on any of the nine sets in the standing pose. **Not** checked: stride, raised
+arms, cape against coat skirts, and the exact connector loops (the blockouts only end at their position and radius).
+
+### Klinge (5 m, duellist)
+
+- **A, Tiltmaster.** Tournament armour with a closed guard side and a free sword side. Helm: frog-mouth visor, low comb, one
+  long swept plume. Torso: keeled breastplate, hooped skirt. Left: one large shoulder plate with a raised neck guard, a big
+  elbow shell and a long tasset; right: narrow lames and short tassets. Legs: smooth greaves with a side wing at the knee.
+  Effort medium to high (left and right are separate models), risk: the neck guard must stay clear of the turning helm.
+- **B, Grenadier Guard.** Armour in the cut of a guard uniform. Helm: tall mitre plate. Torso: turned-back lapels, high
+  collar, coat tails. Shoulders: flat epaulettes with hanging tabs. Arms: wide cuffs. Legs: coat skirt and bucket-top boots.
+  Effort medium, risk: the mitre can look comical, and the coat is split between torso and legs, so it is cut in half when mixed.
+- **C, Lancer loot.** Parts of the steam lancers, refitted. Helm: faceted pointed skull with an iron snout. Torso: faceted
+  barrel, box belt. Shoulders: a round lancer shield on each. Arms and legs: angular sleeves, knee pyramids, three-toed iron
+  shoes. Effort low to medium (flat faces), risk: from the front the shields are seen nearly edge-on, so this is the
+  weakest of the three as a black front view.
+
+### Falke (7 m, flying scout)
+
+- **A, Swift.** The bird, faster. Helm: beak and crests lying back. Torso: two shells that meet in a keel. Shoulders: two
+  sickle feathers that stand up instead of hanging down. Arms: elbow fins. Legs: trailing hip blades and heel fins. Effort
+  low to medium (the fin builder of the standard set can be reused), risk: closest in character to the standard set.
+- **B, Storm rigger.** Weather gear of an airship rigger, no wings at all. Helm: storm hat with a brim. Torso: lapped
+  strakes, high collar. Shoulders: two-layered shoulder cape in steel. Arms: rope guards at the wrist. Legs: long coat panels
+  and sea boots. Effort medium, risk: heavier look for the lightest class; the coat panels need room in flight poses.
+- **C, Wasp loot.** Plates of the wasp drones. Helm: two lenses, feelers, mandibles. Torso: round thorax and banded belly.
+  Shoulders: two narrow rotor blades each. Arms: elbow sting, banded cuffs. Legs: banded thighs, barbs, claw toes. Effort
+  medium to high (many bands), risk: insect-like, the furthest from a knight; the thin blades need a far version.
+
+### Bastion (9 m, siege armour)
+
+- **A, Glacis.** A star fortress to wear. Helm: turret with a sloped wall and merlons. Torso: prow-shaped chest, breast walls
+  beside the neck, arrowhead apron. Shoulders: arrowhead bastions with a parapet. Arms and legs: wedge gauntlets, pointed hip
+  plates, greaves that widen to the ground. Effort low to medium (flat faces), risk: the helm can read as a chess rook.
+- **B, Bell founder.** Cast and turned instead of forged. Helm, shoulders, cuffs and greaves are bells with a thick gold lip;
+  round breast, closed bell skirt, ball knees. Effort low (mostly lathe shapes), risk: smooth round faces show every
+  shading fault, the skirt looks like a dress from some angles and limits the stride.
+- **C, Anvil loot.** Parts of the Forge Colossus. Helm: smith's mask with a hammer head across the crown. Torso: bolted slabs
+  and a furnace arch around the crystal. Shoulders: an anvil with its horn to the outside. Arms: press blocks. Legs:
+  fluted pillars on stepped feet with claws. Effort medium, risk: the horns are the widest part in standing pose, and the set
+  is the darkest.
+
+**Recommendation**
+
+| Class | ALT1 | ALT2 | Reason |
+|---|---|---|---|
+| Klinge | **A** | **C** | A is the only asymmetric set and shows from every side; C is clearly loot beside the standard parts |
+| Falke | **B** | **C** | no wings and insect blades both differ from the standard at first sight; A is the safe choice if the bird must stay |
+| Bastion | **A** | **C** | A fits the tower shield and mixes well; the anvils of C give the strongest silhouette of all nine |
+
+ALT1 would then always be a set from the own workshop and ALT2 always loot, one simple rule for the player.
+
+**To decide**
+
+1. Two variants per class.
+2. The loot sets (all three C) use dark **iron** on part of the plates. Iron is not one of the recolourable groups, so a player
+   colour covers less of them. Keep it dark, or make those plates part of the primary colour?
+3. The alternative shoulders of Bastion have **no copper boilers**. Keep it that way, or hang them on as with the standard?
