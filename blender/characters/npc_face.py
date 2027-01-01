@@ -20,6 +20,7 @@ class Face:
     eye_tilt: float = 0.            # degrees, + = outer corner up
     lid: float = 0.                 # 0..1 heavy, straight upper lid
     eye_x: float = 42.5
+    eyes: str = "level"             # "almond": rising corners, low lid fold and flat bridge (kite_face.ALMOND)
     iris: str = "#8a6a2a"
     iris_size: float = 1.0
     lash: float = 1.0               # weight of the upper lash line; men about .35
@@ -89,6 +90,8 @@ class Head:
         F = s.F = private("kite_face")
         F.SKIN, F.SKIN_WARM, F.LIP = f.skin, f.warm, f.lip
         F.NX, F.CHIN_UP = f.columns, 0.
+        if f.eyes == "almond":
+            F.__dict__.update(F.ALMOND)
         up, lo = np.array(F.UPPER), np.array(F.LOWER)
         tilt = np.tan(np.radians(f.eye_tilt))
         cut = up[:, 1].max() * (1 - .42 * f.lid)
@@ -121,11 +124,13 @@ class Head:
         z = min(lo[:, 1].min() + .87 * h, up[:, 1].max() - 5.4)
         S.update(iris=(mix(base, "#ffeeb0", .46), base, mix(base, dark, .62), mix(base, dark, .70)), pupil=(mix(base, dark, .80), rgb(dark)),
                  iris_w=w, iris_h=h, iris_z=z, pupil_w=3.5 * k, pupil_h=4.6 * k)
-        full = S["lash"]
+        almond = f.eyes == "almond"
+        full = F.LASH_ALMOND if almond else S["lash"]
         S.update(lash=lambda t: np.maximum(full(t) * f.lash, .25), wing=1.15 * f.flick, tips=2 if f.flick > .5 else 1, lash_col=f.lash_col,
-                 lash_soft=mix(f.line, f.lash_col, .35), lower=.42 * f.lower, crease=(2.0 + .3 * f.lash, .28 + .10 * f.age), crease_col=mix(f.skin, f.line, .62))
+                 lash_soft=mix(f.line, f.lash_col, .35), lower=.42 * f.lower, crease=(2.0 + .3 * f.lash, .28 + .10 * f.age) if almond else (3.3 + .4 * f.lash, .36 + .10 * f.age), rise=1. if almond else .15, crease_col=mix(f.skin, f.line, .62))
         x0 = 11.5 + f.eye_x - 42.5
-        rise, thick = curve([(0, 0), (.3, 3.2), (.62, 5.7), (.82, 5.5), (1, 2.6)]), curve([(0, .8), (.12, 1.45), (.45, 1.6), (.75, 1.1), (1, .10)])
+        rise = curve([(0, 0), (.3, 3.2), (.62, 5.7), (.82, 5.5), (1, 2.6)]) if almond else curve([(0, 1.8), (.3, 4.6), (.6, 6.0), (.8, 4.4), (1, -.4)])
+        thick = curve([(0, .8), (.12, 1.45), (.45, 1.6), (.75, 1.1), (1, .10)])
         S.update(brow=(x0, x0 + 52.5 * f.brow_len, 22.2 + f.brow_z, lambda q: rise(q) * f.brow_arch, lambda q: thick(q) * f.brow_t), brow_col=f.brow, brow_pull=f.brow_pull,
                  mouth_col=(mix(f.skin, f.line, .78), mix(f.line, "#3c1014", .45)), lower_lip=.16 + .5 * f.lower_lip, fringe=(44, 84, .30), ear_out=f.ear_out, ear_top=f.ear_top)
 

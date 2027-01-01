@@ -70,6 +70,9 @@ kite.relaxed()                          # idle stance; kite.relaxed(false) goes 
 
 ## Faces
 
+Two families of features live in `kite_face.py`: `level` (default: corners almost level, open lid, clear fold, nose with a bridge) and `almond`
+(`Face(eyes="almond")`, East Asian people, today only the marshaller). Without the switch a whole cast looks related.
+
 - **Shade:** `turns_dark_at()` works in face millimetres. Up to about 40 degrees of sun the face stays nearly all lit, then the border
   bends round brow, cheek and mouth. `face_shape` = strength of the bends, `cheek_light` = small patch below the far eye.
 - **Cast shadows:** `LIGHT_VERTEX` moves the lookup of the whole face to one point `shadow_reach` in front of it. Hair and nose throw no

@@ -53,8 +53,8 @@ LEVELS = 15
 # ================================================================== HER FACE: every number of it is in this block
 # After a change of the face kit (kite_face.py, npc_face.py) adjust this block only and build again.
 HEAD_SIZE = .95                                       # factor of Kite's head
-FACE = Face(skin="#f8d6c3", warm="#e2a18e", lip="#a24448", line="#7a4438", jaw=.97, chin=.90, chin_len=3, cheek=.99, eye_up=.86, eye_lo=.90, eye_tilt=2.5, lid=.45, iris="#6f9a8b", iris_size=.98,
-            lash=.60, flick=.45, lower=.7, ear_out=0.16, ear_top=1.0, brow="#747887", brow_t=1.25, brow_z=1.2, brow_arch=1.2, nose=1.06, nose_hook=1.3, nostril=.16, age=.62, blush=.45, lower_lip=.55, hollow=.18,
+FACE = Face(skin="#f8d6c3", warm="#e2a18e", lip="#a24448", line="#7a4438", jaw=.95, chin=.92, chin_len=4.5, cheek=.96, eye_up=.88, eye_lo=.92, eye_tilt=-2.0, lid=.40, iris="#6f9a8b", iris_size=.98,
+            lash=.60, flick=.45, lower=.7, ear_out=0.16, ear_top=1.0, brow="#747887", brow_t=1.25, brow_z=1.2, brow_arch=1.0, nose=1.14, nose_hook=1.8, nostril=.16, age=.62, blush=.45, lower_lip=.55, hollow=.18,
             rest=dict(smile=.20, brow_in=.4, brow_out=.8, squint=.14), rest_r=dict(brow_in=1.0, brow_out=1.8, smile=.30))
 # age lines of one half, millimetres in the front view: (x counts from, points, half width, strength of the colour, widths of the ends).
 # A point is (x, z[, x per smile, z per smile, z per brow_in]). FACE_LINES = None takes the lines of the kit instead.

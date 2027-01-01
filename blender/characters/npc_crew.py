@@ -48,13 +48,13 @@ Z0, Z1 = 1.232, 1.318                                       # the signal band ro
 # ================================================================== FACE NUMBERS
 FACES = {
     "marshaller": dict(
-        deep=False, covered=True, laugh=.5, nick=True, skin="#e8b083", warm="#d47a55", lip="#bb6a5a", line="#6c3628", glow="#f4c89c", lid_col="#d6946a", shine=.25, full=.55, fold=.62, corner=.02,
+        eyes="almond", deep=False, covered=True, laugh=.5, nick=True, skin="#e8b083", warm="#d47a55", lip="#bb6a5a", line="#6c3628", glow="#f4c89c", lid_col="#d6946a", shine=.25, full=.55, fold=.62, corner=.02,
         jaw=1.09, chin=1.07, chin_len=2., cheek=1.05, eye_w=1.0, eye_up=.90, eye_lo=.84, eye_tilt=3.5, lid=.14, iris="#7b4c2a", iris_size=1.0, columns=21,
         lash=.36, flick=0., lower=.45, brow="#1b171c", brow_t=1.75, brow_arch=.75, brow_z=1.5, nose=1.0, nose_w=1.25, nostril=.4, mouth=1.14, age=0., blush=.6, smile_lines=0.,
         lower_lip=.3, stubble=.15, stubble_col="#5a4640", rest=dict(smile=1.25, squint=.26, brow_in=1.6, brow_out=1.0), rest_r=dict(smile=.85, squint=.20, brow_in=3.0, brow_out=4.2)),
     "linehand": dict(
         deep=True, skin="#935a3e", warm="#b9574a", lip="#aa443d", line="#34140f", glow="#bd7c58", lid_col="#b26c4c", shine=.8, full=1.25, fold=1., corner=.015,
-        jaw=1.03, chin=.98, chin_len=-2.5, cheek=1.09, eye_w=1.07, eye_up=1.0, eye_lo=.96, eye_tilt=2., lid=.06, iris="#8c5324", iris_size=1.03, columns=21, ear_out=.34,
+        jaw=1.03, chin=.98, chin_len=-2.5, cheek=1.09, eye_w=1.07, eye_up=1.0, eye_lo=.96, eye_tilt=-1., lid=.06, iris="#8c5324", iris_size=1.03, columns=21, ear_out=.34,
         lash=.82, flick=.6, lower=.9, brow="#24130f", brow_t=1.35, brow_arch=1.1, brow_z=2., nose=.94, nose_w=1.28, nostril=.45, mouth=1.18, blush=.8, freckles=7, smile_lines=0.,
         lower_lip=.5, rest=dict(smile=1.45, open=4.5, wide=3., squint=.34, brow_in=1.6, brow_out=1.8), rest_r=dict(smile=1.2, squint=.26, brow_in=3.4, brow_out=4.6)),
 }

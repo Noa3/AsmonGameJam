@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/models/characters/squad_a.glb",
-  "bytes": 2476368,
+  "bytes": 2478328,
   "tris": 39628,
-  "verts": 29276,
+  "verts": 29281,
   "surfaces": 20,
   "images": 0,
   "bones": [
@@ -187,9 +187,9 @@
  },
  {
   "file": "game/assets/models/characters/squad_b.glb",
-  "bytes": 2927344,
+  "bytes": 2927912,
   "tris": 41870,
-  "verts": 31848,
+  "verts": 31847,
   "surfaces": 22,
   "images": 0,
   "bones": [

@@ -901,7 +901,7 @@ def spanner(f):
 # ------------------------------------------------------------------ everything
 def mechanic():
     build = Build(height=1.66, head=1.07, legs=.82, trunk=1.10, shoulder=1.28, chest=(1.30, 1.28), waist=(1.42, 1.32), hip=(1.28, 1.20), arm=1.36, fore=1.44, leg=1.24, calf=1.26, hand=1.20, foot=1.14, neck=1.45, neck_len=.62, pinch=.0, belly=1.1, pec=.4)
-    face = Face(skin=SKIN, warm=WARM, lip="#b0584a", line="#6b3026", jaw=1.13, chin=1.1, cheek=1.13, skull=1.0, eye_up=.84, eye_lo=.84, lid=.35, iris="#4b8f76", iris_size=.96, columns=21, lash=.34, flick=0, lower=.5, brow="#6a4030",
+    face = Face(skin=SKIN, warm=WARM, lip="#b0584a", line="#6b3026", jaw=1.13, chin=1.1, cheek=1.13, skull=1.0, eye_up=.86, eye_lo=.86, eye_tilt=-2.5, lid=.30, iris="#4b8f76", iris_size=.96, columns=21, lash=.34, flick=0, lower=.5, brow="#6a4030",
                 brow_t=2.1, brow_arch=.75, brow_z=.5, brow_len=.98, nose=1.52, nose_w=1.7, nostril=.9, mouth=1.1, age=1., blush=1, rest=dict(smile=.75, brow_in=-1.2, brow_out=1.0, squint=.34), rest_r=dict(brow_in=1.8, brow_out=3.6))
     probe = OldHead(face)
     w = lambda q: tuple(probe.F.world(np.array([q], float))[0])

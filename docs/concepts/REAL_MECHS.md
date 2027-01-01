@@ -12,6 +12,9 @@ Design study, nothing here is in the game. Two blockouts per class: **A** keeps 
 Rebuild: `blender/run.sh blender/concepts/realmech.py -- <out> sheet:klinge,falke,bastion silhouettes joints`; tests: `check`, `board`, `today`.
 Code: `realpilot.py` (Kite, poses, space), `realkit.py` (parts), `realmech.py` (limbs, hull, helm), `realsheets.py` (numbers, tests, sheets).
 
+> **Decision by Noa, 2027-01-01:** the mechs stay close to today's designs and are worn like a suit (Iron Man): Kite stands upright inside and the
+> machine follows her movement. Variant B, the saddle and the prone pilot are dropped. The construction rules and the lean in the hips stay valid.
+
 ## The lean: in the hips, not in the spine
 
 The game leans `spine_upper` forward by up to 48 degrees plus 14 in `spine_lower` (boost). With a person in the chest there is no soft waist

@@ -13,7 +13,7 @@ SCALE = 1.11             # a head a little larger than life: 6.3 heads tall, as 
 EYE_Z = 1.5870           # eye line above the ground; chin 1.472, crown 1.749
 HEAD_Y = -.012           # head axis in front of the spine
 
-SKIN, SKIN_WARM, LIP = "#f9c5a9", "#f0a186", "#d9806c"
+SKIN, SKIN_WARM, LIP = "#fbd2bd", "#ee9d8a", "#d4746c"
 INK = "#21120f"
 
 # How the face is drawn. npc_face.Head sets the same numbers for every other person (see npc_face.Face).
@@ -22,10 +22,10 @@ STYLE = dict(
     pupil=("#7e2612", "#3a0f0c"), iris_w=12.8, iris_h=14.3, iris_z=1.2, pupil_w=3.5, pupil_h=4.6,
     toe=.8,                                                # mm both irises turn towards the nose: the eyes meet at the viewer
     white=("#f8efec", "#c2a9b8"),                           # eyeball, its shade below the lid
-    lash=curve([(0, .5), (.12, 1.7), (.35, 3.6), (.6, 5.2), (.82, 6.1), (1, 4.6)]), wing=1.2, tips=2,
+    lash=curve([(0, .5), (.12, 1.8), (.35, 3.9), (.6, 5.0), (.82, 4.7), (1, 2.6)]), wing=.75, tips=2, rise=.15,                             # rise: how steeply the outer tip goes up
     lash_col="#21120f", lash_soft="#6b3526", lower=.42,     # colour, colour of the thin ends, half width of the lower line
-    crease=(2.3, .30), crease_col="#a85f48",                # gap above the lash, half width
-    brow=(10.5, 62.5, 20.6, curve([(0, 0), (.3, 4.4), (.62, 7.9), (.82, 7.7), (1, 4.6)]), curve([(0, .75), (.12, 1.35), (.4, 1.5), (.75, .95), (1, .10)])), brow_col="#3a2230",
+    crease=(3.7, .42), crease_col="#a3573f",                # gap above the lash, half width
+    brow=(10.5, 61.5, 21.0, curve([(0, 1.6), (.3, 5.0), (.6, 6.8), (.8, 5.2), (1, .4)]), curve([(0, .75), (.12, 1.35), (.4, 1.5), (.75, .95), (1, .10)])), brow_col="#3a2230",
     brow_pull=.022,                                         # m: the shader draws the brow this much nearer, so it reads through a fringe
     mouth=(.30, .56), mouth_col=("#b4664f", "#74301f"), lower_lip=.20,
     ear_top=1., ear_out=.20,                                            # how far the ears stand off; hers lie flat below the ear cups
@@ -33,7 +33,7 @@ STYLE = dict(
 )
 
 
-CHIN_UP = 6.              # mm: Kite's chin sits higher than the form below says; 0 for everybody else (npc_face: chin_len)
+CHIN_UP = 4.              # mm: Kite's chin sits higher than the form below says; 0 for everybody else (npc_face: chin_len)
 
 
 def world(p):
@@ -93,8 +93,11 @@ class Form:
         return c + (f0 - c) * (1 - k ** n) ** (1 / n)
 
 
-NOSE = curve([(-60, 0), (-38, 0), (-35.5, .8), (-33.5, 3.6), (-31.7, 7.8), (-29.7, 11.4), (-27.7, 12.4), (-25.1, 11.3), (-20.6, 8.0), (-14, 4.6), (-7, 2.2), (0, .9), (8, .1), (16, 0), (60, 0)])
-NOSE_W = curve([(-45, 7), (-33.5, 6.6), (-27.5, 5.9), (-20, 5.), (-9, 4.8), (10, 7)])
+# Two families of eyes and nose. "level" is the normal case (Kite, most people): corners almost level, open lid, clear fold, a bridge
+# between the eyes. "almond" is for East Asian people (the marshaller): rising corners, low fold, flat root of the nose.
+NOSE = curve([(-60, 0), (-38, 0), (-35.5, 1.2), (-33.5, 4.8), (-31.7, 10.0), (-29.7, 14.4), (-27.7, 15.6), (-25.1, 14.7), (-20.6, 12.2), (-14, 9.6), (-7, 7.8), (0, 6.4), (8, 4.6), (16, 2.2), (26, 0), (60, 0)])
+NOSE_W = curve([(-45, 7), (-33.5, 6.3), (-27.5, 5.5), (-20, 4.6), (-9, 4.4), (0, 4.6), (10, 6), (24, 9)])
+DEEP = dict(socket=3.4, corner=2.2, cheek=3.0, bridge=.62)   # mm: eye socket, dip beside the bridge, round cheek; painted shade beside the bridge
 EYE_X, EYE_DZ = 42.5, 0.
 
 
@@ -102,10 +105,10 @@ def features(x, z):
     """What lies on the smooth form: nose, socket, cheek, lips, chin."""
     x = np.abs(x)
     d = NOSE(z) * np.exp(-(x / NOSE_W(z)) ** 1.7)
-    d = d - 2.4 * np.exp(-((x - 41) / 25) ** 4 - ((z - 1) / 17) ** 4)
-    d -= 1.2 * gauss(x - 10, 7) * gauss(z - 6, 12)                       # inner corner beside the bridge
+    d = d - DEEP["socket"] * np.exp(-((x - 41) / 25) ** 4 - ((z - 1) / 17) ** 4)
+    d -= DEEP["corner"] * gauss(x - 10, 7) * gauss(z - 6, 12)                       # inner corner beside the bridge
     d -= 5.0 * gauss(x - 66, 15) * gauss(z - 5, 15)                      # dip behind the outer corner: the far contour bends in at the eye
-    d += 4.6 * gauss(x - 55, 21) * gauss(z + 29, 16)                     # round cheek
+    d += DEEP["cheek"] * gauss(x - 55, 21) * gauss(z + 29, 16)                     # round cheek
     d += 1.6 * gauss(x - 36, 17) * gauss(z + 62, 16)                     # soft flesh beside the mouth, no hollow
     d += 2.1 * gauss(x, 12) * gauss(z + 52.2, 3.4) + 1.9 * gauss(x, 10.5) * gauss(z + 61.6, 3.6) - .7 * gauss(x, 12) * gauss(z + 57, 1.8)
     d -= 1.6 * gauss(x, 14) * gauss(z + 70, 5.5)
@@ -151,8 +154,15 @@ MORPHS = {
     "mouth_e": dict(open=8.5, wide=2.5), "mouth_o": dict(open=11., wide=-8., pucker=2.),
 }
 
-UPPER = [(-21.4, -4.6), (-18.4, .4), (-13.0, 5.7), (-5.6, 9.2), (2.8, 10.4), (11.0, 9.5), (17.6, 6.6), (22.4, 2.3)]
-LOWER = [(22.4, 2.3), (20.6, -3.0), (15.2, -7.9), (6.8, -10.4), (-2.5, -10.9), (-11.2, -9.7), (-17.4, -7.5), (-21.4, -4.6)]
+UPPER = [(-20.6, -2.6), (-18.0, 3.4), (-13.0, 8.9), (-5.6, 12.2), (2.0, 12.8), (10.6, 10.6), (17.0, 5.6), (21.6, -1.2)]
+LOWER = [(21.6, -1.2), (19.6, -5.6), (14.6, -9.6), (6.8, -11.6), (-2.5, -11.4), (-11.0, -9.4), (-17.0, -6.2), (-20.6, -2.6)]
+ALMOND = dict(
+    UPPER = [(-21.4, -4.6), (-18.4, .4), (-13.0, 5.7), (-5.6, 9.2), (2.8, 10.4), (11.0, 9.5), (17.6, 6.6), (22.4, 2.3)],
+    LOWER = [(22.4, 2.3), (20.6, -3.0), (15.2, -7.9), (6.8, -10.4), (-2.5, -10.9), (-11.2, -9.7), (-17.4, -7.5), (-21.4, -4.6)],
+    NOSE=curve([(-60, 0), (-38, 0), (-35.5, .8), (-33.5, 3.6), (-31.7, 7.8), (-29.7, 11.4), (-27.7, 12.4), (-25.1, 11.3), (-20.6, 8.0), (-14, 4.6), (-7, 2.2), (0, .9), (8, .1), (16, 0), (60, 0)]),
+    NOSE_W=curve([(-45, 7), (-33.5, 6.6), (-27.5, 5.9), (-20, 5.), (-9, 4.8), (10, 7)]),
+    DEEP=dict(socket=2.4, corner=1.2, cheek=4.6, bridge=0.))
+LASH_ALMOND = curve([(0, .5), (.12, 1.7), (.35, 3.6), (.6, 5.2), (.82, 6.1), (1, 4.6)])        # heaviest at the outer corner
 
 
 def lids(P):
@@ -331,7 +341,9 @@ def face_mesh(P):
     tip = .22 * np.exp(-(v[:, 0] / 7) ** 2 - ((v[:, 2] + 30.5) / 5.5) ** 2)
     z0, z1, k = STYLE["fringe"]
     fr = k * sstep(z0, z1, v[:, 2]) * (v[:, 1] > -20)
-    cols += (rgb(SKIN_WARM) - cols) * np.clip(np.maximum(bl + tip, fr), 0, 1)[:, None]
+    # the light normals of the face know no nose: paint the flanks of the bridge, or it is flat from the front
+    br = DEEP["bridge"] * gauss(v[:, 0] - 8.0, 3.2) * sstep(-31, -20, v[:, 2]) * sstep(17, 5, v[:, 2]) * (v[:, 1] > 0)
+    cols += (rgb(SKIN_WARM) - cols) * np.clip(np.maximum(np.maximum(bl + tip, fr), br), 0, 1)[:, None]
     # a smile pushes the cheek up and forward
     sm = max(P["smile"] - .4, 0) * gauss(v[:, 0] - 43, 17) * gauss(v[:, 2] + 27, 8)
     v[:, 1] += 2.2 * sm
@@ -492,7 +504,7 @@ def lash_pieces(rig, P):
     a = U - nrm * .35
     b = U + nrm * th[:, None] + A(1.5 * w, 0) * (t ** 3)[:, None]
     q = np.linspace(0, 1, 6)[1:, None]
-    tip = U[-1] + A(.8 + 7.4 * w, .4 + 3.6 * w) + A(-.8, -5.2) * bl * w
+    tip = U[-1] + A(.8 + 7.4 * w, .4 + 3.6 * w * S["rise"]) + A(-.8, -5.2) * bl * w
     lower = np.vstack([a, lerp(a[-1], tip, q) + A(0, -.9 * w) * np.sin(np.pi * q)])
     upper = np.vstack([b, lerp(b[-1], tip, q) + A(0, -.5 * w) * np.sin(np.pi * q)])
     lift = np.concatenate([np.full(m, 1.2), 1.2 + 1.2 * q[:, 0]])
@@ -502,7 +514,7 @@ def lash_pieces(rig, P):
     out.append(piece(world(v), f, "toon_eye", np.concatenate([mix_to(col, S["lash_soft"], .28), col]), head, ink=0, ao=1))
     if S["tips"] > 1:                                        # one more small tip above the corner
         r0, r1 = b[-4], b[-1]
-        e = r1 + A(3.6, 3.6) * w + A(-.4, -3.4) * bl * w
+        e = r1 + A(3.6, 3.6 * S["rise"]) * w + A(-.4, -3.4) * bl * w
         x = np.linspace(0, 1, 4)[:, None]
         v, f = band(lerp(r1 - A(.6, .8), e, x) + c, lerp(r0 - A(0, .4), e, x) + A(0, -.5 * w) * np.sin(np.pi * x) + c, 1.1, 1.0)
         out.append(piece(world(v), f, "toon_eye", S["lash_col"], head, ink=0, ao=1))

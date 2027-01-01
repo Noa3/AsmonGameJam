@@ -46,11 +46,11 @@ HAIR = ("#140e11", "#211719", "#38272a", "#6a4a44")
 FACE_TWEAKS = True
 FACE_NUMBERS = {
     "sanaa": dict(
-        skin=SKIN, warm=WARM, lip=LIP, line=LINE, jaw=1.0, chin=1.02, chin_len=1.5, cheek=1.02, corner=.035, eye_w=1.05, eye_up=.86, eye_lo=.86,
-        eye_tilt=5.5, lid=.16, iris="#d9922a", iris_size=1., lash=.80, flick=.8, brow="#1a0f10", brow_t=1.1, brow_arch=1.0, brow_z=0., nose=1.02,
-        nose_w=1.22, nostril=.45, mouth=1.10, blush=.55, lower_lip=.7, full=1.1, lid_col="#b06a3c", rest=dict(smile=.02, brow_in=-1.8, brow_out=2., squint=.10)),
+        skin=SKIN, warm=WARM, lip=LIP, line=LINE, jaw=1.0, chin=1.04, chin_len=2.5, cheek=.99, corner=.035, eye_w=1.04, eye_up=.94, eye_lo=.92,
+        eye_tilt=.5, lid=.10, iris="#d9922a", iris_size=1., lash=.80, flick=.8, brow="#1a0f10", brow_t=1.1, brow_arch=1.0, brow_z=0., nose=1.02,
+        nose_w=1.22, nostril=.45, mouth=1.10, blush=.55, lower_lip=.7, full=1.1, lid_col="#b06a3c", rest=dict(smile=.02, brow_in=-1.4, brow_out=.6, squint=.10)),
     "dayo": dict(
-        skin=SKIN, warm=WARM, lip=LIP, line=LINE, jaw=1.13, chin=1.10, chin_len=-3, cheek=1.11, corner=.03, eye_up=1.0, eye_lo=.94, eye_tilt=.5,
+        skin=SKIN, warm=WARM, lip=LIP, line=LINE, jaw=1.13, chin=1.10, chin_len=-3, cheek=1.11, corner=.03, eye_up=1.0, eye_lo=.94, eye_tilt=-1.5,
         iris="#d9922a", iris_size=1.04, columns=21, lash=.40, flick=0., lower=.5, brow="#1a0f10", brow_t=1.7, brow_arch=.75, brow_z=5.5, nose=1.0, nose_w=1.5,
         nostril=.65, mouth=1.22, blush=.7, smile_lines=.45, lower_lip=.3, full=1.1, rest=dict(smile=2.1, open=11., wide=8., squint=.85, brow_in=4.0, brow_out=3.4)),
 }
@@ -73,6 +73,7 @@ class SquadHead(N.Head):
         super().__init__(f)
         F, feat = s.F, s.F.features
         s.extra = []
+        F.DEEP = {**F.DEEP, "bridge": .45 * F.DEEP["bridge"]}              # the warm tone is strong on dark skin
         if FACE_TWEAKS:
             F.features = lambda x, z: feat(x, z) + f.full * (1.1 * gauss(x, 14) * gauss(np.asarray(z, float) + 52.2, 3.6) + 1.7 * gauss(x, 12.5) * gauss(np.asarray(z, float) + 62, 4.2))
             F.ear = lambda rig: ear(s, rig)
