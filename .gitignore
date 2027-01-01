@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+*.import
+*.uid
+
+# Exports (rebuild from CI)
+exports/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Hermes scratch
+*.tmp
