@@ -251,6 +251,21 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - Trophy mounts are bones of the shared skeleton: the seats must be in the same place. Check `check_mounts.py -- klinge:alt1` and `connectors.py` (all parts share the loops).
 - Review: `mech=klinge variant=alt1`, single parts `mix=helm:alt1,l_shoulder:alt1`. Game: `MechModel.build(cls, "alt1")` or `build(cls, "default", {"helm": "alt1"})`.
 - Bastion's copper boilers belong to the standard shoulders only.
+- `falke_alt2.py` (wasp loot): `band()` is a hoop of the drone with a saw-toothed brass hem, `lens()`, `sting()`, `mandible()`, `wing()` are the drone's parts at mech size, `number()` a filed-off stencil.
+  Loot uses `dark`, `scorched`, `brass`, `crystal_amber` (fixed colours); ivory, gold and red cloth stay recolourable.
+- Parts of a player mech have ONE surface: `MechModel.gd` and `ModelReview.gd` set `material_override`, so a second material such as `membrane` turns into metal. The silk there is the
+  opaque surface `ochre`, two-sided, with holes as geometry and `COLOR.g` as bleaching.
+- Plates without player paint do not tear by themselves: set `piece["armour"] = True` (`torn()` in `falke_alt2.py`).
+- `bastion_alt1.py` ("Glacis") has helpers for faceted armour: `work()` is a surface over a polygonal plan whose walls keep their offset at the corners,
+  `face()` puts a plate on it with columns on every corner, `flatten()` makes the cells of a control net plane (otherwise quads twist and lines sink in).
+- Lines on folded plates: `etch()` (u, v on one plate) and `draw()` (flat drawing over several plates) cast rays on the finished mesh. `dent()` cuts a real
+  hole into one flat field and needs a field larger than the bowl (`DENT MISS` in the build log otherwise); `chip()` breaks the border.
+- Left arm of Bastion: keep the top edge of the gauntlet below z = 5.10 in front, or Klingentanz on the upper arm cuts it when the elbow bends 95 degrees.
+- **Klinge `alt1`, Tiltmaster** (`klinge_alt1.py`): left and right are separate functions (`shoulder_l`, `shoulder_r`, ...); `*_r` are written for the left side and mirrored by the build.
+  - `skin()` is `b.plate` that returns a `Sheet`: `line`, `cell`, `gash` put engraving, paint and scars on the flat cells of the plate, so they neither float nor sink. Import them for other sets.
+  - Flutes are columns of the plate itself (`fluted()` gives the columns, `ramp()` where they start and end) with `smooth` of about 26; ridges laid on top looked like spikes.
+  - Framed plates have no chamfer (`bevel=0`), the border shades as a bead. That pays for the flutes.
+  - The three lower lames of the right shoulder hang on `upper_arm.R` and move with the arm. The neck guard clears the helm from -75 to 75 degrees of yaw.
 - **Falke `alt1`, Storm rigger** (`falke_alt1.py`): no wings; storm hat, shoulder cape of scallops, open coat of hinged lames, sea boots.
   - The lower row of the shoulder cape hangs on `upper_arm.L/.R`, because the game never turns `shoulder.*`. It is drawn for the hanging arm and turned into the rest pose with `stand_to_rest()`.
   - Coat panels are rows in `COAT` (angles, seams, offset) on the bone `thigh.*`. Rear panels end at 3.15 m to leave room for the bent calf. They still cut the unmoved cape when the leg swings back, as the standard skirt does; shortening them further did not change that.
