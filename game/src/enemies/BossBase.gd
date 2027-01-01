@@ -28,6 +28,7 @@ signal ap_changed(ap: int, max_ap: int)
 signal enraged_signal
 signal finisher_started
 signal defeated(boss_id: StringName)
+signal reward_done(part_id: StringName)   ## after the reward choice (or at once when there is none)
 
 const TELL_TIME := 0.6   ## minimum telegraph, GDD §8.2 tell system
 
@@ -45,6 +46,8 @@ const TELL_TIME := 0.6   ## minimum telegraph, GDD §8.2 tell system
 @export var auto_start: bool = true                  ## entrance begins when the player comes close
 @export var mark_seen: bool = true                   ## write "entrance seen" to the save file
 @export var honor_save: bool = true                  ## a seen entrance is not replayed after a retry
+@export var reward_id: StringName = &""             ## BossRewards id; offers 1 of 2 parts after the victory
+@export var offer_reward: bool = true                ## test arenas switch this off (the choice is saved)
 @export var quick_entrance: bool = false            ## name card only, no long scene (second boss of a duo)
 @export var victory_on_defeat: bool = true           ## false for bosses that are only part of a finale
 @export var enrage_mult: float = 1.3                 ## damage and speed bonus once enraged
@@ -686,6 +689,17 @@ func _run_finisher() -> void:
 	if victory_on_defeat:
 		_audio({"boss_active": false, "victory": true})
 	defeated.emit(boss_id)
+	_offer_reward()
+
+## Shows the "choose 1 of 2 parts" screen, then emits reward_done. Missions end on reward_done.
+func _offer_reward() -> void:
+	var chosen_id: StringName = &""
+	var scene := get_tree().current_scene if get_tree() != null else null
+	if offer_reward and reward_id != &"" and scene != null and ClassDB.class_exists(&"Node"):
+		var rc = RewardChoice.open(scene, reward_id)
+		if rc != null:
+			chosen_id = await rc.chosen
+	reward_done.emit(chosen_id)
 
 func _explode() -> void:
 	var cam := CinematicCamera.shared(get_tree())

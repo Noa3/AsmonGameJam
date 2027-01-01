@@ -88,6 +88,7 @@ func _run() -> void:
 	enc.cinematic_scale = 0.05
 	enc.honor_save = false
 	enc.mark_seen = false
+	enc.offer_reward = false
 	root.add_child(enc)
 	var stages: Array[int] = []
 	var done := [0]

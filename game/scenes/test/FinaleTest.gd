@@ -25,6 +25,7 @@ func _start_fight() -> void:
 	if enc != null:
 		enc.queue_free()
 	enc = FinaleEncounter.new()
+	enc.offer_reward = false
 	add_child(enc)
 	enc.boss_spawned.connect(_on_spawn)
 	enc.stage_changed.connect(_on_stage)

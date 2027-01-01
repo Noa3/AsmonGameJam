@@ -8,7 +8,7 @@ extends Node3D
 
 signal stage_changed(stage: int)   ## 1 = duel, 2 = survivor enraged, 3 = core
 signal boss_spawned(boss: BossBase)
-signal finished
+signal finished   ## fires after the reward choice, the mission ends here
 
 var claw: CrimsonClaw
 var rapier: BlueRapier
@@ -17,6 +17,7 @@ var stage: int = 0
 var cinematic_scale: float = 1.0
 var honor_save: bool = true
 var mark_seen: bool = true
+var offer_reward: bool = true
 var center: Vector3 = Vector3.ZERO
 var _fallen: int = 0
 
@@ -78,5 +79,6 @@ func _on_duelist_defeated(_id: StringName, _b: BossBase) -> void:
 	stage_changed.emit(3)
 	core = _spawn(AetherCore.new(), center + Vector3(0, 0.0, -16))
 	core.auto_start = false
-	core.defeated.connect(func(_i: StringName) -> void: finished.emit())
+	core.offer_reward = offer_reward
+	core.reward_done.connect(func(_p: StringName) -> void: finished.emit())
 	core.begin_entrance()

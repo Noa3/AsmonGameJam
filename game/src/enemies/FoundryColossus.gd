@@ -28,6 +28,7 @@ func _init() -> void:
 	stop_distance = 9.0
 	aggro_range = 70.0
 	poise_max = 520.0
+	reward_id = &"foundry_colossus"
 	phase_thresholds = [0.6]
 
 func _speed_mult() -> float:

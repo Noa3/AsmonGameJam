@@ -137,6 +137,7 @@ func _test_boss() -> void:
 	boss.auto_start = false
 	boss.mark_seen = false
 	boss.honor_save = false
+	boss.offer_reward = false
 	root.add_child(boss)
 	boss.global_position = Vector3(0, 0.1, -16)
 	boss.rng.seed = 7
@@ -278,6 +279,9 @@ func _test_boss() -> void:
 	# --- finisher
 	var defeated := [0]
 	boss.defeated.connect(func(id): defeated[0] += 1)
+	var rew := [0]
+	boss.reward_done.connect(func(_p): rew[0] += 1)
+	_check(boss.reward_id == &"iron_paladin", "boss knows its reward id")
 	var fin := [0]
 	boss.finisher_started.connect(func(): fin[0] += 1)
 	mech.external_input = false
@@ -289,6 +293,7 @@ func _test_boss() -> void:
 	_check(not boss.take_damage(50.0) and fin[0] == 1, "no second finisher")
 	await _wait(3.0)
 	_check(boss.state == BossBase.State.DEAD and defeated[0] == 1, "boss ends DEAD and defeated fires once")
+	_check(rew[0] == 1, "reward_done fires once (no choice screen in tests)")
 	_check(not mech.external_input, "player gets control back after the finisher")
 	_check(is_equal_approx(Engine.time_scale, 1.0), "time scale normal after the finisher")
 

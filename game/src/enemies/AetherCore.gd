@@ -11,6 +11,7 @@ func _init() -> void:
 	height_m = 9.0
 	move_speed = 0.0
 	stop_distance = 9999.0
+	reward_id = &"claw_and_rapier"
 	phase_thresholds = []
 	poise_max = 99999.0
 	gravity = 0.0
