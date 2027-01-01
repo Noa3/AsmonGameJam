@@ -33,11 +33,11 @@ from sabrecat_body import CORNER, EYE, G, H, HF, HS, HU, J, TOES_B, TOES_F, bell
 
 @dataclass
 class Level:
-    quads: int = 5600             # of the skin before the wounds are cut in
+    quads: int = 5000             # of the skin before the wounds are cut in
     cards: int = 3600             # locks of hair
     wide: float = 1.0             # width of the locks
     shells: int = 9              # layers of short fur, 0 = none
-    shell_quads: int = 2300
+    shell_quads: int = 1750
     small: bool = True            # molars, whiskers, saliva, torn flaps
     sides: int = 7
     coat: float = .46             # height in the hair that the painted coat shows
@@ -107,7 +107,7 @@ def mouth_inside(p):
     x, f, u = to_head(p)
     slot = np.minimum(np.minimum(lip_up(f) - u, u - lip_lo(f)), f - CORNER) + .008
     pal = .10 - (np.linalg.norm(np.stack([x / .043, (f - .205) / .112, (u + .068) / .034], 1), axis=1) - 1)
-    flo = .14 - (np.linalg.norm(np.stack([x / .032, (f - .212) / .092, (u + .106 + .12 * (f - .212)) / .024], 1), axis=1) - 1)
+    flo = .14 - (np.linalg.norm(np.stack([x / .031, (f - .196) / .080, (u + .103 + .10 * (f - .196)) / .022], 1), axis=1) - 1)
     thr = .046 - np.linalg.norm(np.stack([x, u + .099], 1), axis=1)
     thr = np.where((f > .05) & (f < .21), thr, -1)
     return np.maximum.reduce([np.where((slot > 0) & (np.abs(x) < .058), .01, -1), pal, flo, thr])
@@ -193,7 +193,7 @@ def length(P, N):
     l = l - .0035 * (1 - ramp(z, .35, .62)) - .003 * (1 - ramp(z, .06, .16))
     l = np.where(f > .0, .024 - .017 * ramp(f, .02, .17) - .0035 * ramp(f, .22, .30), l)
     pad = (z < .034) & (N[:, 2] < -.35)
-    nose = (f > .318) & (u > -.012) & (u < .047) & (np.abs(P[:, 0]) / HS < np.interp(u, [-.012, .004, .018, .034, .046], [.005, .011, .024, .033, .027]))     # triangle
+    nose = (f > .318) & (u > -.012) & (u < .047) & (np.abs(P[:, 0]) / HS < np.interp(u, [-.012, .004, .018, .032, .044], [.004, .009, .020, .028, .022]))     # triangle
     lid = np.linalg.norm(np.stack([hx - EYE[0], f - EYE[1] - .006, (u - EYE[2]) * 1.25], 1), axis=1) < .0290
     lips = (f > CORNER - .012) & ((np.abs(u - lip_up(f)) < .0085) | (np.abs(u - lip_lo(f)) < .0095)) & (f < .36)
     return np.where(pad | nose | lid | lips | (mouth_inside(P) > -.002), 0, l)
@@ -207,8 +207,8 @@ def tone(P, N):
     t = t - .30 * ramp(N[:, 2], .72, .95) * ramp(z, .9, 1.0)
     t = t - .16 * ramp(z, .80, 1.0) - .30 * ramp(-y, .34, .48) * (1 - ramp(-y, .86, .98)) * ramp(z, .62, .80)
     t = t - .26 * (1 - ramp(z, .12, .40))
-    face = .50 - .24 * ramp(u, .06, .10) * (1 - ramp(f, .12, .22)) + .42 * ramp(f, .225, .275) * (u < .010) + .36 * ramp(-u, .09, .13)        # pale whisker pads and chin
-    face = face - .34 * bell(f, .250, .016) * (u < .036) * (u > -.03) * (hx < .075) + .30 * bell(f, .218, .022) * bell(u, .084, .014) - .25 * bell(f, CORNER, .03) * bell(u, -.06, .02)
+    face = .50 - .22 * ramp(u, .055, .10) + .46 * ramp(f, .232, .266) * (1 - ramp(u, .006, .026)) + .40 * ramp(-u, .088, .112)                # dark forehead, pale muzzle and chin
+    face = face + .44 * bell(f, .220, .030) * bell(u, .010, .014) * ramp(hx, .034, .052) + .60 * bell(f, .210, .022) * bell(u, .088, .015) * bell(hx, .050, .022)       # pale patch below and above the eye
     t = np.where(f > .03, face, t)
     bare = length(P, N) <= 0
     return np.clip(np.where(bare, np.where(z < .05, .22, .04), t), 0, 1)
@@ -218,7 +218,9 @@ def soil(P, N):
     """+ blood on muzzle, chin, throat and forepaws, - mud on the lower legs."""
     x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]
     hx, f, u = to_head(P)
-    b = .78 * ramp(f, .17, .28) * ramp(-u, -.005, .040) * (1 - .38 * ramp(-u, .09, .13)) + .28 * ramp(-u, .11, .15) * ramp(f, .08, .2)
+    up, lo = u - lip_up(f), lip_lo(f) - u                                 # height above the upper lip, depth below the lower one
+    b = .74 * ramp(f, .17, .25) * (1 - ramp(up, .004, .034)) * ramp(up, -.012, -.003) + .62 * ramp(f, .18, .26) * (1 - ramp(lo, .012, .046)) * ramp(lo, -.012, -.003)
+    b = np.maximum(b, .28 * ramp(-u, .11, .15) * ramp(f, .08, .2) * (1 - ramp(f, .2, .26)))
     b = np.maximum(b, .52 * ramp(-y, .55, .70) * ramp(-N[:, 2], .25, .75) * (f < .1))
     b = np.maximum(b, .60 * (1 - ramp(z, .07, .30)) * (y < -.2))
     m = .74 * (1 - ramp(z, .10, .40)) * (y > .2) + .60 * bell(z, .27, .09) * (y < -.2) + .30 * (1 - ramp(z, .40, .60)) * ramp(-N[:, 2], .0, .6)
@@ -275,14 +277,15 @@ def teeth(fl, lv):
         else:
             put(path, .0195, .0115, side, "head", s, 9, 9, power=2.1)
     for s in (1, -1):
-        for i, (x, f) in enumerate(((.0065, .326), (.0195, .321), (.0325, .311))):
-            u = lip_up(f) + .012
-            put([H(x, f, u), H(x * 1.03, f + .006, u - .018), H(x * 1.05, f + .001, u - .036 - .004 * i)], .0060, .0058, side, "head", s)
-            g = .306 - .005 * i * i
-            u = lip_lo(g) - .010
-            put([H(x * .80, g, u), H(x * .82, g + .005, u + .015), H(x * .84, g + .002, u + .029)], .0050, .0048, side, "jaw", s)
-        u = lip_lo(.282) - .012
-        put([H(.034, .283, u), H(.036, .292, u + .022), H(.036, .286, u + .046)], .0085, .0070, side, "jaw", s)
+        # six tiny incisors in a short arc, a gap, then the lower canine in front of the sabre
+        for i, (x, f, k) in enumerate(((.0042, .320, .85), (.0120, .318, .95), (.0205, .312, 1.25))):
+            u = lip_up(f) + .010
+            put([H(x, f, u), H(x * 1.02, f + .004, u - .012 * k), H(x * 1.03, f - .001, u - .021 * k)], .0038 * k, .0034 * k, side, "head", s)
+            x, g = x * .80, f - .016
+            u = lip_lo(g) - .006
+            put([H(x, g, u), H(x, g + .003, u + .010 * k), H(x, g + .001, u + .016 * k)], .0032 * k, .0030 * k, side, "jaw", s)
+        u = lip_lo(.295) - .012
+        put([H(.0285, .294, u), H(.0320, .304, u + .024), H(.0335, .298, u + .058)], .0100, .0082, side, "jaw", s, 7, power=1.9)
         if not lv.small:
             continue
         for f, h, w in ((.250, .016, .009), (.222, .027, .016), (.187, .018, .012)):       # shearing teeth
@@ -294,7 +297,7 @@ def teeth(fl, lv):
 
 
 def gums(fl, lv):
-    for arch, line, bone, dy in ((((.050, .150), (.051, .215), (.051, .255), (.050, .284), (.034, .302), (.012, .314)), lip_up, "head", .013), (((.043, .150), (.041, .215), (.037, .252), (.032, .282), (.018, .293), (.007, .297)), lip_lo, "jaw", -.008)):
+    for arch, line, bone, dy in ((((.050, .150), (.051, .215), (.051, .255), (.046, .284), (.030, .303), (.011, .312)), lip_up, "head", .010), (((.043, .150), (.040, .215), (.034, .252), (.029, .285), (.016, .296), (.006, .299)), lip_lo, "jaw", -.006)):
         pts = [H(x, f, line(f) + dy) for x, f in arch]
         pts = pts + [p * [-1, 1, 1] for p in pts[::-1]]
         path = curve(pts, 25 if lv.small else 13)
@@ -305,11 +308,69 @@ def gums(fl, lv):
             k = .0105 * HS * (1 + .16 * math.sin(i * 2.1))
             rings.append([p + s * math.cos(a) * k + HU * math.sin(a) * k * 1.25 for a in np.linspace(0, 2 * math.pi, 7)[:-1]])
         v, f = FL.loft(rings, True, True)
-        fl.add(v, f, "mucosa", ao=.72, tone=.64, stain=.30, w={bone: 1})
+        fl.add(v, f, "mucosa", ao=.60, tone=.38, stain=.18, w={bone: 1})
+
+
+def lips(fl, F, lv):
+    """Wet black edge of the lower lip behind the sabres: it lies against the upper lip, so the mouth is open only in front."""
+    fs = np.linspace(CORNER + .002, .268, 11 if lv.small else 6)
+    x = np.linspace(.16, .01, 500)
+    pts = []
+    for f in fs:
+        hit = int(np.argmax(F(np.array([H(i, f, lip_lo(f) - .008 - .9 * i * i) for i in x])) < 0))
+        pts.append(np.array([x[hit] - .004, f, 0]))
+    pts = np.array(pts)
+    for _ in range(3):                                                   # smooth run along the jaw
+        pts[1:-1, 0] = (pts[:-2, 0] + 2 * pts[1:-1, 0] + pts[2:, 0]) / 4
+    n, rings = 6, []
+    for i, (q, f) in enumerate(zip(pts, fs)):
+        k = HS * .0075 * math.sqrt(max(1 - (2 * i / (len(fs) - 1) - 1) ** 2, .04)) * (1 + .10 * math.sin(i * 2.3))
+        c = H(q[0], f, (lip_lo(f) + lip_up(f)) / 2 - .002 - .9 * q[0] ** 2)
+        rings.append([c + np.array([math.cos(b) * k * .8, 0, 0]) + HU * math.sin(b) * k * 1.15 for b in np.linspace(0, 2 * math.pi, n + 1)[:-1]])
+    v0, f0 = FL.loft(rings, True, True)
+    k = np.repeat(.5 * (1 - ramp(fs, CORNER - .004, CORNER + .030)), n)
+    for s in (1, -1):
+        v, f = mirrored(v0, f0, s)
+        fl.add(v, f, "mucosa", uv=np.stack([np.repeat(np.arange(len(fs)) * .012, n), np.tile(np.arange(n) * .006, len(fs))], 1), tone=.10, ao=.85, stain=.25, w={"jaw": 1 - k, "head": k})
+
+
+def on_face(F, pts):
+    """Points (x, f, u) near the head -> places on the skin and their normals."""
+    q = np.array([H(*a) for a in pts])
+    for _ in range(10):
+        q = q - F.grad(q) * np.clip(F(q), -.02, .02)[:, None]
+    return q, F.grad(q)
+
+
+def face_marks(fl, fur, F, lv, rng):
+    """Tear line from the inner corner of the eye to the nose, dark stripes on forehead and cheeks."""
+    n = 9 if lv.small else 5
+    for s in (1, -1):
+        m = np.array([s, 1, 1])
+        q, nn = on_face(F, curve([(.040, .246, .036), (.036, .262, .020), (.033, .282, .010), (.028, .302, .008)], n))
+        t = np.gradient(q, axis=0)
+        sd = unit(np.cross(nn, t))
+        w = HS * np.interp(np.linspace(0, 1, n), [0, .25, 1], [.0060, .0046, .0016])[:, None]
+        v = np.stack([q - sd * w, q + nn * .0052 * HS, q + sd * w], 1).reshape(-1, 3) + np.repeat(nn, 3, 0) * .0015
+        f = [[j * 3 + k, j * 3 + k + 1, j * 3 + k + 4, j * 3 + k + 3] for j in range(n - 1) for k in range(2)]
+        if np.dot(np.cross(v[1] - v[0], v[3] - v[0]), nn[0]) < 0:
+            f = [g[::-1] for g in f]
+        v, f = mirrored(v, f, s)
+        fl.add(v, f, "hide", n=np.repeat(nn, 3, 0) * m, uv=np.stack([np.repeat(np.linspace(0, .08, n), 3), np.tile([0, .005, .010], n)], 1), tone=0, fur=0, ao=.9, w={"head": 1})
+        for path, L, wide in (([(.007, .186, .112), (.010, .140, .135), (.012, .080, .140)], .036, .017), ([(.027, .188, .108), (.036, .140, .128), (.042, .075, .130)], .038, .018),
+                              ([(.050, .176, .098), (.064, .130, .108), (.070, .080, .108)], .036, .017), ([(.088, .188, .034), (.104, .140, .022), (.112, .090, .010)], .042, .018),
+                              ([(.092, .190, -.002), (.110, .140, -.026), (.112, .100, -.050)], .040, .016)):
+            k = 9 if lv.small else 3
+            q, nn = on_face(F, curve(path, k + 1))
+            for j in range(k):
+                for side in ((-1, 1) if lv.small else (0,)):
+                    d = unit(q[j + 1] - q[j])
+                    o = q[j] + np.cross(nn[j], d) * side * .005 + rng.normal(0, .0015, 3)
+                    FL.card(fur, o * m, d * m, nn[j] * m, L * rng.uniform(.8, 1.2) * (1 if lv.small else 1.6), wide * (1 if lv.small else 1.5), rng, rng.uniform(0, 1, 2), .16, segs=2, tone=rng.uniform(.0, .06), ao=.95, w={"head": 1})
 
 
 def tongue(fl, lv):
-    path = curve([H(0, .110, -.106), J["tg0"], J["tg1"], J["tg2"], H(0, .318, -.104)], 10 if lv.small else 6)
+    path = curve([H(0, .110, -.106), J["tg0"], J["tg1"], H(0, .270, -.104), H(0, .290, -.099)], 10 if lv.small else 6)
     n, m = 10, len(path)
     rings, W = [], {k: [] for k in ("jaw", "tongue_1", "tongue_2")}
     for i, p in enumerate(path):
@@ -347,42 +408,46 @@ def claws(fl, lv):
 
 
 def eyes(fl, lv, wounds):
-    r = .0222 * HS
+    r = .0205 * HS
     for s, S in ((1, "L"), (-1, "R")):
-        c = H(EYE[0] - .0035, EYE[1] - .0045, EYE[2])
         z = unit(HF * .88 + np.array([.48, 0, 0]) + HU * .06)
+        c = H(EYE[0] - .0035, EYE[1] - .0045, EYE[2]) - z * .0035
         x = unit(np.cross(HU, z))
         y = np.cross(z, x)
         x, y = x * math.cos(.26) + y * math.sin(.26), y * math.cos(.26) - x * math.sin(.26)      # slanted: outer corner high
         at = lambda q, k=1.0: c + (x * q[0] + y * q[1] + z * q[2]) * r * k
         n = 14 if lv.small else 8
-        rows, uv = [], []
+        rows, uv, shade = [], [], []
         for a in np.linspace(.02, 1.75, 7 if lv.small else 4):
-            ring = [(math.sin(a) * math.cos(b), math.sin(a) * math.sin(b), math.cos(a) * (1.0 + .10 * max(0, 1 - a / .7))) for b in np.linspace(0, 2 * math.pi, n + 1)[:-1]]
+            ring = [(math.sin(a) * math.cos(b), math.sin(a) * math.sin(b), math.cos(a) * (1.0 + .06 * max(0, 1 - a / .7))) for b in np.linspace(0, 2 * math.pi, n + 1)[:-1]]
             rows.append([at(q) for q in ring])
             uv += [(q[0], q[1]) for q in ring]
+            shade += [.95 - .60 * ramp(q[1], -.05, .38) for q in ring]                          # the heavy lid throws its shadow on the ball
         v, f = FL.loft(rows, True, False)
         v, f = mirrored(v, f, s)
-        fl.add(v, f, "eye", n=unit(v - c * [s, 1, 1]), uv=uv, tone=0 if s > 0 else 1, ao=.85, w={f"eye.{S}": 1})
-        # lids: the upper one hangs low over the inner corner, lower still over the blind eye
-        m = 9 if lv.small else 6
+        fl.add(v, f, "eye", n=unit(v - c * [s, 1, 1]), uv=uv, tone=0 if s > 0 else 1, ao=shade, w={f"eye.{S}": 1})
+        # almond: both lids meet in the corners; black wet rim, then fur. The upper one cuts the iris, over the blind eye it hangs half closed
+        m = 13 if lv.small else 7
         for up in (1, -1):
-            v, t, k_ = [], [], 4
-            for i, q in enumerate(np.linspace(-.97, .97, m)):
-                rho = math.sqrt(1 - q * q)
-                e = (.34 + .28 * q - (.12 if s < 0 else 0)) if up > 0 else -.50 - .05 * q      # local x points outwards on both sides after mirroring
-                b0 = math.asin(np.clip(e / max(rho, .2), -.95, .95))
-                for j, (b, k) in enumerate(((b0, 1.0), (b0, 1.13), (b0 + up * .5, 1.20), (up * 1.75, 1.22))):
-                    v.append(at((q, rho * math.sin(b), rho * math.cos(b)), k))
+            v, t = [], []
+            rings = ((0, 1.0), (.05, 1.10), (.24 if up > 0 else .17, 1.15), (.60, 1.22), (1.10, 1.16))
+            for q in np.linspace(-1.28, 1.28, m):
+                open_ = max(1 - abs(q) ** 2.1, 0)
+                top = (.36 + .10 * q) if s > 0 else (.04 - .16 * q)
+                e = open_ * (top if up > 0 else -.52 if s > 0 else -.40)
+                for j, (d, k) in enumerate(rings):
+                    a, b = q * 1.12, np.clip(e + up * d * (1 if abs(q) < 1 else .75), -1.45, 1.45)
+                    v.append(at((math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b)), k))
                     t.append(j)
+            k_ = len(rings)
             f = [[i * k_ + j, i * k_ + j + 1, (i + 1) * k_ + j + 1, (i + 1) * k_ + j] for i in range(m - 1) for j in range(k_ - 1)]
-            v = np.array(v)
-            if np.dot(np.cross(v[f[1][1]] - v[f[1][0]], v[f[1][2]] - v[f[1][0]]), v[f[1][0]] - c) < 0:
+            v, t = np.array(v), np.array(t)
+            g = f[(m // 2) * (k_ - 1) + 2]
+            if np.dot(np.cross(v[g[1]] - v[g[0]], v[g[2]] - v[g[0]]), v[g[0]] - c) < 0:
                 f = [q[::-1] for q in f]
-            t = np.array(t)
             v, f = mirrored(v, f, s)
-            nn = unit(v - c * [s, 1, 1])
-            fl.add(v, f, "hide", n=nn, uv=np.stack([t * .01, np.repeat(np.linspace(0, .05, m), k_)], 1), tone=np.where(t < 2, .03, .22), fur=np.where(t < 2, 0, .9), tip=.4, ao=np.where(t == 0, .5, .8),
+            nn = FL.vertex_normals(v, f)
+            fl.add(v, f, "hide", n=nn, uv=np.stack([t * .01, np.repeat(np.linspace(0, .05, m), k_)], 1), tone=np.select([t < 3, t == 3], [.0, .25], .70), fur=np.where(t < 3, 0, .9), tip=.45, ao=np.where(t == 0, .45, .9),
                    wound=wounds(v, nn), w={f"lid.{S}" if up > 0 else "head": 1})
 
 
@@ -528,13 +593,16 @@ def whiskers(fur, rng):
 
 
 # ------------------------------------------------------------------ long hair
+SEAM = {}                                                                # points where hair of two regions meets, see build()
+
+
 def locks(p, n):
     """Length, lift and distance of the locks at points of the skin."""
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
     hx, f, u = to_head(p)
     L = np.where(z > .60, .040, .026)
     lift = np.full(len(p), .17)
-    gap = np.where(z > .60, .072, .056)
+    gap = np.where(z > .60, .084, .062)
 
     near_head = ramp(-y, .26, .62)                                       # 0 at the shoulder (short, lies flat) .. 1 at the neck
 
@@ -546,6 +614,9 @@ def locks(p, n):
     zone((n[:, 1] > .35) & (z < .66) & (z > .28) & (y < -.10), .062, .42, .029)                         # elbows, back of the forearm
     zone((n[:, 1] > .45) & (y > .50) & (z > .48), .058, .38, .036)                                      # back of the thighs
     zone((n[:, 1] > .35) & (z < .40) & (z > .12) & (y > .55), .040, .40, .030)
+    if SEAM:
+        d = np.array([SEAM["kd"].find(V(q))[2] for q in p])
+        zone((d < .030) & (z > .40) & (y > .10) & (y < .62), .046, .13, .025)                          # trunk to hind leg
     zone(y > .78, .095, .34, .022)                                                                      # tail
     neck = (y < -.40) & (f < .035) & (z > .55)
     zone(neck, .080 + near_head * (.065 + .070 * ramp(-n[:, 2], -.5, .6)), .56, .0228)                  # ruff, longest at the throat
@@ -553,8 +624,8 @@ def locks(p, n):
     zone((f >= .035) & (f < .130) & (hx > .070) & (u < .03), .098, .58, .0205)                           # cheeks
     zone((f >= .035) & (f < .165) & (u < -.120), .088, .45, .025)                                       # under the jaw
     zone((f >= .035) & (f < .165) & (u > .02), .034, .25, .030)
-    zone((f > .225) & (u < -.178), .040, .35, .020)                                                     # chin
-    bare = ((f > .165) & ~((f > .225) & (u < -.178))) | (z < .11) | (length(p, n) <= 0) | (mouth_inside(p) > -.01)
+    zone((f > .225) & (u < -.150), .026, .22, .020)                                                     # chin
+    bare = ((f > .165) & ~((f > .225) & (u < -.150))) | (z < .11) | (length(p, n) <= 0) | (mouth_inside(p) > -.01)
     eared = np.linalg.norm(np.stack([hx - .090, f - .060, u - .125], 1), axis=1) < .034
     return L, lift, np.where(bare | eared, 99, gap)
 
@@ -650,8 +721,17 @@ def build(name, rig):
     shade = unit(N * (1 - k) + cutN * k)
 
     skin, fur, shell = Flesh(), Flesh(), Flesh()
+    c8 = region(P, N, Q)
+    at = {}
+    for q, r in zip(Q, c8):
+        for i in q:
+            at.setdefault(i, set()).add(int(r))
+    rim = [i for i, r in at.items() if len({k // 2 for k in r if k < 8}) > 1]
+    SEAM["kd"] = FL.Near(P[rim]).kd
     teeth(skin, lv)
     gums(skin, lv)
+    lips(skin, F, lv)
+    face_marks(skin, fur, F, lv, rng)
     tongue(skin, lv)
     claws(skin, lv)
     eyes(skin, lv, wounds)
@@ -722,6 +802,6 @@ POSES = {
     "walk": (0, "neck_1:5;6;0,head:-4;4;0,shoulder.L:-12;0;0,upper.L:-20;0;0,lower.L:6;0;0,shoulder.R:10;0;0,upper.R:22;0;0,lower.R:-30;0;0,paw_F.R:34;0;0,thigh.L:18;0;0,shin.L:4;0;0,hock.L:4;0;0,thigh.R:-22;0;0,shin.R:20;0;0,hock.R:-10;0;0,tail_1:0;10;0"),
 }
 
-LEVELS = {"sabre_cat": Level(), "sabre_cat_lod1": Level(quads=1420, cards=360, wide=2.3, shells=0, small=False, sides=5, coat=.48)}
+LEVELS = {"sabre_cat": Level(), "sabre_cat_lod1": Level(quads=1060, cards=290, wide=2.3, shells=0, small=False, sides=5, coat=.48)}
 ASSETS = {"sabre_cat": Asset(custom=build, bones=BONES, soft={"all": ["hips"]}, budget=62000, size=(None, None, None)),        # 35,000 without the shells
           "sabre_cat_lod1": Asset(custom=build, bones=BONES, soft={"all": ["hips"]}, budget=6000, size=(None, None, None))}

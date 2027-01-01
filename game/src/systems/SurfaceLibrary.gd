@@ -28,6 +28,8 @@ const DETAIL_MATERIALS: Array[String] = [
 const CREATURE_MATERIALS: Array[String] = [
 	"res://assets/materials/creature.tres",    # creatures: skin, flesh, teeth (creature_part.gdshader)
 	"res://assets/materials/creature_fur.tres",
+	"res://assets/materials/creature_boar.tres",
+	"res://assets/materials/creature_boar_fur.tres",
 ]
 ## Order = layer index in env_palette.gdshaderinc (ENV_LAYERS in blender/lib/aegis/palette.py).
 const ENV_LAYERS: Array[String] = ["env_cliff", "env_limestone", "env_ashlar", "env_rooftile", "env_plaster",

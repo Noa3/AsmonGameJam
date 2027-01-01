@@ -36,10 +36,10 @@ func _attack_defs(for_phase: int) -> Array[Dictionary]:
 				"recover": 0.9, "weight": 3.0, "wind": -2.2, "strike": 0.9},
 			{"id": &"shield_charge", "limb": &"left_arm", "kind": "charge", "tell": 0.6, "active": 0.55,
 				"dmg": 75.0, "speed": 26.0, "width": 3.6, "range_min": 9.0, "range_max": 40.0,
-				"recover": 1.4, "weight": 3.0, "wind": -1.3, "strike": -0.2},
+				"recover": 1.4, "weight": 3.0, "wind": -0.35, "strike": -0.1},   # more would tip the shield flat
 			{"id": &"grapple", "limb": &"left_arm", "kind": "grapple", "tell": 0.6, "hit_at": 0.15,
 				"dmg": 30.0, "reach": 16.0, "arc": 40.0, "ground_only": true, "range_min": 6.0,
-				"range_max": 16.0, "recover": 1.1, "weight": 2.0, "wind": -1.6, "strike": -1.5},
+				"range_max": 16.0, "recover": 1.1, "weight": 2.0, "wind": 0.35, "strike": -0.6},
 		]
 	return [
 		{"id": &"flurry", "limb": &"right_arm", "kind": "flurry", "tell": 0.6, "hit_at": 0.1,
@@ -65,13 +65,14 @@ func _on_phase_enter(new_phase: int) -> void:
 			hide_part(sp)
 		show_broken("head_part", true)
 		show_broken("torso", true)
-		var shield_pos := global_position + Vector3(0, height_m * 0.5, 0) - global_transform.basis.x * 1.5
+		var shield_pos := global_position + Vector3(0, height_m * 0.4, 0) - global_transform.basis.x * 1.5 - global_transform.basis.z * 2.0
 		_shatter(shield_pos, 22, 1.4, "res://assets/models/enemies/shield_shard_%d.glb", 7)   # shield shrapnel (GDD R7)
 		# berserk look: the visor and trim start to glow steadily
 		_set_glow(&"eyes", 1.0)
+		_set_glow(&"body", 0.6)   # the heart behind the torn breast plate
 
 const MODEL := "res://assets/models/enemies/iron_paladin.glb"
-const MODEL_SCALE := 1.13   ## model is about 5.3 m, the boss is 6 m
+const MODEL_SCALE := 1.02   ## 5.9 m in his stance, the boss is 6 m
 const SHIELD_PARTS: Array[String] = ["shield_1_part", "shield_2_part", "shield_3_part", "shield_4_part",
 		"shield_5_part", "shield_6_part", "shield_7_part"]
 
@@ -80,7 +81,7 @@ func _build_visuals() -> void:
 	left.append_array(SHIELD_PARTS)
 	if _load_model(MODEL, MODEL_SCALE, {
 			&"right_arm": ["arm_r", "mace"], &"left_arm": left, &"legs": ["leg_l", "leg_r"],
-			&"eyes": ["head_part"], &"body": ["torso"]},
+			&"eyes": ["head_part", "head_broken"], &"body": ["torso", "torso_broken"]},
 			{&"right_arm": "upper_arm.R", &"left_arm": "upper_arm.L"}):
 		return
 	_build_placeholder()

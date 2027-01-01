@@ -1,10 +1,10 @@
 [
  {
   "file": "game/assets/models/enemies/iron_paladin.glb",
-  "bytes": 16035020,
-  "tris": 119008,
-  "verts": 224722,
-  "surfaces": 17,
+  "bytes": 15122392,
+  "tris": 90718,
+  "verts": 172939,
+  "surfaces": 18,
   "images": 0,
   "bones": [
    "cape_1",
@@ -23,6 +23,7 @@
    "index_1.R",
    "index_2.L",
    "index_2.R",
+   "keys_1",
    "middle_1.L",
    "middle_1.R",
    "middle_2.L",
@@ -46,9 +47,14 @@
    "shoulder.L",
    "shoulder.R",
    "socket_shield_L",
+   "socket_smoke_L",
+   "socket_smoke_R",
    "socket_weapon_R",
    "spine_lower",
    "spine_upper",
+   "surcoat_1",
+   "surcoat_2",
+   "surcoat_3",
    "thigh.L",
    "thigh.R",
    "thumb_1.L",
@@ -57,23 +63,24 @@
    "thumb_2.R",
    "toe.L",
    "toe.R",
+   "trophy_1",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "size": [
-   5.652,
-   6.001,
-   3.076
+   5.941,
+   6.06,
+   3.231
   ],
   "min": [
-   -3.13,
-   0.0,
-   -1.191
+   -3.135,
+   -0.001,
+   -1.333
   ],
   "max": [
-   2.522,
-   6.001,
-   1.885
+   2.806,
+   6.059,
+   1.898
   ],
   "used_bones": [
    "cape_1",
@@ -92,6 +99,7 @@
    "index_1.R",
    "index_2.L",
    "index_2.R",
+   "keys_1",
    "middle_1.L",
    "middle_1.R",
    "middle_2.L",
@@ -116,6 +124,9 @@
    "socket_weapon_R",
    "spine_lower",
    "spine_upper",
+   "surcoat_1",
+   "surcoat_2",
+   "surcoat_3",
    "thigh.L",
    "thigh.R",
    "thumb_1.L",
@@ -124,42 +135,44 @@
    "thumb_2.R",
    "toe.L",
    "toe.R",
+   "trophy_1",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "budget": 90000,
   "parts": {
-   "torso": 18724,
-   "head_part": 10138,
-   "arm_l": 13509,
-   "arm_r": 13539,
-   "leg_l": 11247,
-   "leg_r": 11243,
-   "cloak": 2212,
-   "mace": 3588,
-   "shield_1_part": 542,
-   "shield_2_part": 1210,
-   "shield_3_part": 711,
-   "shield_4_part": 1093,
-   "shield_5_part": 491,
-   "shield_6_part": 726,
-   "shield_7_part": 623,
-   "torso_broken": 20235,
-   "head_broken": 9177
+   "torso": 8015,
+   "hips": 6496,
+   "head_part": 8678,
+   "arm_l": 11196,
+   "arm_r": 8918,
+   "leg_l": 9085,
+   "leg_r": 9238,
+   "cloak": 3280,
+   "mace": 2338,
+   "shield_1_part": 775,
+   "shield_2_part": 1466,
+   "shield_3_part": 776,
+   "shield_4_part": 903,
+   "shield_5_part": 658,
+   "shield_6_part": 1013,
+   "shield_7_part": 716,
+   "torso_broken": 9167,
+   "head_broken": 8000
   },
   "flags": []
  },
  {
   "file": "game/assets/models/enemies/shield_shard_1.glb",
-  "bytes": 12360,
-  "tris": 172,
-  "verts": 204,
+  "bytes": 19592,
+  "tris": 198,
+  "verts": 259,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
-   0.738,
-   0.319,
+   0.74,
+   0.325,
    1.183
   ],
   "min": [
@@ -168,8 +181,8 @@
    -0.594
   ],
   "max": [
-   0.385,
-   0.152,
+   0.387,
+   0.158,
    0.589
   ],
   "used_bones": [],
@@ -178,26 +191,26 @@
  },
  {
   "file": "game/assets/models/enemies/shield_shard_2.glb",
-  "bytes": 19636,
-  "tris": 264,
-  "verts": 344,
+  "bytes": 29564,
+  "tris": 260,
+  "verts": 409,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
-   0.971,
-   0.373,
-   1.583
+   0.978,
+   0.383,
+   1.584
   ],
   "min": [
-   -0.485,
-   -0.24,
-   -0.804
+   -0.506,
+   -0.248,
+   -0.772
   ],
   "max": [
-   0.487,
-   0.133,
-   0.779
+   0.473,
+   0.134,
+   0.812
   ],
   "used_bones": [],
   "budget": 300,
@@ -205,25 +218,25 @@
  },
  {
   "file": "game/assets/models/enemies/shield_shard_3.glb",
-  "bytes": 15504,
-  "tris": 208,
-  "verts": 265,
+  "bytes": 22892,
+  "tris": 236,
+  "verts": 307,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
-   0.728,
-   0.286,
-   1.282
+   0.731,
+   0.292,
+   1.283
   ],
   "min": [
    -0.429,
    -0.147,
-   -0.671
+   -0.672
   ],
   "max": [
-   0.299,
-   0.139,
+   0.301,
+   0.145,
    0.611
   ],
   "used_bones": [],
@@ -232,25 +245,25 @@
  },
  {
   "file": "game/assets/models/enemies/shield_shard_4.glb",
-  "bytes": 21208,
-  "tris": 270,
-  "verts": 376,
+  "bytes": 32248,
+  "tris": 302,
+  "verts": 447,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
-   0.719,
-   0.196,
+   0.721,
+   0.193,
    1.326
   ],
   "min": [
-   -0.35,
-   -0.109,
+   -0.351,
+   -0.102,
    -0.586
   ],
   "max": [
-   0.369,
-   0.087,
+   0.37,
+   0.091,
    0.74
   ],
   "used_bones": [],
@@ -259,25 +272,25 @@
  },
  {
   "file": "game/assets/models/enemies/shield_shard_5.glb",
-  "bytes": 10436,
-  "tris": 132,
-  "verts": 169,
+  "bytes": 20104,
+  "tris": 188,
+  "verts": 268,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
-   0.586,
-   0.296,
-   1.282
+   0.588,
+   0.302,
+   1.283
   ],
   "min": [
-   -0.241,
+   -0.243,
    -0.148,
    -0.698
   ],
   "max": [
    0.345,
-   0.148,
+   0.154,
    0.585
   ],
   "used_bones": [],
@@ -286,25 +299,25 @@
  },
  {
   "file": "game/assets/models/enemies/shield_shard_6.glb",
-  "bytes": 11904,
-  "tris": 160,
-  "verts": 196,
+  "bytes": 20052,
+  "tris": 200,
+  "verts": 266,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
-   0.934,
-   0.318,
-   1.224
+   0.936,
+   0.324,
+   1.225
   ],
   "min": [
    -0.465,
    -0.181,
-   -0.578
+   -0.579
   ],
   "max": [
-   0.469,
-   0.137,
+   0.471,
+   0.143,
    0.646
   ],
   "used_bones": [],
@@ -313,25 +326,25 @@
  },
  {
   "file": "game/assets/models/enemies/shield_shard_7.glb",
-  "bytes": 11300,
-  "tris": 140,
-  "verts": 186,
+  "bytes": 16328,
+  "tris": 156,
+  "verts": 212,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
-   0.788,
-   0.312,
-   1.003
+   0.79,
+   0.318,
+   1.004
   ],
   "min": [
-   -0.423,
+   -0.425,
    -0.166,
    -0.488
   ],
   "max": [
    0.365,
-   0.146,
+   0.152,
    0.515
   ],
   "used_bones": [],

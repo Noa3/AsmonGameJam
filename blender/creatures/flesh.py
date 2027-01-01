@@ -11,13 +11,13 @@ Vertex data (creature_part.gdshader, creature_fur.gdshader)
   UV3, UV4 (CUSTOM0)  place in the frame of the nearest wound (x level, y down, 1 = half its length), distance
                       outside its reach (0 inside), code = kind + 4 * onset + 64 * angle + 2048 * aspect
 
-How an older creature takes this over (the boar: boar.py uses the machine data of geo.Build)
-  1. keep its Field, J, BONES; leave out gear() and straps(); get the skin from skin() here instead of sculpt.skin
-  2. write five functions on the skin points: hair_uv (U along the hair), comb, length, tone, soil; copy the ones of
-     sabrecat.py and change the zones. Bristles: length .03 and more on the back, lift .5, hair_density near 90
-  3. one Flesh each for skin, fur and shells, filled as in sabrecat.build(); tusks with horn(), ears and eyes as there
-  4. a WOUNDS list; then own creature_boar*.tres with its colours if the cat's brown does not fit: copy creature.tres and
-     creature_fur.tres, register both names in assign_materials.gd and SurfaceLibrary.gd
+A new creature, examples sabrecat.py (4 m) and greatboar.py (1.2 m, the shorter one to copy)
+  1. <name>_body.py: skeleton points and the muscle field; look at it in grey first (run the file alone, 4 s)
+  2. skin() gives the quads, coarse() lighter skins for the shells and the far version
+  3. functions on the skin points: region, hair_uv (U along the hair), comb, length, tone, soil
+  4. one Flesh each for skin, fur and shells, a WOUNDS list, tusks and claws with horn()
+  5. own colours: copy creature_boar*.tres, register both names in assign_materials.gd and CREATURE_MATERIALS of
+     SurfaceLibrary.gd. The patterns are made for 4 m: multiply the UVs by 4 / height, set body_scale = height / 4
 """
 import math
 
@@ -355,6 +355,22 @@ def skin(f, lo, hi, h, faces, dense, relax=6, must=()):
     return V_, out
 
 
+def coarse(f, P, Q, tris):
+    """A lighter skin made from a good one by collapsing edges: keeps thin legs that QuadriFlow loses at low counts."""
+    import sculpt as SC
+    ob = SC.to_mesh("coarse", P, Q)
+    bpy.context.view_layer.objects.active = ob
+    m = ob.modifiers.new("d", "DECIMATE")
+    m.ratio, m.use_symmetry, m.symmetry_axis = tris / sum(len(q) - 2 for q in Q), True, "X"
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    V_, F_ = np.array([v.co[:] for v in me.vertices]), [list(p.vertices) for p in me.polygons]
+    bpy.data.objects.remove(ob)
+    for _ in range(3):
+        V_ = V_ - f.grad(V_) * np.clip(f(V_), -.01, .01)[:, None]
+    print("COARSE", sum(len(q) - 2 for q in F_), "tris")
+    return V_, F_
+
+
 # ------------------------------------------------------------------ light and weights
 def hollows(f, p, n, sizes=(.025, .05, .09)):
     """-1 in creases .. +1 on ridges, from the distance field: shades the muscles more than light alone does."""
@@ -488,9 +504,10 @@ def card(fl, p, d, n, L, W, rng, uv0, lift=.35, curl=.5, sag=.10, segs=3, tipw=.
     fl.add(v, f, "card", n=nn, uv=u, tip=tip, fur=np.tile([1., -1.], segs + 1), **data)
 
 
-def shells(fl, P, Q, N, comb, length, layers, uv, data, lean=.95, keep=None):
-    """Layers of skin one above the other, the outermost first (it hides the ones below). length: metres per vertex."""
-    Q = [f for f in Q if min(length[i] for i in f) > .004 and (keep is None or keep(f))]
+def shells(fl, P, Q, N, comb, length, layers, uv, data, lean=.95, keep=None, fade=False):
+    """Layers of skin one above the other, the outermost first (it hides the ones below). length: metres per vertex. fade: let the
+    coat run out to nothing at naked skin instead of ending with the last full face."""
+    Q = [f for f in Q if (max if fade else min)(length[i] for i in f) > .004 and (keep is None or keep(f))]
     if not Q:
         return
     used = np.unique(np.concatenate([np.array(f) for f in Q]))

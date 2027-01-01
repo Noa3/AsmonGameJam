@@ -61,12 +61,12 @@ def bell(x, c, w):
 
 def lip_up(f):
     t = np.clip((f - CORNER) / .185, 0, 1)
-    return -.074 + .020 * t - .020 * bell(f, .282, .042) + .012 * ramp(f, .318, .345)
+    return -.076 + .020 * t - .018 * bell(f, .282, .042) + .005 * ramp(f, .318, .345)
 
 
 def lip_lo(f):
     t = np.clip((f - CORNER) / .185, 0, 1)
-    return -.081 - .024 * t + .005 * bell(f, .31, .02)
+    return -.083 - .017 * t + .004 * bell(f, .31, .02)
 
 
 TOES_F = ((-.072, .006, 1.04), (-.025, -.006, 1.14), (.025, -.006, 1.14), (.072, .010, 1.04))      # x, extra y, size
@@ -150,11 +150,11 @@ def anatomy():
     he((.054, .202, .062), (.042, .040, .022), .034, 22)                  # heavy brow
     he((.082, .184, .048), (.024, .036, .020), .028, 10)                  # its outer end, behind the eye
     hc((.032, .262, .026), (.074, .222, .012), .019, .020, .012)          # rim below the eye
-    he((0, .328, .028), (.033, .017, .019), .009)                         # nose
-    hc((.058, .075, -.104), (.030, .282, -.130), .048, .037, .030)        # branch of the lower jaw
-    hc((0, .205, -.136), (0, .290, -.140), .044, .042, .025)
-    he((0, .310, -.136), (.034, .022, .042), .018, -6)                    # strong chin
-    he((.031, .284, -.152), (.018, .032, .030), .018, -6)                 # flange that guards the sabre
+    he((0, .327, .027), (.028, .016, .017), .010)                         # nose
+    hc((.058, .075, -.100), (.024, .282, -.118), .046, .029, .030)        # branch of the lower jaw, narrow towards the chin
+    hc((0, .205, -.122), (0, .285, -.122), .040, .030, .025)
+    hc((.019, .300, -.106), (.021, .292, -.146), .017, .015, .012)        # flat chin with an edge on both sides: the flange that guards the sabres
+    he((0, .300, -.124), (.024, .016, .028), .010)
     hc((0, .02, -.085), (0, .18, -.128), .078, .056, .05)                 # throat
 
     # ---- openings
@@ -167,9 +167,9 @@ def anatomy():
         return lambda p: SC.ellipsoid(p, H(*c_), np.array(r) * HS, HM @ rx(tilt))
     F.cut(mouth, .007)
     F.cut(hollow((0, .205, -.068), (.043, .112, .034), 3), .010)          # palate
-    F.cut(hollow((0, .212, -.106), (.032, .092, .024), -7), .010)        # floor of the mouth
+    F.cut(hollow((0, .196, -.103), (.031, .080, .022), -6), .010)        # floor of the mouth
     F.cut(lambda p: SC.capsule(p, H(0, .20, -.100), H(0, .065, -.098), .042, .022), .012)        # throat
-    F.cut(hollow((.0195, .343, .020), (.0100, .016, .0068), 0), .004)     # nostril
+    F.cut(hollow((.0165, .341, .019), (.0085, .016, .0062), 0), .004)     # nostril
     ex, ef, eu = EYE
     F.cut(hollow((ex + .008, ef + .012, eu), (.025, .027, .0195), 4), .009)     # eye socket
 

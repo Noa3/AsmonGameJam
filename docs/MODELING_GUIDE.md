@@ -149,6 +149,10 @@ large empty facets, no cloth or leather, stiff symmetrical figures, empty courty
   `<name>_shells` is short fur (9 layers, about 0.6 ms at 1080p on an RTX 3080) and may be hidden. Review: `wound=0..1`.
 - Far version `sabre_cat_lod1.glb` has the same bones, so one animation drives both. Checked poses: `POSES` in `sabrecat.py`.
 - `CREATURE_CACHE=<folder>` keeps the remeshed skin; a change of fur, teeth or wounds then builds in 10 s.
+- `great_boar.glb` / `great_boar_lod1.glb` (`greatboar.py`, materials `creature_boar`, `creature_boar_fur`) replace `iron_boar`.
+  Its bristles stand up when `crest_1` .. `crest_3` turn by +20 degrees about X. Poses (gallop, tusk swing, scrape, hit) in `POSES`.
+- Shells end by themselves at 18 times the height of the mesh (boar 22 m, cat 70 m, `assign_materials.gd`).
+- A creature smaller than 4 m sets `body_scale` and scales its UVs, or wounds and skin get a relief that is far too deep.
 
 ## Files
 
@@ -229,6 +233,16 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - Drone: origin in the thorax. Beat `wing_FL`, `wing_FR`, `wing_BL`, `wing_BR` about bone X (twist about Y), curl `tail_1` to `tail_5` and `stinger` under with negative X, turn `gear_*` about Y, `gun` aims and `gun_recoil` slides along -Y.
 - Silk is a second surface (`piece["film"] = True`, material `membrane`); its shader must not get instance uniforms.
 - Far version: hang the one mesh of `_lod1` on the near skeleton and set the same distance on ALL near meshes (`_guests` in `ValleyReview.gd`, option `guests=steam_lancer:5,wasp_drone:6`).
+
+## Iron Paladin (`blender/enemies/paladin.py`)
+
+- Body, stance and build in `paladin.py`, frames and small shapes in `paladin_base.py`, shield and shards in `paladin_shield.py`, debris of all bosses in `shatter.py`.
+- The stance is a pose in the node transforms (`STANCE`, `rig["stance"]`). Godot takes it as the rest pose, so `BossBase._swing_bone` swings from it without any change.
+- `armour()` is a dark plate with a border of the same steel. Give `edge="steel"` or `edge=BR` only to the few plates that should draw the eye.
+- `slim()` drops faces that geometry on the same bone covers from every side (8 % here). Parts that only another bone covers stay, so no pose opens a hole.
+- Shield: every relief layer is one triangulation cut by `CRACKS`. Lettering and nails lie on `shield_pos`; keep `BLOWS` away from lettering, coarse planks bury it.
+- After a change of the outline, cracks, `BLOWS` or the sign build `shield_shard_1..7` as well. `PALADIN_RAYS=8` gives a draft with rough occlusion in 10 s.
+- New bones: `socket_smoke_L/R` (smoke, bone Y = direction), `surcoat_1..3`, `keys_1`, `trophy_1`. New part `hips`, which never breaks.
 
 ## Alternative armour sets of the player mechs (`alt1`, `alt2`)
 

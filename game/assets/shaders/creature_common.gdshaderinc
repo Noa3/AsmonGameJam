@@ -33,6 +33,9 @@ uniform sampler2DArray detail_normal : filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2DArray detail_orm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_detail = false;
 
+/// Size of the animal, 1 = 4 m at the shoulder: keeps the relief of wounds and wet skin in proportion.
+uniform float body_scale = 1.0;
+
 group_uniforms coat;
 uniform vec3 fur_root : source_color = vec3(0.060, 0.043, 0.033);
 uniform vec3 fur_tip : source_color = vec3(0.43, 0.33, 0.23);
@@ -52,13 +55,19 @@ uniform vec3 muscle : source_color = vec3(0.45, 0.045, 0.034);
 uniform vec3 blood_wet : source_color = vec3(0.27, 0.010, 0.008);
 uniform vec3 blood_dry : source_color = vec3(0.095, 0.020, 0.014);
 uniform vec3 mud : source_color = vec3(0.27, 0.215, 0.155);
+/// Cracked hide of old animals on bare skin.
+uniform float leather : hint_range(0.0, 1.0) = 0.0;
 group_uniforms hard;
 uniform vec3 ivory : source_color = vec3(0.86, 0.79, 0.64);
 uniform vec3 tooth_root : source_color = vec3(0.45, 0.30, 0.15);
 uniform vec3 claw_color : source_color = vec3(0.17, 0.135, 0.115);
 uniform vec3 iris_a : source_color = vec3(0.95, 0.56, 0.08);
 uniform vec3 iris_b : source_color = vec3(0.42, 0.13, 0.02);
-uniform vec3 blind_color : source_color = vec3(0.62, 0.68, 0.70);
+/// Half width of the pupil (slit of a cat 0.115, round 0.3), size of the iris, colour of the white of the eye (linear).
+uniform float pupil_width = 0.115;
+uniform float iris_size = 1.0;
+uniform vec3 sclera = vec3(0.16, 0.045, 0.035);
+uniform vec3 blind_color : source_color = vec3(0.50, 0.57, 0.63);
 
 varying flat int kind;
 varying vec4 wd;
@@ -190,9 +199,11 @@ vec3 coat(vec2 uv, float tone, float h, float id) {
 	float broken = texture(grain, uv * vec2(0.55, 0.23)).r;
 	float stripe = smoothstep(0.30, 0.85, s) * smoothstep(0.34, 0.56, broken) * stripe_amount * (1.0 - smoothstep(0.60, 0.85, tone));
 	vec3 tip = mix(fur_tip, fur_pale, smoothstep(0.5, 1.0, tone));
+	float white = smoothstep(0.88, 0.98, tone);            // muzzle, chin, eye patch: pale down to the root
+	tip = mix(tip, fur_pale * 1.22, white);
 	tip = mix(tip, fur_dark, clamp((1.0 - smoothstep(0.0, 0.5, tone)) * 0.92 + stripe * 0.85, 0.0, 0.95));
 	tip *= mix(0.80, 1.16, cloud) * mix(0.66, 1.28, id);
-	return mix(fur_root * mix(0.8, 1.2, tone), tip, smoothstep(0.02, 0.72, h));
+	return mix(mix(fur_root * mix(0.8, 1.2, tone), tip * 0.62, white), tip, smoothstep(0.02, 0.72, h));
 }
 
 void stain(inout vec3 col, inout float rough, float amount, float fresh, float n) {
@@ -310,7 +321,7 @@ void fragment() {
 		float id = texture(strand_id, suv).r;
 		float lock0 = texture(strands, suv * vec2(0.5, 0.22) + 0.3).r;
 		float lock1 = texture(strands, suv * vec2(0.5, 0.22) + vec2(0.3, 0.3 + e)).r;
-		float hair = smoothstep(0.20, 0.55, UV2.x + (id - 0.5) * 0.35) * (1.0 - w.scar);
+		float hair = smoothstep(0.20, 0.55, UV2.x + (id - 0.5) * 0.35 + (n_big - 0.5) * 1.3 * leather * step(0.02, UV2.x) * step(UV2.x, 0.98)) * (1.0 - w.scar);
 		vec3 fur = coat(UV, tone, h * mix(0.95, (1.15 - 0.55 * s0) * (1.1 - 0.4 * lock0), 0.35 + 0.65 * near), mix(0.55, id, 0.35 + 0.65 * near));
 		// bare skin: black nose and lips (tone 0), grey pads, pink scars (tone 1)
 		vec3 skin = mix(skin_dark, skin_pink, max(smoothstep(0.35, 1.0, tone) * (1.0 - smoothstep(0.2, 0.5, UV2.x)), w.scar * 0.85));
@@ -328,6 +339,16 @@ void fragment() {
 		float pore_x = texture(strands, UV * 3.1 + vec2(e * 2.0, 0.0)).r - pore;
 		float pore_y = texture(strands, UV * 3.1 + vec2(0.0, e * 2.0)).r - pore;
 		bump -= (t * pore_x + b * pore_y) * 1.5 * (1.0 - hair) * near * (1.0 - 0.9 * w.scar);
+		if (leather > 0.0) {
+			vec2 luv = UV * vec2(0.20, 0.13) + (n_big - 0.5) * 0.02;
+			float l0 = texture(strands, luv).r;
+			float fine = texture(strands, UV * 0.62).r;
+			float bare = leather * (1.0 - hair);
+			col *= mix(1.0, mix(1.06, 0.74, smoothstep(0.50, 0.85, l0)) * mix(1.06, 0.86, fine * near), bare);
+			bump -= (t * (texture(strands, luv + vec2(0.004, 0.0)).r - l0) + b * (texture(strands, luv + vec2(0.0, 0.004)).r - l0)) * 1.6 * bare;
+			rough = mix(rough, mix(0.58, 0.78, l0), bare * 0.9);
+			spec = mix(spec, 0.22, bare);
+		}
 		n = normalize(n + bump * smoothstep(0.95, 1.25, w.d));
 		bleed = mix(vec3(0.20, 0.06, 0.04), col * 0.25, hair);
 		// torn rim, then open muscle
@@ -354,7 +375,7 @@ void fragment() {
 				spec = mix(spec, 0.45, inside);
 				bleed = mix(bleed, vec3(0.42, 0.03, 0.02), inside);
 				ao *= mix(1.0, 0.72, inside * deep);
-				float dh = ((m1.x - m0.x) * 0.020 + (m1.y - m0.y) * 0.004 * near) / 0.012;
+				float dh = ((m1.x - m0.x) * 0.020 + (m1.y - m0.y) * 0.004 * near) / 0.012 * body_scale;
 				n = normalize(n + slope(n, VERTEX, w.g.y) * dh * inside);
 				blood *= 1.0 - inside;
 			}
@@ -371,12 +392,14 @@ void fragment() {
 		float bump0 = texture(strands, UV * (kind == TONGUE ? 2.6 : 0.9)).r;
 		float bx = texture(strands, UV * (kind == TONGUE ? 2.6 : 0.9) + vec2(0.006, 0.0)).r - bump0;
 		float by = texture(strands, UV * (kind == TONGUE ? 2.6 : 0.9) + vec2(0.0, 0.006)).r - bump0;
-		n = normalize(n - (t * bx + b * by) * (kind == TONGUE ? 2.2 : 1.2));
+		n = normalize(n - (t * bx + b * by) * (kind == TONGUE ? 2.2 : 1.2) * mix(0.35, 1.0, body_scale));
 		col *= mix(0.72, 1.15, n_mid);
 		rough = mix(0.14, 0.34, blot);
 		spec = 0.6;
 		bleed = vec3(0.30, 0.05, 0.04);
 		stain(col, rough, blood * 0.8, 0.9, n_mid);
+		col = mix(col, mud * mix(0.35, 0.9, n_mid), dirt * 0.8);
+		rough = mix(rough, 0.7, dirt * 0.8);
 	} else if (kind == TOOTH) {
 		float crack = smoothstep(0.80, 0.95, texture(strands, UV * vec2(0.35, 2.6)).r) * smoothstep(0.45, 0.7, n_big);
 		float band = texture(grain, UV * vec2(1.2, 5.0)).r;
@@ -394,23 +417,25 @@ void fragment() {
 		spec = 0.5;
 		stain(col, rough, blood, 0.5, n_mid);
 		col = mix(col, mud * 0.7, dirt * 0.8);
+		rough = mix(rough, 0.85, dirt * 0.9 * (1.0 - body_scale));
 	} else if (kind == EYE) {
 		// UV: place on the ball seen from the front, 1 = its outline
 		vec2 q = UV - vec2(dot(v, t), dot(v, b)) * 0.16;
-		float r = length(q);
+		float r = length(q) / iris_size;
 		float a = atan(q.y, q.x);
 		float rays = texture(grain, vec2(a * 0.9549, r * 0.35)).r;
-		float slit = abs(q.x) / max(0.115 * sqrt(max(1.0 - q.y * q.y * 3.4, 0.0)), 0.001);
+		float slit = abs(q.x) / max(pupil_width * sqrt(max(1.0 - q.y * q.y * 3.4, 0.0)), 0.001);
 		vec3 iris = mix(iris_a, iris_b, smoothstep(0.18, 0.66, r + (rays - 0.5) * 0.30));
 		iris *= mix(0.55, 1.35, rays);
 		iris = mix(iris * 0.10, iris, 1.0 - smoothstep(0.54, 0.68, r));
 		float pupil = 1.0 - smoothstep(0.85, 1.15, slit);
 		vec3 sees = mix(iris, vec3(0.004), pupil);
-		vec3 blind = mix(blind_color, blind_color * vec3(0.55, 0.50, 0.48), smoothstep(0.3, 0.7, r + (rays - 0.5) * 0.5));
-		blind = mix(blind, vec3(0.42, 0.44, 0.45), pupil * 0.45);
-		blind = mix(blind, vec3(0.35, 0.10, 0.08), smoothstep(0.55, 0.80, rays) * smoothstep(0.35, 0.75, r) * 0.7);
+		// clouded lens: the old iris and slit still show faintly through the milk
+		vec3 blind = blind_color * mix(0.70, 1.15, rays);
+		blind = mix(blind, blind * vec3(0.42, 0.50, 0.60), smoothstep(0.34, 0.60, r + (rays - 0.5) * 0.25));
+		blind = mix(blind, blind * 0.62, pupil * 0.7);
 		float rim = smoothstep(0.66, 0.80, r);
-		col = mix(mix(sees, blind, step(0.5, tone)), vec3(0.16, 0.045, 0.035), rim);
+		col = mix(mix(sees, blind, step(0.5, tone)), sclera * mix(0.7, 1.3, rays), rim);
 		EMISSION = iris_a * (1.0 - step(0.5, tone)) * (1.0 - pupil) * (1.0 - rim) * 0.10
 				+ tell_color.rgb * tell_color.a * (1.0 - step(0.5, tone)) * (1.0 - rim) * (2.5 + 5.0 * pupil);
 		rough = 0.05;
@@ -420,6 +445,12 @@ void fragment() {
 		rough = 0.06;
 		spec = 0.8;
 		ao = 1.0;
+		if (tone > 0.75) {       // froth
+			float bubble = texture(strands, UV * 0.8).r;
+			col = mix(vec3(0.66, 0.63, 0.56), vec3(0.30, 0.22, 0.19), smoothstep(0.30, 0.85, bubble));
+			rough = mix(0.18, 0.5, bubble);
+			bleed = vec3(0.25);
+		}
 	}
 #endif
 	NORMAL = n;
