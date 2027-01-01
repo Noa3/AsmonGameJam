@@ -13,7 +13,7 @@ exec 9>"$here/game/.review.lock"; flock 9
 timeout 600 "$GODOTN" --headless --path "$here/game" --export-pack "${1:-Linux}" "$out/check.pck" >"$out/export.log" 2>&1
 grep "^NoaTextures:" "$out/export.log"
 home="$(mktemp -d)"
-cd "$out" && XDG_DATA_HOME="$home" timeout "${TMO:-240}" gamescope --backend headless -W 1280 -H 720 -w 1280 -h 720 -- \
+cd "$out" && XDG_DATA_HOME="$home" timeout "${TMO:-240}" env -u DISPLAY -u WAYLAND_DISPLAY gamescope --backend headless -W 1280 -H 720 -w 1280 -h 720 -- \
   "$GODOTN" --display-driver x11 --main-pack "$out/check.pck" res://scenes/test/ModelReview.tscn -- \
   out="$out" name=export views=q files=res://assets/models/items/chest.glb >"$out/run.log" 2>&1
 made=$(find "$home" -path "*noa_texture_cache/*" -name "*.res" | wc -l)
