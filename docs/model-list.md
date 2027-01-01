@@ -1,11 +1,11 @@
 ---
 title: AEGIS – Modellliste für die 3D-Produktion
-version: 1.5 (Grundlage: GDD v0.3 und docs/MISSIONS.md, 2027-01-01)
+version: 1.7 (Grundlage: GDD v0.3 und docs/MISSIONS.md, 2027-01-01)
 ---
 
 # AEGIS – The Thirteenth Strike: 3D-Modellliste
 
-> ## 🆕 Änderungen in v1.2 bis v1.5 (gegenüber v1.0)
+> ## 🆕 Änderungen in v1.2 bis v1.7 (gegenüber v1.0)
 > Wer v1.0 schon hat: **Neu oder geändert ist nur Folgendes** (alles ist in der CSV in den Spalten `version` und `aenderung` markiert).
 > 1. **Das Spiel hat jetzt 3 Missionen** (Tal des Schwertes, Die Messingschmiede, Der dreizehnte Schlag). Neue Modelle dafür: Abschnitt **12**.
 > 2. **Cineastische Bosskämpfe:** Bosse sind in Nahaufnahme zu sehen. Darum höhere Qualität, Abschnitt **12.3**. Geändert: Eisen-Paladin (90k), Crimson Claw und Blue Rapier (80k, jetzt **P0**, Bosse von Mission 3).
@@ -13,6 +13,8 @@ version: 1.5 (Grundlage: GDD v0.3 und docs/MISSIONS.md, 2027-01-01)
 > 3. **Look der Spieler-Mechs:** metallisches Elfenbein mit Gold, vom Spieler umfärbbar (Abschnitt **4.7a**, Maskentextur `_mask.png`).
 > 5. **Sichtbarer Schaden an allen Mech-Teilen und Reparatur-Gel zum Mitnehmen** (v1.4): Abschnitt **4.7b**. Betrifft jedes Spieler-Mech-Teil (Innenhülle + Schadens-Textur) und 3 neue Modelle.
 > 6. **Boss-Belohnungs-Aufsätze** (v1.5): nach jedem Boss wählt der Spieler eins von zwei Mech-Teilen mit Sonderfähigkeit. Umsetzung als **6 kleine goldene Aufsatzstücke** auf den normalen Teilen (Abschnitt **4.7c**). Die Fähigkeiten sind **vorläufig**.
+> 7. **Stil bestätigt und präzisiert** (v1.6): Welt, Mechs, Gegner, Kreaturen und Props **realistisch**; **Anime-Shader nur für Kite und NPCs**, im Stil von Zenless Zone Zero (nur als Vorbild). Was Kite und die NPCs dafür brauchen: Abschnitt **5a**. Neue NPC-Modelle: **5b**.
+> 8. **Anime-Shader festgelegt** (v1.7): ILM-Map R Glanz, G Schatten, B Material-ID (0 Haut, 1 Stoff, 2 Haare, 3 Metall); Umrissstärke im **R**-Kanal der Vertex-Farbe; Gesichts-Schattenkarte für Licht von rechts; Shape Keys `blink`, `smile`, `angry`, `surprised`, `sad`, `mouth_open` (Abschnitt **5a**). Überschreibt die früheren Vorschläge in v1.6.
 > Unverändert bleiben alle übrigen Einträge und die Regeln aus den Abschnitten 1–11.
 
 **Für wen:** den Agenten, der die 3D-Modelle baut. Du kennst das Projekt nicht, deshalb steht hier alles, was du brauchst. Die Liste ist aus dem Game Design Document (`GDD.md`, v0.3) und den Referenzbildern in `art/` abgeleitet. Wo das GDD etwas offen lässt, steht **(Annahme)**. Solche Punkte sind nicht bestätigt: im Zweifel erst kurz mit Noa klären oder eine Skizze zur Wahl vorlegen.
@@ -28,6 +30,8 @@ AEGIS ist ein Third-Person-Mech-Actionspiel im Stil eines „Musou“: Die Pilot
 - **Zeitrahmen:** Game Jam, Abgabe am 28. Januar 2027. Darum die Prioritäten in Abschnitt 8: **P0 zuerst.**
 
 ## 2. Stil – die wichtigste Regel
+
+> **Noa (v1.6): Für Modelle und Welt wird ein realistischer Stil angestrebt. Nur Kite (Spielerfigur) und NPCs bekommen einen Anime-Shader, im Stil ähnlich wie Zenless Zone Zero, wenn möglich.** Das Spiel dient **nur als Stilvorbild**: Es darf **nichts** aus diesem oder einem anderen Spiel kopiert, nachgebaut oder abgepaust werden (keine Figuren, Modelle, Texturen, Shader-Dateien, Logos). Alles wird neu und eigenständig gestaltet.
 
 **Nur Menschen sind Anime, alles andere ist realistisch.**
 
@@ -262,7 +266,7 @@ Außerdem Vertex-Farben mit gebackenem AO. Liefere die PNGs unkomprimiert, die K
 
 | ID | Modell | Prio | Größe | Tris LOD0 (Ziel) | Referenz | Hinweis |
 |---|---|---|---|---|---|---|
-| `CHR-KITE` | Kite: Pilotin, Anime, Cel-Shading | P0 | 1,75 m | 40.000 | art/characters/pilot-kite.png, pilot-kite-cutout.png | Siehe Abschnitt 5. Inkl. Haar-Meshes, Rig, Idle/Walk kommt später |
+| `CHR-KITE` | Kite: Pilotin, Anime, Cel-Shading | P0 | 1,75 m | 40.000 | art/characters/pilot-kite.png, pilot-kite-cutout.png | Siehe Abschnitt 5 und **5a (Anime-Shader-Vorbereitung, v1.6)**. Inkl. Haar-Meshes, Rig, Idle/Walk kommt später |
 | `CHR-KITE-HEADSET` | Kite: Headset/Visier als separates Teil | P1 | Kopf | 3.000 | art/characters/pilot-kite.png | Bild zeigt Kopfhörer, GDD nennt Visier-Headset (Annahme: Kopfhörer mit hochklappbarem Visier) |
 | `CHR-CREW` | Hangar-Crew: 2 Mechaniker/innen (Anime) | P2 | 1,7–1,8 m | 25.000 | – | Nur Atmosphäre im Hangar; Annahme, Designs sind offen |
 | `PRP-COCKPIT` | Cockpit-Sitz mit Steuerung (Boarding-Szene) | P2 | 3 m | 15.000 | – | Nur falls die Boarding-Szene von innen gezeigt wird (offen, GDD Q6) |
@@ -275,6 +279,49 @@ Kite ist die Pilotin aller drei Mechs, Codename *Kite*. Sie erscheint im Hauptme
 - **Stil:** Cel-Shading. Liefere **saubere Flächen**, Haare als Meshes (keine Haar-Strähnen-Simulation), klare Kantenführung für die Umrisslinie. Material-Trennung: Haut, Haar, Jacke, Anzug, Metall (für unterschiedliche Shader).
 - **Rig:** Standard-Humanoid (Hüfte bis Finger), Haar und lose Jackenteile mit Sekundär-Bones. **Gesichts-Ausdrücke (Shape Keys)** sind für die Jam nur optional (P2).
 - **Budget (Annahme):** ≤ 40.000 Dreiecke, Texturen 2048 für Gesicht und Körper zusammen.
+
+
+### 5a. 🆕 Anime-Shader: Was du an Kite und den NPCs vorbereiten musst (v1.6)
+
+Der Anime-Look entsteht im **Shader der Engine** (Toon-Schattierung mit Farbverlauf-Rampe, Umrisslinien, Lichtkanten). Du lieferst das Modell und die Masken so, dass der Shader sie nutzen kann. **Nur Kite und NPCs. Mechs, Gegner, Welt, Props, Kreaturen bleiben realistisches PBR**, auch wenn sie im selben Bild stehen.
+
+**Mesh**
+- **Geschlossene, saubere Meshes** (keine überlappenden Teile, keine Löcher), weil die Umrisslinie per „umgedrehter Hülle“ (Inverted Hull) entsteht. Konsistente Normalen nach außen.
+- **Umriss-Dicke als Vertex-Farbe:** im **R-Kanal** der Vertex-Farben (1 = volle Linienstärke, 0 = keine Linie, z. B. an Lippen, Augenlidern, Innenkanten). *(Festgelegt v1.7, vorher stand hier G.)* Saubere, sparsame Topologie mit gleichmäßigen Quads, besonders im Gesicht und an Gelenken.
+- **Eigene Normalen am Gesicht und an den Haaren:** Die Normalen von Gesicht und Haar werden **weich und vereinfacht** gesetzt (z. B. von einer glatten Kopf-Proxy-Kugel übertragen), damit der Schatten wie gezeichnet aussieht und nicht zerfasert. Hartkanten nur, wo sie im Bild sein sollen.
+- **Haare als Strähnen-Meshes** (Klumpen, keine Einzelhaare). Haarteile in der Reihenfolge Stirn, Seite, Hinterkopf als getrennte Objekte (für Transparenz über Augen/Brauen).
+- **Getrennte Meshes/Materialien** für: Gesicht (Haut), Augen, Mund/Zähne, Haare, Körper, Kleidung (Stoff), Metall/Leder, Accessoires. Jedes Teil bekommt seinen eigenen Toon-Schatten und seine Rampe.
+
+**Texturen (pro Material, Annahme 2048 für Gesicht, Körper, Haare)**
+- **Albedo flach gemalt, ohne eingebranntes Licht und ohne AO.** Schatten und Licht macht der Shader.
+- **Licht-Map (ILM)** als eigene Textur, **festgelegt in v1.7** (ersetzt die frühere Belegung mit 4 Kanälen):
+  - **R = Glanz** (Stärke der Glanzlichter)
+  - **G = Schatten** (Schatten-Schwelle: wo früher oder später Schatten entsteht, AO-Ersatz)
+  - **B = Material-ID:** **0 = Haut, 1 = Stoff, 2 = Haare, 3 = Metall** (wählt die Zeile der Farbverlauf-Rampe). **Annahme zur Kodierung:** ID ÷ 3 als Grauwert (0, 85, 170, 255), ohne Glättung an den Kanten (Textur ohne Mipmap-Filter-Verlauf zwischen IDs, Flächen klar trennen); bei anderer Kodierung meldet sich die Spieleentwicklung.
+  - Alpha wird nicht belegt.
+- **Emissive-Maske** (Kristall-Anhänger, Headset-Lämpchen, Augenglanz).
+- **Gesichts-Schattenkarte (SDF):** eine **Gesichts-Schatten-Textur** (Graustufenbild in Kopf-UV), die die Schattengrenze je Lichtrichtung beschreibt. **Sie wird für Licht von rechts gezeichnet**, der Shader spiegelt sie für Licht von links. Male sie deshalb **nicht** für beide Seiten. Die Kopf-UV muss dafür **symmetrisch** sein (linke und rechte Gesichtshälfte gespiegelt). Mit dem Gesichts-Mesh zusammen liefern.
+- **Augen** als **mehrschichtiges Modell:** Augapfel (Weiß), Iris/Pupille (eigene Textur, flach), Glanzpunkte (eigene Schicht), **Augenbrauen und Wimpern als Schicht, die durch die Haare hindurch sichtbar** bleibt (Shader-Transparenz). Bernsteinfarben bei Kite.
+
+**Rig und Ausdruck**
+- Standard-Humanoid plus Sekundär-Bones (Haare, Jackenteile, Gurte, Anhänger). **Gesichts-Ausdrücke per Shape Keys sind für Kite und NPCs erlaubt** (Ausnahme zur Regel „keine Shape Keys“ bei Mech-Teilen). **Festgelegte Namen (v1.7), genau so schreiben:** `blink`, `smile`, `angry`, `surprised`, `sad`, `mouth_open`. `blink` schließt beide Augen, `mouth_open` ist die Sprechbewegung (die Engine mischt sie im Takt der Stimmen, Englisch, ElevenLabs später). Jeder Shape Key geht von 0 (neutral) bis 1 (voll) und ist unabhängig von den anderen mischbar. Weitere Keys nur nach Absprache.
+- Proportionen **stilisiert** (größerer Kopf, klare Silhouette), aber **ohne** Übertreibung, die zu Kites Rolle als Mech-Pilotin nicht passt. Höhe 1,75 m.
+
+**Abgrenzung:** Wo Kite neben Mechs steht (Hangar, Boarding), passt das Licht der Welt (PBR) zum Toon-Schatten: **ein einheitliches Licht**, der Toon-Shader liest dieselbe Lichtrichtung.
+
+### 5b. 🆕 NPCs: Lücke in der Modellliste (v1.6)
+
+Bisher stand nur `CHR-CREW` (P2) in der Liste. Die Geschichte hat aber **Gesprächsfiguren** (Briefing, Werkstatt, Kites Trupp), und alle Stimmen kommen später für Kite **und NPCs**. Diese NPCs sind neu aufgenommen. **Alle Designs sind offen (Annahmen)**: vor dem Modellieren 2–3 Skizzen an Noa. Alle im selben **Anime-Stil wie Kite** (5a), gleiche Rig-Konvention, teilen sich wo möglich Körper-Basis und Kleidungsteile.
+
+| ID | Modell | Prio | Größe | Tris LOD0 | Hinweis |
+|---|---|---|---|---|---|
+| `CHR-CAPTAIN` | Luftschiff-Kapitän/in (Briefing) | P1 | ca. 1,8 m | 40.000 | Gibt Missions-Briefings; Uniform im Stil des Luftschiffs (grün, Messing) |
+| `CHR-MECHANIC` | Werkstatt-Meister/in (Werkstatt, Reparatur) | P1 | ca. 1,65 m | 40.000 | Spricht in der Werkstatt, Schürze/Werkzeuggurt, Brille |
+| `CHR-SQUAD-A` / `B` | Kites Trupp: 2 Figuren (Mission 1 Story) | P1 | 1,7–1,85 m | 35.000 | Erscheinen in Zwischensequenzen; unterschiedliche Silhouette |
+| `CHR-CREW` (Bestand) | Hangar-Crew, 2 Statisten | P2 | 1,7–1,8 m | 25.000 | Statisten ohne Dialog; geteilte Körper und Kleidungsteile |
+| `CHR-NPC-EXTRA` | Weitere Story-NPCs nach Bedarf | P2 | – | – | Noa entscheidet; Platzhalter |
+
+**Hinweis:** Der **Widersacher** im Finale ist ein Mech (Crimson Claw, Blue Rapier), kein Mensch. Gibt es einen menschlichen Kommandanten auf der Gegnerseite, fehlt dafür noch ein Modell (Annahme: nein).
 
 ## 6. Gegner
 

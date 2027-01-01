@@ -119,6 +119,30 @@ the add-on run `tools/check_export.sh`: it proves that the textures also appear 
 - `plate()` shades its metal border as one rolled bead. Edge wear appears only where the `rubbed` mask of
   the shader allows it; do not add bright edge strips as geometry.
 
+### Exciting and detailed (Noa, 2027-01-01, binding)
+
+Noa finds many finished models unexciting. What the review of all of them in one light showed: enemies in one grey tone,
+large empty facets, no cloth or leather, stiff symmetrical figures, empty courtyards. A model is accepted only if:
+
+- **One idea** makes it memorable and is visible at 15 m: a silhouette, a pose, a weapon, a story. Name it in the module header.
+- **Three values, three materials.** At playing distance there is a clear dark, middle and light zone and at least three
+  material families (for example blackened steel, aged brass, oxblood cloth, leather, bone, hot iron). Never one grey.
+- **Three sizes of form.** Big masses, medium parts (straps, hinges, hoses, buckles, vents, chains, rolled cloth) and small
+  ones (rivets, stitches, engraving, dents). Detail sits in groups at joints, head, chest and weapon; calm areas in between.
+- **Broken symmetry and history:** a repaired plate, a trophy, a torn strap, one different pauldron, soot where heat leaves,
+  rust below rivets, mud at the feet.
+- **Something moves or burns:** cloth, chain, tail, valve, ember slit, smoking vent, with a bone where the engine needs one.
+- Triangles go to the silhouette and to round forms first. No facet wider than a hand on a hero model that faces the player.
+- Compare with the picture of the old version side by side. If a stranger would not stop at the new one, it is not done.
+
+### Creatures are flesh, not machines (Noa, 2027-01-01, binding)
+
+- Creatures are animals of flesh, blood and hair: muscles and tendons under the skin, fur or bristles, wet nose and gums,
+  saliva, veins, scars, open wounds, dried blood, broken teeth, mud. **No armour plates, no metal, no harness, no glow from
+  machinery.** This overrules the war gear in the older concept pictures of `CRT-A` and `CRT-B`.
+- They may be larger and wilder than real animals, but the anatomy must work: joints, weight, where muscles start and end.
+- A wounded state is flesh as well: torn hide with dark wet red below, never sparks or steel.
+
 ## Files
 
 ```
