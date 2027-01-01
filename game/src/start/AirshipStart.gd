@@ -417,20 +417,25 @@ func _update_air(delta: float) -> void:
 			_beam.queue_free()
 
 func _hold_fall(delta: float) -> void:
-	if player.state == MechBody.State.HOVER:
+	var st := player.state
+	var airborne := st == MechBody.State.HOVER or st == MechBody.State.GLIDE or st == MechBody.State.BOOST or st == MechBody.State.LAUNCH
+	if st == MechBody.State.HOVER:
 		var alt := player.global_position.y
 		var v := -lerpf(20.0, FALL_TOP, clampf((alt - 15.0) / 135.0, 0.0, 1.0))
 		player.velocity.y = minf(player.velocity.y, v)
-		if player.in_move.length() < 0.1:   # nobody steering: drift toward the landing zone, no dead end
-			var to_lz := Vector3(landing_point.x - player.global_position.x, 0.0, landing_point.z - player.global_position.z)
-			if to_lz.length() > 12.0:
-				# the mech damps horizontal speed itself, so the assist moves the body directly
-				_drift = _drift.move_toward(to_lz.normalized() * 11.0, 9.0 * delta)
-				player.move_and_collide(_drift * delta)
-			else:
-				_drift = _drift.move_toward(Vector3.ZERO, 9.0 * delta)
+	if airborne and player.in_move.length() < 0.1 and not player.in_thrust:
+		# nobody steering: drift toward the landing zone. The mech damps its own horizontal
+		# speed (or glides straight on), so the assist moves the body directly.
+		var to_lz := Vector3(landing_point.x - player.global_position.x, 0.0, landing_point.z - player.global_position.z)
+		if to_lz.length() > 12.0:
+			_drift = _drift.move_toward(to_lz.normalized() * 11.0, 9.0 * delta)
+			player.velocity.x = 0.0
+			player.velocity.z = 0.0
+			player.move_and_collide(_drift * delta)
 		else:
-			_drift = Vector3.ZERO
+			_drift = _drift.move_toward(Vector3.ZERO, 9.0 * delta)
+	else:
+		_drift = Vector3.ZERO
 	max_fall_speed = maxf(max_fall_speed, -player.velocity.y)
 	if player.state != MechBody.State.GLIDE and player.state != MechBody.State.LAUNCH:
 		player.thrust = minf(player.thrust + 12.0 * delta, 40.0)   # mercy regen in the air
