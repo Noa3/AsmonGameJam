@@ -41,3 +41,4 @@ downloaded meshes. Surfaces: own Material Maker graphs, rendered by the `noa_tex
 | 2027-01-01 | ENM-HULK | `game/assets/models/enemies/hulk_*.glb`, `hulk.tres`, `hulk_grime.gdshader` | Three wrecks made from the builders of the player mechs, 13.5k to 14.9k triangles, each with a far version |
 | 2027-01-01 | ENV-FENCE (third post) | `game/assets/models/env/post_tether.glb` | Own design |
 | 2027-01-01 | concepts for MECH-KLINGE, MECH-FALKE, MECH-BASTION, ALT1 and ALT2 | `docs/concepts/alt_*.jpg`, `blender/concepts/alt*.py` | Blockouts built by Claude Opus 5.6. Noa has not chosen yet |
+| 2027-01-01 | concepts for CHR-CAPTAIN, CHR-MECHANIC, CHR-SQUAD-A/B, CHR-CREW and the people kit | `docs/concepts/npc_*.jpg`, `blender/characters/npc*.py`, `toon_drape`, `toon_twill`, `toon_hair_pale`, `toon_hair_warm` | Design studies built by Claude Opus 5.6 as Blender Python builders. Noa has not chosen yet |

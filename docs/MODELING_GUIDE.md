@@ -185,6 +185,15 @@ A part must not have the name of a bone: Godot keeps node names unique and would
 shared animations miss it. `extra={"part_suffix": "_part"}` exports such a part as `head_part` (`tell=head` still works).
 Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fracture faces come out black.
 
+## Iron soldiers (`blender/enemies/soldiers.py`)
+
+- Mesh and bind pose are one symmetric figure; the stance each file shows is only the pose in its node transforms (`STANCE`, solved with inverse kinematics, feet on y = 0). Shared animations replace it, `reset_bone_poses()` returns to it.
+- The scale of bone `root` (1.03 to 1.16) brings each type to its listed height. Animations must not key the scale of `root`.
+- `rig["stance"]` makes `ship.export_glb` write the pose; every rig without it is exported in rest as before.
+- Instance parameter `variant` (0..1, -1 = off) changes cloth tone, soot and rust and hides some loose parts (`with loose(b, n)`), same draw call.
+- Far version: hang the mesh of `_lod1` on the near skeleton (`_far_version` in `ValleyReview.gd`), switch at 30 m by visibility range.
+- Surfaces `oxblood`, `harness`, `old_plate`, `mail`, `coal`: calm grain for man-sized figures; `leather`, `old_iron`, `rubber` look speckled there.
+
 ## Wrecks of player mechs
 
 `blender/enemies/hulks.py` (ENM-HULK) poses the part functions of a mech module into one static mesh of 15,000 triangles.
@@ -284,3 +293,12 @@ SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir 
   - `sky=flat` shows the near clouds on magenta, `dump=1` saves the baked pictures, `bench=` also takes a free camera.
 - A flat stone on a round tower sinks into it: give `Wall` the `radius`. Joints deeper than 2 cm or chamfers above
   2 cm look like toy bricks. Occlusion of tall quads smears: split them (`dz`).
+
+## People kit (`blender/characters/npckit.py`)
+
+- All people except Kite: `npckit` (figure) with `npc_base` (body sizes, fitting), `npc_face`, `npc_wear`, `npc_styles` (hair), `npc_hair` (locks, beards, hats), `npc_things` (tools, brass limbs), `npc_pose`.
+  Everything is modelled in Kite's space on her bones; `Fit` moves it to the body, so one garment fits every figure.
+- Studies: `blender/run.sh blender/characters/npc_studies.py -- out=<abs dir> [id ...] keys`, then
+  `python3 blender/characters/npc_sheets.py <abs dir> [role ...]`. Pictures come from `scenes/test/CharacterSheet.tscn`, which loads GLBs without import.
+- Add pieces from the inside out: `Figure.cull` removes cloth under later cloth. Hanging cloth uses `toon_drape` with `hang_uv`, trousers `toon_twill`.
+- Keys: `blink smile angry surprised sad mouth_open`; `speech` instead of `keys` adds the winks and vowels that Kite has.

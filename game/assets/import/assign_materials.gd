@@ -22,6 +22,10 @@ const MATERIALS := {
 	"toon_metal": "res://assets/materials/toon_metal.tres",
 	"toon_eye": "res://assets/materials/toon_eye.tres",
 	"toon_crystal": "res://assets/materials/toon_crystal.tres",
+	"toon_drape": "res://assets/materials/toon_drape.tres",
+	"toon_twill": "res://assets/materials/toon_twill.tres",
+	"toon_hair_pale": "res://assets/materials/toon_hair_pale.tres",
+	"toon_hair_warm": "res://assets/materials/toon_hair_warm.tres",
 }
 
 

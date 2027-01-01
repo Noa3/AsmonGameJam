@@ -155,3 +155,65 @@ ALT1 would then always be a set from the own workshop and ALT2 always loot, one 
 2. The loot sets (all three C) use dark **iron** on part of the plates. Iron is not one of the recolourable groups, so a player
    colour covers less of them. Keep it dark, or make those plates part of the primary colour?
 3. The alternative shoulders of Bastion have **no copper boilers**. Keep it that way, or hang them on as with the standard?
+
+## Open choices: people (`CHR-CAPTAIN`, `CHR-MECHANIC`, `CHR-SQUAD-A/B`, `CHR-CREW`)
+
+Design studies in the engine with the toon shader, each beside Kite (1.75 m). All names are working names. 20,400 to 28,500
+triangles; the finished models get 25,000 to 40,000. Clothes, hands, boots and face come from one kit, so a mix is possible (the head of
+one variant on the clothes of another, other colours, another prop).
+
+| Picture | Shows |
+|---|---|
+| `npc_captain.jpg`, `npc_mechanic.jpg`, `npc_squad.jpg`, `npc_crew.jpg` | the variants in their pose, heads below |
+| `npc_silhouettes.jpg` | all 16 figures and Kite in black |
+
+### `CHR-CAPTAIN` airship captain
+
+- **A, Aurelie Voss.** About sixty, tall, silver plait over the shoulder. She wears the green coat like a cloak and commands through a brass
+  speaking trumpet. Dry, attentive, one raised brow: she has seen every storm already. Ivory uniform with two button rows, oxblood sash.
+  Effort medium. Risk: the loose coat with its empty sleeves needs cloth bones in every gesture.
+- **B, Bastien Okoro.** Broad, laughing, loud. His right arm is brass and its shoulder is the engine telegraph of the ship he lost. Cocked
+  hat, open green coat, beard with two ringed plaits. Effort high (arm, beard, hat). Risk: the moustache covers the corners of the mouth, so
+  sad and angry read mostly from brows and eyes, and he speaks more than anybody else.
+- **C, Matteo Serra, "the Clock".** Tall, narrow, buttoned to the chin, short cape over a closed coat. A telescope instead of an eye, the
+  ship's chronometer always in the hand. Strict, sleepless, exact to the second. Effort low (closed coat, few parts). Risk: moustache, goatee
+  and eye-piece come close to the stock villain.
+
+**Recommendation: A.** Her face is free for speech, which a briefing needs, no other figure of the cast looks like her, and coat and
+trumpet read at once in black. B has the stronger single idea; take him if the captain shall be warm and loud.
+
+### `CHR-MECHANIC` workshop master
+
+- **A, Hedda Amboss.** Grandmother of the hangar, stout, forearms of a smith, bun held by two spanners, a spanner as long as her arm.
+  Strict and warm. Leather apron, rag, round glasses and goggles. Effort low. Risk: beside captain A the two old women need more distance in the face.
+- **B, Tobias Krugg.** Bald barrel of a man. One half of the huge red beard is burnt off, the other half hangs to the chest; a small crane
+  holds lenses before his eye. Grumpy, in love with every valve. Dark apron with a brass plate. Effort medium. Risk: the long beard must follow the head, and the apron needs bones of its own: a thigh raised by more than about 35 degrees cuts through it (the same holds for A).
+- **C, Zola Nkemi.** Young, wiry, quick, two hair puffs over an oxblood kerchief, furnace gauntlets three sizes too big, and a brass leg she
+  built herself. Cheeky, proud, always in motion. Effort medium. Risk: she is as young as Kite and does not look like a "master" at first sight.
+
+**Recommendation: B.** The half beard tells his whole life in one look and nobody else has his outline. C is the pick if the workshop shall
+feel young; A is the cheapest.
+
+### `CHR-SQUAD-A` / `B` two pilots of Kite's squad
+
+- **A, Ragna Holt and Jory Finch.** She is broad and never in a hurry, he is a lanky joker who always leans on somebody. A strip of his
+  striped scarf flies from her boarding pike. Oxblood padded jacket and harness, green flying jacket, cap with flaps. Effort medium (long scarf). Risk: calm one and joker is a familiar pair.
+- **B, Anselm Rook and Tilly Wren.** The old wolf and the recruit. She wears his old jacket, two sizes too big, with his badge on it; his
+  coat has a paler patch where it was. She salutes with the wrong hand, he lets it pass. Effort low to medium. Risk: two brown leather figures, they need a colour of their own.
+- **C, Sanaa and Dayo Adeyemi.** Sister and brother, she long and cool, he short, round and laughing. They share one green cape: each wears
+  half of it on the outer shoulder. Mirrored ivory flying suits, a brass bracer each, signal pistol. Effort low (one suit, mirrored). Risk: the joke of the cape only shows when both stand together.
+
+**Recommendation: C.** Clearest pair in black, one wardrobe for two people, and mission 1 can use the halves of the cape. B has the
+strongest story and is the better choice if one of the two shall be lost.
+
+### `CHR-CREW` two hangar hands, no dialogue
+
+- **A, marshaller and line hand.** The same ivory smock with an oxblood band. He wears brass ear cups and guides the mechs with two paddles,
+  she carries a coil of hawser and a boathook. Effort low. Risk: bright smocks draw the eye in a dark hangar.
+- **B, loader and lamp trimmer.** The same green overalls. He is a mountain with an oil keg on the shoulder, she a thin old woman with a
+  lantern on a pole. Effort low. Risk: the lower part of the overalls still sits like a girdle and has to be rebuilt.
+
+**Recommendation: A.** The marshaller explains what happens when a mech starts, and both stay readable from far away. The loader of B is a
+cheap third figure later.
+
+**To decide:** one letter per role (captain, mechanic, squad, crew), or a mix, and whether the working names stay.
