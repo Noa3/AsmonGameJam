@@ -142,6 +142,13 @@ def make(name, a, category):
         for n, ob in by.items():
             if n in a.bones and a.extra.get("part_suffix"):
                 ob.name = n + a.extra["part_suffix"]
+        # extra={"no_tears": True}: the game swaps whole `_broken` parts and never sets part_wear, so the tear data
+        # (CUSTOM0 of mech_part.gdshader, 16 bytes per vertex) would only make the file larger.
+        if a.extra.get("no_tears"):
+            for ob in by.values():
+                for uv in ("UV3", "UV4"):
+                    if uv in ob.data.uv_layers:
+                        ob.data.uv_layers.remove(ob.data.uv_layers[uv])
         obs = list(by.values())
     elif a.nodes:
         by = {}

@@ -140,17 +140,35 @@ def socket_matrix(bones, name):
     return m
 
 
-# Algiz-like rune of the enemy army, seen on the shields in gameplay-combat.png. Height 1, centred.
-RUNE = [
-    [(-.034, -.34), (0, -.50), (.034, -.34), (.030, .30), (.085, .44), (0, .50), (-.085, .44), (-.030, .30)],
-    [(.026, -.04), (.026, -.16), (.25, .14), (.34, .33), (.19, .24), (.17, .15)],
-    [(-.17, .15), (-.19, .24), (-.34, .33), (-.25, .14), (-.026, -.16), (-.026, -.04)],
+# Sign of the enemy army: a flame above an anvil (Noa replaced the old rune on 2027-01-01). Height 1, centred.
+# One outline per closed shape, counter-clockwise. Every model that carries the sign reads it from here.
+RUNE = [      # convex pieces: the arena banner cuts them along the folds of the cloth
+    [(.07, .02), (.14, .09), (.15, .19), (.11, .30), (.07, .40), (.05, .50), (-.04, .40), (-.11, .30), (-.16, .19), (-.14, .09), (-.06, .02)],
+    [(-.46, -.13), (-.28, -.20), (.30, -.20), (.30, -.06), (-.28, -.06), (-.46, -.10)],
+    [(-.10, -.39), (.10, -.39), (.10, -.20), (-.10, -.20)],
+    [(-.28, -.50), (.28, -.50), (.28, -.43), (.10, -.39), (-.10, -.39), (-.28, -.43)],
 ]
 
 
-def rune(b, size, depth, place=None, project=None, mat="brass"):
-    """Rune relief: +Z outwards on `place`, or bent onto a surface with project(x, y) -> (point, normal)."""
-    for o in RUNE:
+def halves(o):
+    """The two parts of a convex outline left and right of x = 0."""
+    out = []
+    for s in (-1, 1):
+        q = []
+        for (x0, y0), (x1, y1) in zip(o, o[1:] + o[:1]):
+            if x0 * s >= 0:
+                q.append((x0, y0))
+            if x0 * x1 < 0:
+                q.append((0, y0 + (y1 - y0) * x0 / (x0 - x1)))
+        if len(q) > 2:
+            out.append(q)
+    return out
+
+
+def rune(b, size, depth, place=None, project=None, mat="brass", ridge=False):
+    """Relief of the army sign: +Z outwards on `place`, or bent onto a surface with project(x, y) -> (point, normal);
+    `ridge` cuts it at x = 0 for shields with a fold in the middle."""
+    for o in [h for o in RUNE for h in halves(o)] if ridge else RUNE:
         pts = [(x * size, y * size) for x, y in o]
         if project:
             def bend(p):

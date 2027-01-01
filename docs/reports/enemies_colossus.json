@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/models/enemies/forge_colossus.glb",
-  "bytes": 30573548,
-  "tris": 217522,
-  "verts": 429439,
+  "bytes": 30581036,
+  "tris": 217579,
+  "verts": 429544,
   "surfaces": 28,
   "images": 0,
   "bones": [
@@ -182,11 +182,11 @@
   ],
   "budget": 150000,
   "parts": {
-   "body_part": 23182,
+   "body_part": 23201,
    "torso": 17388,
    "head_part": 5054,
-   "arm_l": 10512,
-   "arm_r": 10512,
+   "arm_l": 10531,
+   "arm_r": 10531,
    "chimney_part": 3512,
    "leg_fl": 11274,
    "pipe_fl": 4736,

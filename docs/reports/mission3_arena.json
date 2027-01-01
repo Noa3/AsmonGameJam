@@ -194,16 +194,16 @@
  },
  {
   "file": "game/assets/models/mission3/arena_banner.glb",
-  "bytes": 147152,
-  "tris": 1306,
-  "verts": 2148,
+  "bytes": 151576,
+  "tris": 1339,
+  "verts": 2214,
   "surfaces": 1,
   "images": 0,
   "bones": [],
   "size": [
    1.88,
    3.204,
-   0.464
+   0.47
   ],
   "min": [
    -0.94,
@@ -213,7 +213,7 @@
   "max": [
    0.94,
    0.105,
-   0.164
+   0.17
   ],
   "used_bones": [],
   "budget": 1310,

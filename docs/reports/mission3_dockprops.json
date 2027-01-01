@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/models/mission3/enemy_airship.glb",
-  "bytes": 2225876,
-  "tris": 16254,
-  "verts": 33108,
+  "bytes": 2235292,
+  "tris": 16330,
+  "verts": 33248,
   "surfaces": 6,
   "images": 0,
   "bones": [],
@@ -25,7 +25,7 @@
   "used_bones": [],
   "budget": 18000,
   "parts": {
-   "hull": 8940,
+   "hull": 9016,
    "gondola": 4220,
    "engines": 2036,
    "rudder": 438,
@@ -36,9 +36,9 @@
  },
  {
   "file": "game/assets/models/mission3/enemy_airship_far.glb",
-  "bytes": 249160,
-  "tris": 1851,
-  "verts": 3574,
+  "bytes": 253868,
+  "tris": 1889,
+  "verts": 3644,
   "surfaces": 6,
   "images": 0,
   "bones": [],
@@ -60,7 +60,7 @@
   "used_bones": [],
   "budget": 2000,
   "parts": {
-   "hull": 1131,
+   "hull": 1169,
    "gondola": 322,
    "engines": 160,
    "rudder": 88,

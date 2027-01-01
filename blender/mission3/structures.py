@@ -252,7 +252,7 @@ def slit(s, m, p, n, h=1.8, lit=False):
 
 
 def banner(m, p, n, w=1.9, h=7.2, size=1.35, seed=1):
-    """Army banner on a brass rod: irregular folds, swallowtail, rune from blender/enemies/lowpoly.py."""
+    """Army banner on a brass rod: irregular folds, swallowtail, army sign from blender/enemies/lowpoly.py."""
     rng = random.Random(seed)
     ph = [rng.uniform(0, 6.3) for _ in range(3)]
     nx, ny = 8, 7
@@ -613,7 +613,7 @@ def gate():
                 p = V((sx * 6.9, sg * (HY + .75), 5.2))
                 m.tube([(p.x, sg * (HY + .05), 4.9), (p.x, sg * (HY + .45), 5.0), (p.x, p.y, 5.5), (p.x, p.y, 5.25)], .05, segs=5, mat="iron", caps=(False, False))
                 under(m, p, .40)
-        # cast shield with the army rune over the key stone (rune() is shared with blender/enemies)
+        # cast shield with the army sign over the key stone (rune() is shared with blender/enemies)
         with m.at(facing((0, -GATE_D - .30, 13.05), (0, -1, 0))):
             o = [(0, -1.55), (.95, -.75), (1.15, .25), (1.05, 1.15), (0, 1.38), (-1.05, 1.15), (-1.15, .25), (-.95, -.75)]
             m.prism(o, .14, mat="iron", bevel=0, back=False)

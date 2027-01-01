@@ -1211,9 +1211,9 @@ def forge_sign(b, size, project, mat="brass"):
 
 
 def emblem(b, size, depth, project):
-    """The sign of the kite shields, the only place that uses RUNE of lowpoly.py: small, rubbed and sooty."""
+    """The army sign (RUNE of lowpoly.py, flame above an anvil) on the kite shields: small, rubbed and sooty."""
     k = len(b.pieces)
-    rune(b, size, depth, project=project, mat="brass")
+    rune(b, size, depth, project=project, mat="brass", ridge=True)
     for i, pc in enumerate(b.pieces[k:]):
         pc["dirt"] = [(.34, .62, .46, .28)[(i + j) % 4] for j in range(len(pc["v"]))]
 

@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/models/enemies/mob_soldier.glb",
-  "bytes": 798484,
-  "tris": 4765,
-  "verts": 9031,
+  "bytes": 808496,
+  "tris": 4824,
+  "verts": 9146,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -238,9 +238,9 @@
  },
  {
   "file": "game/assets/models/enemies/mob_commander.glb",
-  "bytes": 997172,
-  "tris": 6131,
-  "verts": 11298,
+  "bytes": 1007184,
+  "tris": 6190,
+  "verts": 11413,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -611,9 +611,9 @@
  },
  {
   "file": "game/assets/models/enemies/mob_wpn_kiteshield.glb",
-  "bytes": 51692,
-  "tris": 416,
-  "verts": 740,
+  "bytes": 59540,
+  "tris": 475,
+  "verts": 857,
   "surfaces": 1,
   "images": 0,
   "bones": [],
@@ -1012,9 +1012,9 @@
  },
  {
   "file": "game/assets/models/enemies/mob_wpn_cmdshield.glb",
-  "bytes": 35676,
-  "tris": 296,
-  "verts": 501,
+  "bytes": 43520,
+  "tris": 355,
+  "verts": 618,
   "surfaces": 1,
   "images": 0,
   "bones": [],

@@ -23,7 +23,7 @@
    6.706
   ],
   "used_bones": [],
-  "budget": 6200,
+  "budget": 6250,
   "parts": {
    "base": 804,
    "tower": 5446
@@ -54,7 +54,7 @@
    5.7
   ],
   "used_bones": [],
-  "budget": 1700,
+  "budget": 1200,
   "parts": {
    "base": 116,
    "tower": 1070
@@ -85,7 +85,7 @@
    2.057
   ],
   "used_bones": [],
-  "budget": 900,
+  "budget": 950,
   "parts": {
    "stone": 556,
    "metal": 360
@@ -156,9 +156,9 @@
  },
  {
   "file": "game/assets/models/mission3/fortress_gate.glb",
-  "bytes": 1079612,
-  "tris": 8724,
-  "verts": 15998,
+  "bytes": 1086740,
+  "tris": 8781,
+  "verts": 16104,
   "surfaces": 2,
   "images": 0,
   "bones": [],
@@ -181,7 +181,7 @@
   "budget": 8750,
   "parts": {
    "stone": 5074,
-   "metal": 3650
+   "metal": 3707
   },
   "flags": []
  },
@@ -236,7 +236,7 @@
    5.711
   ],
   "used_bones": [],
-  "budget": 2200,
+  "budget": 1800,
   "flags": []
  },
  {
@@ -263,7 +263,7 @@
    23.685
   ],
   "used_bones": [],
-  "budget": 4200,
+  "budget": 3850,
   "parts": {
    "stone": 732,
    "metal": 3108

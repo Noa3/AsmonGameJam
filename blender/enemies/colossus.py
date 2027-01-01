@@ -641,7 +641,7 @@ def furnace(b):
         for z in (4.98, 5.42, 5.86):
             with b.at(T(.84, F - .04, z)):
                 b.box((.10, .14, .10), mat="gun", bevel=.01)
-    # name plate with the rune of the army on the front edge of the slab
+    # name plate with the sign of the army on the front edge of the slab
     with b.at(T(0, -3.18, 6.98) @ R("X", 90)):
         o = [(-.62, -.15), (-.52, -.19), (.52, -.19), (.62, -.15), (.62, .10), (.52, .15), (-.52, .15), (-.62, .10)]
         b.prism(o, .05, mat="brass", bevel=.010, back=False)
@@ -1190,7 +1190,7 @@ def pauldron(b):
         for i, z in enumerate((-.10, -.40)):
             a, c = .10 + .10 * i, .05 + .07 * i
             hp(b, [prow(-.44 + a, 1.08 - c, 1.04 - c, z, z - .18), prow(-.38 + a, 1.20 - c, 1.11 - c, z - .32, z - .58)], us, [0, 1], t=.07, trim=.085, sides="BLR", rows="B", step=.34, r=.040, smooth=18, back=True, back_mat="gun")
-        # rune on the outer face, striking mark of the army
+        # army sign on the outer face, striking mark of the army
         m = aim((.955, 0, .33), (.955 + .915, 0, .33 + .40), up=(0, 0, 1))
         rune(b, .56, .045, place=m, mat="brass")
         for s in (-1, 1):
@@ -1638,4 +1638,4 @@ PARTS["torso_broken"] = part(torso, True)
 PARTS["chimney_broken"] = part(chimney, True)
 
 ASSETS = {"forge_colossus": Asset(parts=PARTS, bones=BONES, soft={f"pipe_{n}": [f"pipe_a_{n}", f"pipe_b_{n}"] for n in LEGS},
-                                  budget=150000, size=(None, None, 12.0), tol=.02, ao=.9, extra={"part_suffix": "_part"})}
+                                  budget=150000, size=(None, None, 12.0), tol=.02, ao=.9, extra={"part_suffix": "_part", "no_tears": True})}
