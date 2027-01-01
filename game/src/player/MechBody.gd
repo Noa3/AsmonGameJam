@@ -303,6 +303,7 @@ func _build_model(cls_id: String) -> bool:
 		m.free()
 		return false
 	model = m
+	model.body = self
 	model.set_colors(primary_color, accent_color)
 	model.refresh_trophies()
 	var ss := get_node_or_null("/root/SaveSystem")

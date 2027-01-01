@@ -11,6 +11,7 @@ func _make_boss() -> BossBase:
 	var dummy := IronPaladin.new()
 	dummy.visible = false
 	dummy.auto_start = false
+	dummy.use_model = false
 	dummy.process_mode = Node.PROCESS_MODE_DISABLED
 	return dummy
 

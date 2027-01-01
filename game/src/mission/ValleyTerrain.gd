@@ -11,7 +11,7 @@ const ZONE_A_Z := -230.0
 const RIVER_Z := -395.0
 const ZONE_B_Z := -560.0
 const BOSS_Z := -770.0
-const CAMP_POS := Vector3(150.0, 0.0, -395.0)
+const CAMP_POS := Vector3(150.0, 0.0, -350.0)   # near bank, not in the river
 
 var nav_region: NavigationRegion3D
 
@@ -27,6 +27,7 @@ func build() -> void:
 	_floor(ground, "FloorB", RIVER_Z - 20.0, BOSS_Z - 90.0, Color(0.4, 0.38, 0.3))
 	_river()
 	_cliffs()
+	_dress_cliffs()
 	_ruins()
 	_hill_castle()
 	_boss_arena()
@@ -92,20 +93,48 @@ func _cliffs() -> void:
 	_box(g, "CliffBack", Vector3(0, 40, BOSS_Z - 110), Vector3(WIDTH + 100, 90, 40), Color(0.45, 0.42, 0.4), true, &"rock")
 	_box(g, "CliffFront", Vector3(0, 40, 90), Vector3(WIDTH + 100, 90, 40), Color(0.45, 0.42, 0.4), true, &"rock")
 
+## Kit dressing for the cliff walls: the invisible-ish boxes keep the bounds, cliff models sit in front.
+func _dress_cliffs() -> void:
+	var names := ["cliff_a", "cliff_b", "cliff_c", "cliff_d", "cliff_e", "cliff_f"]
+	var g := Node3D.new()
+	g.name = "CliffModels"
+	add_child(g)
+	var z := 60.0
+	var i := 0
+	while z > BOSS_Z - 110.0:
+		for side in [-1, 1]:
+			var n: Node3D = PropKit.place(g, "%s%s.glb" % [ENV, names[(i + (0 if side < 0 else 3)) % names.size()]],
+				Vector3(side * (WIDTH * 0.5 - 8.0), -1.0, z), PI * 0.5 * side * -1.0 + PI, 3.0)
+			if n != null:
+				_hide_wall_boxes = true
+		z -= 75.0
+		i += 1
+
+var _hide_wall_boxes := false
+const ENV := "res://assets/models/env/"
+
 func _ruins() -> void:
 	var g := Node3D.new()
 	g.name = "Ruins"
 	nav_region.add_child(g)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	for i in 28:   # broken walls and pillars in Zone B, cover for fights
+	var walls := ["wall_4_broken_a", "wall_4_broken_b", "wall_4", "wall_2_broken", "column", "column_broken", "arch_4", "corner_broken", "wall_round", "tower_stump"]
+	for i in 36:   # broken walls and pillars in Zone B, cover for fights
 		var pos := Vector3(rng.randf_range(-150, 150), 0, ZONE_B_Z + rng.randf_range(-90, 90))
-		var sz := Vector3(rng.randf_range(2, 14), rng.randf_range(3, 12), rng.randf_range(2, 6))
-		pos.y = sz.y * 0.5
-		var b := _box(g, "Wall%d" % i, pos, sz, Color(0.62, 0.6, 0.55), true, &"stone")
-		b.rotation.y = rng.randf() * PI
+		var yaw := rng.randf() * TAU
+		var sc := rng.randf_range(1.6, 2.6)
+		var n: Node3D = PropKit.place(g, ENV + walls[i % walls.size()] + ".glb", pos, yaw, sc, true)
+		if n == null:   # no kit model: primitive placeholder
+			var sz := Vector3(rng.randf_range(2, 14), rng.randf_range(3, 12), rng.randf_range(2, 6))
+			pos.y = sz.y * 0.5
+			var b := _box(g, "Wall%d" % i, pos, sz, Color(0.62, 0.6, 0.55), true, &"stone")
+			b.rotation.y = yaw
+	var hulks := ["hulk_klinge", "hulk_falke", "hulk_bastion"]
 	for i in 4:   # broken mech hulks (environmental storytelling, GDD 8.3)
-		_box(g, "Hulk%d" % i, Vector3(-70 + i * 45, 3, ZONE_B_Z + 40 - i * 12), Vector3(6, 6, 9), Color(0.3, 0.32, 0.36))
+		var pos := Vector3(-70 + i * 45, 0, ZONE_B_Z + 40 - i * 12)
+		if PropKit.place(g, "res://assets/models/enemies/%s.glb" % hulks[i % 3], pos, rng.randf() * TAU, 1.0, true) == null:
+			_box(g, "Hulk%d" % i, pos + Vector3(0, 3, 0), Vector3(6, 6, 9), Color(0.3, 0.32, 0.36))
 
 func _hill_castle() -> void:
 	# the weenie: visible from the drop point (GDD 8.3)
@@ -113,9 +142,10 @@ func _hill_castle() -> void:
 	g.name = "HillCastle"
 	add_child(g)
 	_box(g, "Hill", Vector3(0, 30, BOSS_Z - 70), Vector3(120, 60, 60), Color(0.35, 0.4, 0.28), true, &"rock")
-	_box(g, "Keep", Vector3(0, 75, BOSS_Z - 70), Vector3(40, 30, 30), Color(0.6, 0.58, 0.55), true, &"stone")
-	for x in [-18, 18]:
-		_box(g, "Tower%d" % x, Vector3(x, 95, BOSS_Z - 70), Vector3(8, 40, 8), Color(0.6, 0.58, 0.55), true, &"stone")
+	if PropKit.place(g, ENV + "castle.glb", Vector3(0, 60, BOSS_Z - 70), 0.0, 1.5, false) == null:
+		_box(g, "Keep", Vector3(0, 75, BOSS_Z - 70), Vector3(40, 30, 30), Color(0.6, 0.58, 0.55), true, &"stone")
+		for x in [-18, 18]:
+			_box(g, "Tower%d" % x, Vector3(x, 95, BOSS_Z - 70), Vector3(8, 40, 8), Color(0.6, 0.58, 0.55), true, &"stone")
 
 func _boss_arena() -> void:
 	var g := Node3D.new()
@@ -131,28 +161,45 @@ func _props() -> void:
 	var g := Node3D.new()
 	g.name = "Props"
 	add_child(g)
-	_box(g, "WindmillTower", Vector3(-90, 12, ZONE_A_Z), Vector3(8, 24, 8), Color(0.55, 0.4, 0.3))   # war-damaged windmill
-	_box(g, "WindmillBlade", Vector3(-90, 22, ZONE_A_Z + 4.5), Vector3(22, 1.2, 1), Color(0.4, 0.3, 0.2), false)
-	_box(g, "CampHut", CAMP_POS + Vector3(0, 2, 0), Vector3(10, 4, 8), Color(0.5, 0.35, 0.25))   # riverside camp
-	_box(g, "CampChest", CAMP_POS + Vector3(8, 0.5, 2), Vector3(1.6, 1, 1), Color(0.2, 0.35, 0.8))
+	if PropKit.place(g, ENV + "windmill.glb", Vector3(-90, 0, ZONE_A_Z), 0.4, 1.5, true) == null:
+		_box(g, "WindmillTower", Vector3(-90, 12, ZONE_A_Z), Vector3(8, 24, 8), Color(0.55, 0.4, 0.3))
+	# riverside camp on the near bank (GDD 8.3): tents, fire, the blue-tier chest
+	if PropKit.place(g, ENV + "tent.glb", CAMP_POS, 0.3, 1.6, true) == null:
+		_box(g, "CampHut", CAMP_POS + Vector3(0, 2, 0), Vector3(10, 4, 8), Color(0.5, 0.35, 0.25))
+	PropKit.place(g, ENV + "tent.glb", CAMP_POS + Vector3(-9, 0, 5), -0.6, 1.4, true)
+	PropKit.place(g, ENV + "tent_fallen.glb", CAMP_POS + Vector3(-4, 0, -8), 1.2, 1.4, false)
+	PropKit.place(g, ENV + "campfire.glb", CAMP_POS + Vector3(5, 0, -3), 0.0, 1.5, false)
+	PropKit.place(g, ENV + "wagon.glb", CAMP_POS + Vector3(14, 0, -6), 0.8, 1.5, true)
+	if PropKit.place(g, "res://assets/models/items/chest.glb", CAMP_POS + Vector3(8, 0, 2), -0.4, 1.6, false) == null:
+		_box(g, "CampChest", CAMP_POS + Vector3(8, 0.5, 2), Vector3(1.6, 1, 1), Color(0.2, 0.35, 0.8))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	for i in 90:   # pines: cylinders as trees, pushed toward the valley edges
+	var pines := ["pine_a", "pine_b", "pine_c", "pine_a", "pine_dead"]
+	for i in 110:   # pines toward the valley edges; boulders and bushes between
 		var side := -1.0 if rng.randf() < 0.5 else 1.0
-		var x := side * rng.randf_range(150, 195)
+		var x := side * rng.randf_range(120, 195)
 		var z := rng.randf_range(BOSS_Z + 60, 50)
-		var h := rng.randf_range(10, 18)
-		var t := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.2
-		cm.bottom_radius = 1.4
-		cm.height = h
-		t.mesh = cm
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(0.12, 0.3, 0.16)
-		t.material_override = m
-		t.position = Vector3(x, h * 0.5, z)
-		g.add_child(t)
+		if PropKit.place(g, ENV + pines[i % pines.size()] + ".glb", Vector3(x, 0, z), rng.randf() * TAU, rng.randf_range(0.9, 1.4), false) == null:
+			var h := rng.randf_range(10, 18)
+			var t := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.2
+			cm.bottom_radius = 1.4
+			cm.height = h
+			t.mesh = cm
+			t.position = Vector3(x, h * 0.5, z)
+			g.add_child(t)
+	# stone bridge as a dry route over the river (x = -40): model for the look, a deck collider for the walk
+	var bridge_scale := 1.4
+	var br: Node3D = PropKit.place(nav_region, ENV + "bridge.glb", Vector3(-40, 0, RIVER_Z), PI * 0.5, bridge_scale, false)
+	if br != null:
+		PropKit.add_mesh_collision(br)   # walk over the real humpback deck and ramps
+	var rocks := ["boulder_a", "boulder_b", "boulder_c", "boulder_d", "boulder_e", "boulder_f", "bush_a", "bush_b", "fern", "log_a"]
+	for i in 90:
+		var pos := Vector3(rng.randf_range(-190, 190), 0, rng.randf_range(BOSS_Z + 100, 40))
+		if absf(pos.z - RIVER_Z) < 30.0:
+			continue
+		PropKit.place(g, ENV + rocks[i % rocks.size()] + ".glb", pos, rng.randf() * TAU, rng.randf_range(1.0, 2.2), i % 10 < 6)
 
 func _sky() -> void:
 	var sun := DirectionalLight3D.new()

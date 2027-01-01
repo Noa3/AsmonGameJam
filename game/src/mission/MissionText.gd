@@ -22,7 +22,8 @@ const TEXTS := {
 	&"m3_obj_drop": {"de": "Lande auf dem Deck der Himmelsfestung", "en": "Land on the fortress deck"},
 	&"m3_obj_docks": {"de": "Räume die äußeren Docks", "en": "Clear the outer docks"},
 	&"m3_obj_bridge": {"de": "Gleite von Insel zu Insel zum Innenhof", "en": "Glide island to island to the courtyard"},
-	&"m3_obj_finale": {"de": "Besiege Crimson Claw und Blue Rapier", "en": "Defeat Crimson Claw and Blue Rapier"},
+	&"m3_obj_courtyard": {"de": "Erobere den Innenhof", "en": "Take the courtyard"},
+	&"m3_obj_finale": {"de": "Gleite zur Finale-Plattform: Crimson Claw und Blue Rapier warten", "en": "Defeat Crimson Claw and Blue Rapier"},
 	&"wave_next": {"de": "Nächste Welle!", "en": "Next wave!"},
 }
 

@@ -38,7 +38,7 @@ func _ready() -> void:
 	add_child(terrain)
 	terrain.build()
 	for a in terrain.slag_zones:
-		a.body_entered.connect(func(b): if b.is_in_group(&"player"): _in_slag += 1)
+		a.body_entered.connect(_on_slag_entered)
 		a.body_exited.connect(func(b): if b.is_in_group(&"player"): _in_slag = maxi(0, _in_slag - 1))
 	_spawn_player()
 	_build_triggers()
@@ -47,6 +47,11 @@ func _ready() -> void:
 		&"hall": _enter(Section.HALL, true)
 		&"boss": _enter(Section.BOSS, true)
 		_: _enter(Section.DROP)
+
+func _on_slag_entered(b: Node3D) -> void:
+	if b.is_in_group(&"player"):
+		_in_slag += 1
+		(b as MechBody).velocity.y = 32.0   # thrown back out of the slag
 
 func _spawn_player() -> void:
 	var cls: Script = Klinge
@@ -64,9 +69,9 @@ func _spawn_player() -> void:
 	player.global_position = LANDING_POINT + Vector3(0, DROP_HEIGHT, 0)
 
 func _build_triggers() -> void:
-	_cp(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0).reached.connect(func(_i): _on_landed())
-	_cp(&"hall", Vector3(0, 0, FoundryTerrain.CRANES_Z - 90), 40.0).reached.connect(func(_i): _on_crossed())
-	_cp(&"boss", Vector3(0, 0, FoundryTerrain.BOSS_Z + 70), 30.0).reached.connect(func(_i): _on_boss_gate())
+	_cp(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0, Vector3.ZERO, func(): return section == Section.DROP).reached.connect(func(_i): _on_landed())
+	_cp(&"hall", Vector3(0, 0, FoundryTerrain.CRANES_Z - 90), 40.0, Vector3(FoundryTerrain.WIDTH, 80, 30), func(): return section == Section.CRANES).reached.connect(func(_i): _on_crossed())
+	_cp(&"boss", Vector3(0, 0, FoundryTerrain.BOSS_Z + 70), 30.0, Vector3(120, 60, 20), func(): return section == Section.BOSS).reached.connect(func(_i): _on_boss_gate())
 	spawner_yard = _spawner(Vector3(0, 0, FoundryTerrain.YARD_Z), YARD_WAVES, 0.0)
 	spawner_hall = _spawner(Vector3(0, 0, FoundryTerrain.HALL_Z), HALL_WAVES, 0.0)
 	spawner_yard.cleared.connect(func(): _enter(Section.CRANES))
@@ -74,11 +79,13 @@ func _build_triggers() -> void:
 	spawner_yard.progress.connect(func(k, t): progress_changed.emit(k, t))
 	spawner_hall.progress.connect(func(k, t): progress_changed.emit(k, t))
 
-func _cp(id: StringName, pos: Vector3, radius: float) -> MissionCheckpoint:
+func _cp(id: StringName, pos: Vector3, radius: float, box := Vector3.ZERO, cond := Callable()) -> MissionCheckpoint:
 	var cp := MissionCheckpoint.new()
 	cp.mission = MISSION_ID
 	cp.id = id
 	cp.radius = radius
+	cp.box_size = box
+	cp.condition = cond
 	cp.position = pos
 	cp.add_to_group(&"checkpoint")
 	add_child(cp)
