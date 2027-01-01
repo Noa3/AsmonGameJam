@@ -31,6 +31,7 @@ const ZONE_A_WAVES := [{"mobs": 8, "elites": 0}, {"mobs": 9, "elites": 3}, {"mob
 const ZONE_B_WAVES := [{"mobs": 12, "elites": 2}, {"mobs": 12, "elites": 4}, {"mobs": 14, "elites": 6}]
 const FTUE_PASSIVE_SECONDS := 90.0   # GDD 9: first 90 s enemies do not attack
 
+@export var spawn_boss := true   ## false: another scene spawns the boss via boss_fight_requested
 var section: int = Section.DROP
 var terrain: ValleyTerrain
 var player: MechBody
@@ -147,10 +148,18 @@ func _on_crossed() -> void:
 	if section == Section.TRAVERSE:
 		_enter(Section.ZONE_B)
 
+var boss: IronPaladin
+
 func _on_boss_gate() -> void:
 	if section == Section.BOSS:
 		SaveSystem.reach_checkpoint(MISSION_ID, &"boss")
-		boss_fight_requested.emit(Vector3(0, 0, ValleyTerrain.BOSS_Z - 20.0), Vector3(0, 0, ValleyTerrain.BOSS_Z))
+		var spawn := Vector3(0, 0.2, ValleyTerrain.BOSS_Z - 20.0)
+		boss_fight_requested.emit(spawn, Vector3(0, 0, ValleyTerrain.BOSS_Z))
+		if boss == null and spawn_boss:
+			boss = IronPaladin.new()
+			add_child(boss)
+			boss.global_position = spawn
+			boss.defeated.connect(func(_id): boss_defeated())
 
 func _on_camp() -> void:
 	if camp_done:
