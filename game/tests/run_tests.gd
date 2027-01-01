@@ -196,5 +196,35 @@ func _run() -> void:
 	_check(pp.gel == pp.max_gel, "checkpoint refills gel")
 	pm.queue_free()
 
+	# --- save system
+	var ss := root.get_node("SaveSystem")
+	ss.save_path = "user://test_save.json"
+	DirAccess.remove_absolute(ss.save_path)
+	DirAccess.remove_absolute(ss.save_path + ".bak")
+	ss.reset()
+	_check(ss.is_unlocked(&"m1_valley") and not ss.is_unlocked(&"m2_foundry"), "only mission 1 unlocked at start")
+	ss.reach_checkpoint(&"m1_valley", &"before_boss")
+	_check(ss.has_save(), "checkpoint autosaves to disk")
+	ss.mark_boss_seen(&"iron_paladin")
+	ss.data["gel"] = 1
+	ss.save_game()
+	ss.reset()
+	ss.load_game()
+	_check(ss.current_checkpoint(&"m1_valley") == &"before_boss" and ss.data["gel"] == 1, "checkpoint and gel survive reload")
+	_check(ss.can_skip_boss_entrance(&"iron_paladin"), "boss entrance skippable after first watch")
+	ss.complete_mission(&"m1_valley")
+	ss.reset()
+	ss.load_game()
+	_check(ss.is_mission_done(&"m1_valley") and ss.is_unlocked(&"m2_foundry") and ss.data["current_mission"] == "m2_foundry", "finished mission and unlock persist")
+	_check(ss.current_checkpoint(&"m1_valley") == &"", "checkpoint cleared after mission done")
+	var bad := FileAccess.open(ss.save_path, FileAccess.WRITE)
+	bad.store_string("{broken")
+	bad.close()
+	_check(ss.load_game() and ss.current_checkpoint(&"m1_valley") == &"before_boss", "corrupt save falls back to the previous save (.bak)")
+	DirAccess.remove_absolute(ss.save_path)
+	DirAccess.remove_absolute(ss.save_path + ".bak")
+	ss.save_path = "user://save.json"
+	ss.reset()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)
