@@ -45,3 +45,6 @@ Regenerate everything: `python3 tools/audio/gen_sfx.py && python3 tools/audio/ge
 
 ACE Music v1 Flash (`ACE-Music/ACE-Music-V1-Flash`, TimeDomain Inc.) has its own "Community License": commercial use permitted below USD 500,000 annual revenue; no rights claimed in outputs; attribution link needed only for products that distribute/host the model, not for audio files or a game using the outputs; outputs must not be used to train or distill competing models. OK for the jam.
 | `music/ai/boss_flash_candidate.ogg` | ACE Music v1 Flash (int8 ComfyUI conversion, ComfyUI upstream nodes AceMusicFlash*, KSampler ab3, 15 steps), instrumental, 60 s, OGG q7 | same prompt as v4 | 2077 | ACE Music v1 Flash Community License (see above), candidate |
+
+## In the game now (placeholders, Noa 2027-01-01: keep this style)
+`music/tracks/{hangar,explore,combat}.ogg` = the ACE-Step turbo candidates above (seeds 3300, 3200, 3100); `music/tracks/boss.ogg` = `ai/boss_ai_v5c_bright.ogg`. The procedural stems stay as fallback (`MusicSet.stem_set()`).

@@ -5,6 +5,7 @@ extends Resource
 ## Stem i is faded in when intensity passes layer_thresholds[i].
 
 @export var folder: String = "res://assets/audio/music"
+@export var track_folder: String = "res://assets/audio/music/tracks"
 @export var themes: Dictionary = {}
 @export var layer_thresholds: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8]
 
@@ -28,7 +29,24 @@ const STATE_EXTRA_LAYERS := {
 	MusicRules.State.FLIGHT: 3,
 }
 
+## Mission 1 placeholder: finished AI tracks (ACE-Step), one file per theme, no layers.
+## Falls back to the procedural stem set when a track file is missing.
 static func default_set() -> MusicSet:
+	var s := MusicSet.new()
+	s.themes = {
+		&"hangar": {"bpm": 80.0, "beats_per_bar": 4, "bars": 0, "track": "hangar", "stems": ["hangar"]},
+		&"explore": {"bpm": 100.0, "beats_per_bar": 4, "bars": 0, "track": "explore", "stems": ["explore"]},
+		&"combat": {"bpm": 150.0, "beats_per_bar": 4, "bars": 0, "track": "combat", "stems": ["combat"]},
+		&"boss": {"bpm": 170.0, "beats_per_bar": 4, "bars": 0, "track": "boss", "stems": ["boss"]},
+	}
+	s.track_folder = "res://assets/audio/music/tracks"
+	for t in s.themes:
+		if not ResourceLoader.exists("%s/%s.ogg" % [s.track_folder, s.themes[t]["track"]]):
+			return stem_set()
+	return s
+
+## Procedural layered stems (tools/audio/gen_music.py): 5 synced layers per theme.
+static func stem_set() -> MusicSet:
 	var s := MusicSet.new()
 	var stems := ["pad", "bass", "drums", "melody", "brass"]
 	s.themes = {
@@ -47,6 +65,9 @@ func bar_seconds(theme: StringName) -> float:
 func stem_levels(theme: StringName, state: int, intensity: float) -> Array[float]:
 	var n: int = (themes[theme]["stems"] as Array).size()
 	var out: Array[float] = []
+	if themes[theme].has("track"):
+		out.append(1.0)   # finished track, no layers
+		return out
 	var extra: int = STATE_EXTRA_LAYERS.get(state, -1)
 	var combat_like: bool = state in [MusicRules.State.COMBAT, MusicRules.State.BOSS_1, MusicRules.State.BOSS_2]
 	for i in n:

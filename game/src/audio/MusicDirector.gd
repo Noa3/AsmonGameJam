@@ -39,6 +39,21 @@ func _ready() -> void:
 
 func _build_theme(theme: StringName) -> void:
 	var def: Dictionary = music_set.themes[theme]
+	if def.has("track"):
+		var tpath := "%s/%s.ogg" % [music_set.track_folder, def["track"]]
+		if ResourceLoader.exists(tpath):
+			var ts := load(tpath) as AudioStreamOggVorbis
+			if ts != null:
+				ts.loop = true
+				var tp := AudioStreamPlayer.new()
+				tp.stream = ts
+				tp.bus = _music_bus
+				tp.volume_db = -80.0
+				add_child(tp)
+				_players[theme] = tp
+				_levels[theme] = [1.0] as Array[float]
+				loaded_themes += 1
+		return
 	var sync := AudioStreamSynchronized.new()
 	var stems: Array = def["stems"]
 	sync.stream_count = stems.size()
@@ -110,6 +125,8 @@ func _step_stems(delta: float) -> void:
 	for theme in _players:
 		var p: AudioStreamPlayer = _players[theme]
 		var sync := p.stream as AudioStreamSynchronized
+		if sync == null:
+			continue   # finished track: nothing to fade
 		var target: Array[float] = music_set.stem_levels(theme, rules.state, rules.intensity)
 		var lv: Array[float] = _levels[theme]
 		for i in lv.size():
