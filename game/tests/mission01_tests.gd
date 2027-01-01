@@ -37,6 +37,7 @@ func _run() -> void:
 	var alive := get_nodes_in_group(&"enemy")
 	_check(alive.size() > 0 and alive.size() <= 14, "wave 1 spawned and capped (%d)" % alive.size())
 	_check(alive.size() > 0 and alive[0].passive, "FTUE: enemies passive during first 90 s")
+	var aggro0: float = alive[0].aggro_range
 	_check(alive.size() > 0 and alive[0].nav_agent != null, "mobs use navigation")
 	var total_killed := 0
 	for i in 200:   # kill everything until the zone clears
@@ -59,6 +60,18 @@ func _run() -> void:
 		if m.section != Mission01.Section.ZONE_B:
 			break
 	_check(m.section == Mission01.Section.BOSS, "Zone B cleared -> BOSS (killed %d)" % total_killed)
+	# --- play area: no punishment, soft push, marker, enemies keep coming
+	_check(aggro0 >= 400.0, "mobs aggro from far away (%.0f)" % aggro0)
+	_check(root.get_node("Objectives").marker_active, "objective marker active in Zone A")
+	var hp0: float = float(m.player.ap)
+	m.player.global_position = Vector3(400, 60, -200)
+	m.player.velocity = Vector3(80, 0, 0)
+	await _ticks(60)
+	_check(m.bounds.warnings == 1, "leaving the area shows one warning")
+	_check(m.player.velocity.x < 80.0 and float(m.player.ap) >= hp0, "soft push back, no damage")
+	m.player.global_position = Vector3(0, -300, -200)
+	await _ticks(4)
+	_check(m.player.global_position.y > -50.0, "falling out of the world respawns without penalty")
 	m.player.parts.gel = 0
 	m._on_camp()
 	_check(m.player.parts.gel == m.player.parts.max_gel and ss.data["flags"].get("m1_camp_looted", false), "camp chest refills Aether Gel and is remembered")
@@ -73,13 +86,13 @@ func _run() -> void:
 	_check(ss.is_mission_done(&"m1_valley") and m.section == Mission01.Section.DONE, "boss defeated completes mission")
 	# --- flow: after the intro drop the mission starts on the ground in Zone A (no second drop)
 	ss.reset()
-	GameFlow.drop_handoff = {"from_drop": true, "mech": "klinge"}
-	var m2: Mission01 = load("res://scenes/mission_01/Mission01.tscn").instantiate()
-	root.add_child(m2)
+	GameFlow.drop_handoff = {"from_drop": true, "mech": "klinge", "pos": Vector3(12, 0.3, -25)}
+	var mh: Mission01 = load("res://scenes/mission_01/Mission01.tscn").instantiate()
+	root.add_child(mh)
 	await _ticks(3)
-	_check(m2.section == Mission01.Section.ZONE_A and m2.player.global_position.y < 5.0, "drop handoff: Zone A, player on the ground")
+	_check(mh.section == Mission01.Section.ZONE_A and mh.player.global_position.distance_to(Vector3(12, 0.3, -25)) < 3.0, "drop handoff: Zone A, player where the mech landed")
 	_check(GameFlow.drop_handoff.is_empty(), "handoff is consumed exactly once")
-	m2.queue_free()
+	mh.queue_free()
 	ss.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_m1.json"))
 	print("FAILURES: %d" % failures)

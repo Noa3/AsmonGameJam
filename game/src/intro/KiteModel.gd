@@ -89,3 +89,7 @@ func triangle_count(without_headset: bool = false) -> int:
 		for s in mi.mesh.get_surface_count():
 			total += mi.mesh.surface_get_array_index_len(s) / 3
 	return total
+
+func seated() -> void:
+	if skeleton != null:
+		KitePose.apply_seated(skeleton)

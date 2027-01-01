@@ -44,3 +44,22 @@ static func apply_relaxed(sk: Skeleton3D, on: bool = true) -> void:
 			sk.set_bone_pose_position(hips, sk.get_bone_rest(hips).origin + turn.inverse() * RELAXED_HIPS_SHIFT)
 	else:
 		reset(sk)
+
+## Sitting on a stool, hands on the knees. Hips drop by SEATED_HIPS_DROP so the soles stay on the floor.
+const SEATED_HIPS_DROP := 0.40
+const SEATED := {
+	"Hips": Vector3(0, 0, 0), "Spine": Vector3(6, 0, 0), "Chest": Vector3(3, 0, 0), "Neck": Vector3(-4, 0, 0), "Head": Vector3(-5, 0, 0),
+	"LeftUpperLeg": Vector3(-88, 4, -3), "LeftLowerLeg": Vector3(88, 0, 0), "LeftFoot": Vector3(0, 0, 0),
+	"RightUpperLeg": Vector3(-88, -4, 3), "RightLowerLeg": Vector3(88, 0, 0), "RightFoot": Vector3(0, 0, 0),
+	"LeftUpperArm": Vector3(-24, 0, -3), "LeftLowerArm": Vector3(-45, 0, 0), "LeftHand": Vector3(0, 0, 0),
+	"RightUpperArm": Vector3(-22, 0, 14), "RightLowerArm": Vector3(-45, 0, 0), "RightHand": Vector3(0, 0, 0),
+}
+
+static func apply_seated(sk: Skeleton3D) -> void:
+	reset(sk)
+	apply(sk, SEATED)
+	var hips := sk.find_bone("Hips")
+	if hips >= 0:
+		var p := sk.get_bone_parent(hips)
+		var turn := sk.get_bone_global_rest(p).basis if p >= 0 else Basis.IDENTITY
+		sk.set_bone_pose_position(hips, sk.get_bone_rest(hips).origin + turn.inverse() * Vector3(0, -SEATED_HIPS_DROP, -0.05))

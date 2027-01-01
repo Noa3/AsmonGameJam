@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(terrain)
 	terrain.build()
 	_spawn_player()
+	_build_bounds()
 	terrain.start_storm()   # async: the sky fills in after about a second
 	_cp(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0, Vector3.ZERO, func(): return section == Section.DROP).reached.connect(func(_i): _on_landed())
 	_cp(&"bridge", Vector3(0, 0, FortressTerrain.BRIDGE1_Z), 30.0, Vector3(64, 40, 58), func(): return section == Section.BRIDGE)
@@ -53,6 +54,31 @@ func _ready() -> void:
 			_enter(Section.FINALE, true)
 			_start_finale()
 		_: _enter(Section.DROP)
+
+var bounds: PlayBounds
+
+func _build_bounds() -> void:
+	bounds = PlayBounds.new()
+	bounds.name = "PlayBounds"
+	bounds.rect = Rect2(-260, FortressTerrain.FINALE_Z - 130.0, 520, 1000)
+	bounds.ceiling = 260.0
+	bounds.floor_y = FortressTerrain.FALL_Y   # falling is handled here (respawn at checkpoint, no penalty)
+	bounds.mission = self
+	bounds.player = player
+	bounds.active_fn = func() -> bool: return section != Section.DROP and section != Section.DONE
+	bounds.marker_fn = _marker_target
+	add_child(bounds)
+
+func _marker_target() -> Variant:
+	match section:
+		Section.DOCKS, Section.COURTYARD:
+			var e: Node3D = PlayBounds.nearest_enemy(player.global_position, [spawner, spawner_court])
+			if e != null:
+				return e
+			return Vector3(0, 0, FortressTerrain.DOCKS_Z if section == Section.DOCKS else FortressTerrain.COURTYARD_Z)
+		Section.BRIDGE: return Vector3(0, 0, FortressTerrain.COURTYARD_Z + 75.0)
+		Section.FINALE: return Vector3(0, FortressTerrain.FINALE_Y, FortressTerrain.FINALE_Z + 55.0)
+	return null
 
 func _spawner(pos: Vector3, waves: Array) -> WaveSpawner:
 	var sp := WaveSpawner.new()

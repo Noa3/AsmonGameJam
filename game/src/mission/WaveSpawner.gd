@@ -13,6 +13,7 @@ signal progress(kos: int, total: int)
 @export var advance_at: int = 3
 @export var max_alive: int = 14
 @export var passive_seconds: float = 0.0   ## FTUE: enemies do not attack this long after start
+@export var aggro_range: float = 500.0   ## enemies always converge on the player (fast flight must not shake them)
 @export var use_navigation: bool = true
 
 var waves: Array = []
@@ -68,6 +69,7 @@ func _spawn_one() -> void:
 		mob.max_ap = 150
 		mob.attack_damage = 10
 		mob.move_speed = 5.0
+	mob.aggro_range = aggro_range
 	mob.passive = _elapsed < passive_seconds
 	mob.died.connect(_on_died)
 	get_parent().add_child(mob)
