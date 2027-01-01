@@ -21,6 +21,7 @@ const MATERIALS := {
 	"aether_core": "res://assets/materials/aether_core.tres",
 	"membrane": "res://assets/materials/membrane.tres",
 	"toon_skin": "res://assets/materials/toon_skin.tres",
+	"toon_skin_deep": "res://assets/materials/toon_skin_deep.tres",
 	"toon_hair": "res://assets/materials/toon_hair.tres",
 	"toon_cloth": "res://assets/materials/toon_cloth.tres",
 	"toon_softleather": "res://assets/materials/toon_softleather.tres",

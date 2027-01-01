@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/models/characters/kite.glb",
-  "bytes": 2924780,
-  "tris": 42560,
-  "verts": 35998,
+  "bytes": 2953840,
+  "tris": 42770,
+  "verts": 36074,
   "surfaces": 16,
   "images": 0,
   "bones": [
@@ -213,14 +213,14 @@
   ],
   "budget": 40000,
   "parts": {
-   "kite_head": 5096,
+   "kite_head": 5306,
    "kite_hair": 9090,
    "kite_body": 10748,
    "kite_jacket": 9698,
    "kite_gear": 5052,
    "kite_headset": 2876
   },
-  "tris_without_headset": 39684
+  "tris_without_headset": 39894
  },
  {
   "file": "game/assets/models/characters/kite_headset.glb",

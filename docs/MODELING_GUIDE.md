@@ -409,3 +409,20 @@ SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir 
   `python3 blender/characters/npc_sheets.py <abs dir> [role ...]`. Pictures come from `scenes/test/CharacterSheet.tscn`, which loads GLBs without import.
 - Add pieces from the inside out: `Figure.cull` removes cloth under later cloth. Hanging cloth uses `toon_drape` with `hang_uv`, trousers `toon_twill`.
 - Keys: `blink smile angry surprised sad mouth_open`; `speech` instead of `keys` adds the winks and vowels that Kite has.
+- Squad (`npc_squad.py`, `squad_a.glb` Sanaa 1.84 m, `squad_b.glb` Dayo 1.68 m): `KiteModel.create(path)` gives face, blink and expressions, `SquadPoses.apply(skeleton, SquadPoses.SANAA_TALK)`
+  a solved pose (`SANAA_` / `DAYO_` + `STAND`, `TALK`, `ACTION`); `KitePose` fits too. Test: `tests/run_squad_tests.gd`. Face numbers: `FACE_NUMBERS`, own additions off: `FACE_TWEAKS = False`.
+- Their capes have no physics: turn `cape_1..3` (back) and `cape_side_1..3` (over the arm) about X, 10 to 20 degrees each for wind or a run. Coat tails follow the thighs by weights.
+- `npc_pistol` hangs on `socket_hand_l` and may be hidden. `Figure.keep = (names)` delivers bones that carry no weights.
+- Dark skin: material `toon_skin_deep` (brighter shade, more rim) plus lighter paint on forehead, cheekbone, bridge and eyelid, or the features drown.
+- From `npc_squad.py` for other people: `row_plait()` and `plait()` (cornrows, twists), `on_skull()`, `half_cape()`, `epaulette()`, `mend()`, `cord()`. Beards go into `Head.extra`, so they follow the mouth keys.
+- Workshop master (`npc_mechanic.py`, `mechanic.glb`, 1.66 m): `MechanicPoses.apply(skeleton, &"relaxed" | &"proud" | &"talk" | &"work")` poses him and shows only the
+  tools of that pose (`npc_valve`, `npc_spanner`, on `socket_hand_l/_r`); set the shape keys of `POSES[pose]["keys"]` on `npc_head` yourself. `KitePose` works too (soles within 8 mm).
+  `lens_arm` turned by -54 degrees about X folds the lenses up to the forehead, at 0 one is before the eye. `beard_1..3`, `rag_1/2` and `tool_*` are free for swinging.
+  The apron bones are children of the thighs, so a raised knee lifts the leather without a script; sitting needs `apron_l_2` and `apron_r_2` at +70 degrees about X.
+- From `npc_mechanic.py` for other people: `decal()` (stains, burns, emblems thrown onto any cloth), `sewn()` and `stitches()`, `soften()` (no triangles at the shoulder),
+  `rewind()`: Kite's finger tips, soles and toe caps are partly wound inside out and show dark spots; run it over `hands()` and `boots()`.
+- **CHR-CAPTAIN** (`npc_captain.py`, Aurelie Voss): `captain.glb` has Kite's humanoid bones, clips `stand`, `talk`, `walk` (loops) and `point` (once, holds), 13 face keys on `captain_head`.
+  Coat, empty sleeves and braid hang on own bones (`coat_*`, `braid_*`) that only the clips move; with `KitePose` they follow the chest, and the coat stays behind the arms.
+  The trumpet is the mesh `captain_trumpet` on `socket_trumpet`: hide it for `KitePose`, her hand is open there. `captain_trumpet.glb` is the same piece with its origin in the socket.
+  The build prints `CLEAR`: how deep shirt, legs, hands and empty sleeves come through the coat in every key. After a change of coat or poses read it and look from behind.
+- Garments thrown over the shoulders: take the weights of the shirt at the shoulder and let them fade slowly down the cloth; a short fade folds the cloth over and shows its lining.

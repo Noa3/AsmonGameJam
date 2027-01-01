@@ -134,7 +134,7 @@ class Figure:
                 used = np.maximum(used, p["w"].max(0))
         s.culled = s.cull()
         s.kit.bake_ao(rays=rays)
-        need = {n for n in names if n[0].isupper()}
+        need = {n for n in names if n[0].isupper() or n in getattr(s, "keep", ())}      # keep: bones without weights, as sockets
         for n, u in zip(names, used):
             while u > 0 and n not in need:
                 need.add(n)
@@ -147,7 +147,7 @@ class Figure:
         arm = armature("npc_rig", s.bones)
         obs = s.kit.objects(arm, {"npc_head": morphs} if keys else None)
         K.export(path, obs, arm, morph=bool(keys))
-        assert K.write_face_frame(path) == 1
+        assert K.write_face_frame(path) >= 1        # the face, and a bald skull that is shaded with it
         rep = SH.report(path, rigid=False)
         rep["culled"] = s.culled
         rep["parts"] = {m: s.kit.tris(m) for m in s.kit.meshes}

@@ -46,6 +46,8 @@ uniform float ambient_level : hint_range(0.0, 2.0) = 0.45;
 /// 1 = the same ambient light all around (no grey gradients), 0 = real ambient.
 uniform float flat_ambient : hint_range(0.0, 1.0) = 0.85;
 uniform float receive_shadow : hint_range(0.0, 1.0) = 1.0;
+/// Skin and eyes: a lamp close to the face never counts for more than this (a sun has about 2).
+uniform float lamp_limit : hint_range(0.5, 8.0) = 1.5;
 
 group_uniforms rim;
 uniform float rim_strength : hint_range(0.0, 2.0) = 0.35;
@@ -82,12 +84,20 @@ uniform float ring_follow : hint_range(0.0, 1.0) = 0.35;
 uniform float strand_lines : hint_range(0.0, 1.0) = 0.45;
 
 group_uniforms face;
-/// How much the height of the light counts on a face: low = upright, calm shadow edge.
-uniform float face_height : hint_range(0.0, 1.0) = 0.35;
-uniform float nose_shadow : hint_range(0.0, 2.0) = 0.9;
-uniform float cheek_light : hint_range(0.0, 2.0) = 0.55;
-/// Drawn light on the tip of the nose.
+/// Width of the border between light and shade, degrees of light angle.
+uniform float face_soft : hint_range(0.5, 20.0) = 3.2;
+/// How strongly the border bends round brow, cheek and mouth. 0 = one plain line.
+uniform float face_shape : hint_range(0.0, 1.5) = 1.0;
+/// Small light patch below the far eye, in degrees of light angle it holds out longer.
+uniform float cheek_light : hint_range(0.0, 60.0) = 17.0;
+uniform float nose_shadow : hint_range(0.0, 1.0) = 0.55;
+/// Drawn light on the tip of the nose and the soft stroke below it.
 uniform float nose_light : hint_range(0.0, 1.0) = 0.7;
+uniform float nose_line : hint_range(0.0, 1.0) = 0.75;
+/// A face asks for cast shadows at one point this far in front of it (m): the shade of a mech darkens all of it at
+/// once, its own hair and nose throw no patches. Other skin and the eyes lift the point off the surface by shadow_lift.
+uniform float shadow_reach : hint_range(0.0, 1.0) = 0.30;
+uniform float shadow_lift : hint_range(0.0, 0.5) = 0.10;
 
 varying vec3 base_color;
 varying vec3 shown_color;  // the same as sRGB, before the way back through the tone mapper
@@ -120,6 +130,15 @@ void vertex() {
 	head_y = vec3(0.0, 1.0, 0.0);
 	head_z = vec3(0.0, 0.0, 1.0);
 	n_face = vec3(0.0, 0.0, 1.0);
+	vec3 p = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	POSITION = PROJECTION_MATRIX * vec4(p, 1.0);      // once POSITION is used in a shader, every vertex has to write it
+	if (kind == EYE && UV.x > 0.0) {
+		// brows: same place on the screen, but UV.x metres nearer, so they read through the fringe
+		vec3 to_eye = normalize(-p);
+		float turned = smoothstep(0.15, 0.5, dot(normalize(MODELVIEW_NORMAL_MATRIX * NORMAL), to_eye));
+		vec4 near = PROJECTION_MATRIX * vec4(p + to_eye * UV.x * turned, 1.0);
+		POSITION.z = near.z / near.w * POSITION.w;
+	}
 	if (is_face > 0.5) {
 		// the same tangent frame before skinning (known) and after skinning (given): that is the head's turn
 		n_face = from_octa(UV2 - 2.0);
@@ -164,6 +183,38 @@ float cloth_folds(vec2 uv) {
 	vec2 p = vec2(uv.x + uv.y * 0.45, uv.y - uv.x * 0.55) * fold_scale;
 	p += (vec2(value_noise(p * 0.7 + 7.3), value_noise(p * 0.7 + 31.7)) - 0.5) * 1.1;
 	return abs(value_noise(p) * 2.0 - 1.0);
+}
+
+float bell(float x, float w) {
+	return exp(-x * x / (w * w));
+}
+
+/// Light angle in degrees (0 = from the front, 90 = from the side) at which a point of the face turns to shade.
+/// p: face millimetres, x > 0 on the side away from the light. turn: where the point sits round the head, degrees.
+/// This is the drawn shadow: change the numbers here, no picture file is involved.
+float turns_dark_at(vec2 p, float turn) {
+	float k = turn / 90.0;
+	float at = 94.0 - 0.40 * turn - 46.0 * k * k * k;
+	float inner = 1.0 - smoothstep(36.0, 58.0, p.x);                  // the outer cheek and temple go dark as one piece
+	float bend = 12.0 * bell(p.y - 32.0, 15.0) * inner;               // brow bone holds the light
+	bend -= 12.0 * bell(p.y - 74.0, 22.0);                            // the forehead rolls away above
+	bend -= 7.0 * bell(p.y - 4.0, 12.0) * smoothstep(12.0, 30.0, p.x); // eye socket
+	bend += 13.0 * bell(p.y + 25.0, 14.0) * smoothstep(8.0, 26.0, p.x) * inner; // round cheek
+	bend -= 7.0 * bell(p.y + 62.0, 14.0) * smoothstep(4.0, 24.0, p.x);  // dips in beside the mouth
+	bend += 9.0 * bell(p.y + 94.0, 13.0);                             // chin comes forward again
+	// the nose keeps the light off the inner corner of the far eye and off its own side
+	// (wide at the nostril, thin towards the brow)
+	float high = smoothstep(-28.0, 8.0, p.y);
+	bend -= 24.0 * bell(p.x - mix(10.0, 6.5, high), mix(8.5, 3.6, high)) * smoothstep(-34.0, -25.0, p.y) * (1.0 - smoothstep(0.0, 22.0, p.y));
+	at += bend * face_shape * smoothstep(-20.0, 4.0, p.x);
+	// light from behind: what stays lit on the near side is the cheekbone, not a straight strip
+	at += (11.0 * bell(p.y + 22.0, 17.0) - 9.0 * bell(p.y - 6.0, 13.0) - 8.0 * bell(p.y + 66.0, 18.0)) * face_shape * smoothstep(-14.0, -40.0, p.x);
+	// what gets past the nose: a small soft triangle on the far cheek
+	float t = clamp((p.y + 41.0) / 27.0, 0.0, 1.0);
+	float wide = 11.5 * t;
+	float inside = min(wide - abs(p.x - 31.0 + 4.0 * (1.0 - t)), min(-12.5 - p.y, p.y + 41.0));
+	at += cheek_light * smoothstep(-2.5, 4.5, inside);
+	return at;
 }
 
 void fragment() {
@@ -240,8 +291,12 @@ void fragment() {
 		shine = 0.6;
 	}
 	if (is_face > 0.5) {
-		vec2 tip = (UV - vec2(0.0, -0.0275)) / vec2(0.0050, 0.0038);
-		col = mix(col, col * vec3(1.10, 1.9, 2.7), nose_light * smoothstep(1.08, 0.88, length(tip)));
+		vec2 p = UV * 1000.0;
+		float front = smoothstep(0.35, 0.75, dot(head_z, v)) * step(0.3, n_face.z);      // drawn for the front view, fades in profile
+		float tip = length((p - vec2(0.0, -24.6)) / vec2(4.4 + 0.10 * (p.y + 24.6), 3.5));
+		col = mix(col, scene_color(mix(shown_color, vec3(1.0, 0.95, 0.86), 0.85), filmic_match, brightest), nose_light * smoothstep(1.12, 0.84, tip) * front);
+		float under = abs(p.y + 33.9 - 0.085 * p.x * p.x) / (0.70 * (1.0 - smoothstep(1.0, 4.6, abs(p.x))) + 0.05);
+		col *= mix(vec3(1.0), vec3(0.58, 0.34, 0.30), nose_line * step(0.3, n_face.z) * smoothstep(1.3, 0.6, under) * (1.0 - smoothstep(3.4, 4.6, abs(p.x))));
 	}
 	n_light = n;
 	ALBEDO = col;
@@ -252,6 +307,14 @@ void fragment() {
 	NORMAL = normalize(mix(n, all_around, flat_ambient));
 	AO = mix(1.0, occl, kind == METAL || kind == LEATHER ? 0.7 : 0.35) * (kind == METAL ? 1.0 : ambient_level);
 	AO_LIGHT_AFFECT = 0.0;
+	if (is_face > 0.5) {
+		// one point for the whole face: undo the place on the head (egg of 84 x 104 x 150 mm), then step out in front
+		vec2 r = normalize(vec2(n_face.x * 0.084, n_face.z * 0.104));
+		float tall = sqrt(max(1.0 - pow((UV.y - 0.008) / 0.150, 2.0), 0.0));
+		LIGHT_VERTEX = VERTEX - (head_x * UV.x + head_y * UV.y + head_z * (0.104 * r.y * tall - 0.014)) * 1.11 + head_z * (0.09 + shadow_reach);
+	} else if (kind == SKIN || kind == EYE) {
+		LIGHT_VERTEX = VERTEX + n * (kind == EYE ? shadow_reach : shadow_lift);
+	}
 }
 
 void light() {
@@ -260,24 +323,29 @@ void light() {
 	vec3 v = normalize(VIEW);
 	vec3 power = LIGHT_COLOR / PI * key_level;
 	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION;
+	if (!LIGHT_IS_DIRECTIONAL && (kind == SKIN || kind == EYE)) {
+		float full = max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) / PI * ATTENUATION;
+		float knee = lamp_limit * 0.6;
+		float held = full > knee ? knee + (lamp_limit - knee) * (1.0 - exp(-(full - knee) / (lamp_limit - knee))) : full;
+		reach *= held / max(full, 1e-4);
+	}
 	float seen = LIGHT_IS_DIRECTIONAL ? mix(1.0, smoothstep(0.05, 0.95, ATTENUATION), receive_shadow) : 1.0;
 	float nl = dot(n, l);
 	seen = mix(1.0, seen, smoothstep(0.05, 0.35, nl));    // no shadow-map grain where the ramp turns anyway
 	float x = nl;
 	if (is_face > 0.5) {
 		vec3 lh = vec3(dot(l, head_x), dot(l, head_y), dot(l, head_z));
-		vec3 nh = normalize(n_face);
-		x = dot(normalize(vec3(nh.x, nh.y * face_height, nh.z)), normalize(vec3(lh.x, lh.y * face_height, lh.z)));
-		// wedge of shade beside and below the nose, on the side away from the light
-		float s = lh.x > 0.0 ? -1.0 : 1.0;
-		float aside = smoothstep(0.25, 0.60, abs(lh.x)) * smoothstep(-0.25, 0.25, lh.z);
-		vec2 p = vec2(UV.x * s, UV.y + 0.0362);
-		float wedge = min(min(p.x - 0.0004, p.y), 0.0062 - p.x * 0.80 - p.y * 0.85) / 0.0010;
-		x -= clamp(wedge, 0.0, 1.0) * nose_shadow * 1.6 * aside;
-		// light that gets past the nose onto the far cheek
-		float t = (UV.y + 0.0365) / 0.0225;
-		float cheek = min(0.0145 * t - abs(UV.x * s - 0.0300 + 0.0070 * (1.0 - t)), (1.0 - t) * 0.0225) / 0.0040;
-		x += clamp(cheek, 0.0, 1.0) * cheek_light * aside;
+		float away = lh.x > 0.0 ? -1.0 : 1.0;                  // +1: her left is the far side
+		float flat_light = length(lh.xz);
+		// light from straight above or below has no side: it counts as light from the front
+		float side = mix(35.0, degrees(atan(abs(lh.x), lh.z)), smoothstep(0.10, 0.45, flat_light));
+		vec2 p = vec2(UV.x * away, UV.y) * 1000.0;
+		float turn = degrees(atan(n_face.x * away, n_face.z));
+		x = edge + (turns_dark_at(p, turn) - side) / face_soft * softness;
+		// small wedge beside the tip of the nose, on the far side
+		float wedge = min(min(p.x - 0.8, p.y + 33.9), 6.6 - p.x * 0.95 - (p.y + 33.9) * 0.70);
+		x -= smoothstep(0.0, 1.6, wedge) * nose_shadow * smoothstep(18.0, 45.0, side) * smoothstep(125.0, 90.0, side);
+		seen = mix(1.0, smoothstep(0.05, 0.95, ATTENUATION), LIGHT_IS_DIRECTIONAL ? receive_shadow : 0.0);
 	}
 	if (kind == EYE) {
 		float lit = mix(0.62, 1.0, smoothstep(-0.35, 0.25, nl)) * mix(0.8, 1.0, seen);

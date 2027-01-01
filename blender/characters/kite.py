@@ -1,6 +1,6 @@
 """KITE, pilot of the three mechs (CHR-KITE, 1.75 m) and her headset (CHR-KITE-HEADSET).
 
-Run: blender/run.sh blender/characters/kite.py [-- fast | draft]   (fast: no expressions, coarse occlusion; draft: over budget allowed)
+Run: blender/run.sh blender/characters/kite.py [-- fast | draft | out=<abs dir>]   (fast: no expressions, coarse occlusion; draft: over budget allowed; out: trial build)
 Writes game/assets/models/characters/kite.glb (headset as its own mesh) and kite_headset.glb.
 """
 import json
@@ -33,6 +33,9 @@ def parts(kit):
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    opt = dict(a.split("=", 1) for a in args if "=" in a)
+    trial = "out" in opt                            # out=<abs dir>: nothing in the game folder, the docs or the .blend is touched
+    dest = opt.get("out", OUT)
     t0 = time.time()
     RV.reset()
     rig = K.Rig(BONES)
@@ -52,7 +55,7 @@ def main():
     for o in obs:                                   # every vertex held, by four bones at most
         for v in o.data.vertices:
             assert 1 <= len(v.groups) <= 4 and abs(sum(g.weight for g in v.groups) - 1) < 1e-3, (o.name, v.index)
-    path = f"{OUT}/kite.glb"
+    path = f"{dest}/kite.glb"
     K.export(path, obs, arm, morph=bool(keys))
     assert K.write_face_frame(path) == 1
     rep = SH.report(path, rigid=False)
@@ -70,8 +73,8 @@ def main():
         for o in only:
             o.parent = small
             o.modifiers["rig"].object = small
-        K.export(f"{OUT}/kite_headset.glb", only, small)
-        r = SH.report(f"{OUT}/kite_headset.glb", rigid=False)
+        K.export(f"{dest}/kite_headset.glb", only, small)
+        r = SH.report(f"{dest}/kite_headset.glb", rigid=False)
         r["budget"] = 3000
         assert r["tris"] <= 3000, r["tris"]
         out.append(r)
@@ -80,9 +83,10 @@ def main():
             o.modifiers["rig"].object = arm
         import bpy
         bpy.data.objects.remove(small)
-    SH.save_blend("characters/kite")
+    if not trial:
+        SH.save_blend("characters/kite")
     print("HALF", rep["size"][0] / 2)
-    if "fast" not in args:
+    if "fast" not in args and not trial:
         json.dump(out, open(f"{SH.ROOT}/docs/reports/characters_kite.json", "w"), indent=1)
     for r in out:
         print("ASSET", r["file"], r["tris"], "tris", r["verts"], "verts", r["bytes"] // 1024, "KB", r["surfaces"], "surfaces", len(r["bones"]), "bones",

@@ -12,7 +12,7 @@ const RELAXED_HIPS_SHIFT := Vector3(0.0500, -0.0154, -0.0120)
 
 const RELAXED := {
 	"Hips": Vector3(1.5, -8.0, 7.5), "Spine": Vector3(-1, 2, -5), "Chest": Vector3(-1, 3, -4.5),
-	"UpperChest": Vector3(0, 4, -2.5), "Neck": Vector3(3, -2, 1), "Head": Vector3(1, -5, -5),
+	"UpperChest": Vector3(0, 4, -2.5), "Neck": Vector3(3, -1, 3), "Head": Vector3(1, -3, 0),
 	"LeftShoulder": Vector3(0, 0, -6), "RightShoulder": Vector3(0, 0, 7),
 	"LeftUpperLeg": Vector3(-0.9, 18.4, -13.2), "LeftLowerLeg": Vector3(3.9, 0.1, 0.2), "LeftFoot": Vector3(-2.1, -0.0, 5.4),
 	"RightUpperLeg": Vector3(-22.7, -20.4, -9.3), "RightLowerLeg": Vector3(12.5, -0.2, -0.3), "RightFoot": Vector3(6.0, -0.1, 2.5),

@@ -4,7 +4,8 @@ extends Node3D
 ## SCENE=res://scenes/test/CharacterSheet.tscn tools/review_surfaces.sh job=/abs/job.json
 ## The job is written by blender/characters/npc_sheets.py:
 ##   figures: [{id, file (absolute .glb or res://), pose: {turns: {bone: [x, y, z, w]}, shift: [x, y, z]} or "relaxed"}]
-##   shots:   [{path, size: [w, h], show: [{id, x, z, yaw, keys: {shape: value}}], black: bool, sun: degrees,
+##   shots:   [{path, size: [w, h], show: [{id, x, z, yaw, keys: {shape: value}, pose: as above, hide: [mesh names]}], black: bool, sun: degrees,
+##              lamp: [x, y, z] (only this warm lamp, no sun), shade: true (the sun is covered by something large, as below a mech),
 ##              frame: [centre x, centre y, height in metres]  or  head: id, height: metres, yaw: degrees}]
 ## Figures are loaded at run time, so studies never have to be imported into the project.
 
@@ -16,6 +17,9 @@ var sun := DirectionalLight3D.new()
 var floor_mi := MeshInstance3D.new()
 var wall := MeshInstance3D.new()
 var figures := {}
+var fill := DirectionalLight3D.new()
+var lamp := OmniLight3D.new()
+var cover := MeshInstance3D.new()
 
 
 func _ready() -> void:
@@ -85,6 +89,13 @@ func _pose(sk: Skeleton3D, p: Dictionary) -> void:
 func _shoot(s: Dictionary) -> void:
 	stage.size = Vector2i(int(s["size"][0]), int(s["size"][1]))
 	sun.rotation_degrees.y = float(s.get("sun", -38.0))
+	sun.visible = not s.has("lamp")
+	fill.visible = sun.visible
+	lamp.visible = s.has("lamp")
+	if s.has("lamp"):
+		lamp.position = Vector3(s["lamp"][0], s["lamp"][1], s["lamp"][2])
+	cover.visible = s.get("shade", false)
+	cover.position = sun.basis.z * 4.5 + Vector3(0, 1.4, 0)
 	var black: bool = s.get("black", false)
 	floor_mi.visible = not black
 	(wall.material_override as StandardMaterial3D).albedo_color = Color.WHITE if black else Color(0.93, 0.92, 0.89)
@@ -98,10 +109,17 @@ func _shoot(s: Dictionary) -> void:
 			continue
 		var n: Node3D = figures[row["id"]]
 		n.visible = true
+		if row.has("pose"):                                 # another pose than the one the figure was loaded with
+			for sk: Skeleton3D in n.find_children("*", "Skeleton3D", true, false):
+				if row["pose"] is String:
+					KitePose.apply_relaxed(sk)
+				else:
+					_pose(sk, row["pose"])
 		n.position = Vector3(float(row.get("x", 0.0)), 0.0, float(row.get("z", 0.0)))
 		n.rotation_degrees.y = float(row.get("yaw", 0.0))
 		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 			mi.material_override = ink if black else null
+			mi.visible = not String(mi.name) in row.get("hide", [])      # hide: names of meshes, such as a tool in the hand
 			for k in mi.get_blend_shape_count():
 				mi.set_blend_shape_value(k, 0.0)
 			for key: String in row.get("keys", {}):
@@ -163,11 +181,22 @@ func _stage() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	RenderingServer.directional_shadow_atlas_set_size(8192, false)
 	stage.add_child(sun)
-	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-28, 150, 0)
 	fill.light_energy = 0.5
 	fill.light_color = Color(0.93, 0.95, 1.0)
 	stage.add_child(fill)
+	lamp.light_color = Color(1.0, 0.68, 0.38)            # the lamp of the cockpit
+	lamp.light_energy = 2.4
+	lamp.omni_range = 3.4
+	lamp.shadow_enabled = true
+	lamp.visible = false
+	stage.add_child(lamp)
+	var slab := BoxMesh.new()
+	slab.size = Vector3(4, 4, 4)
+	cover.mesh = slab
+	cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	cover.visible = false
+	stage.add_child(cover)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(60, 60)
 	floor_mi.mesh = pm

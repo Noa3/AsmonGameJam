@@ -58,7 +58,7 @@ kite.relaxed()                          # idle stance; kite.relaxed(false) goes 
 | Shade | Two tones with a slightly soft border. Each material multiplies its shade with its own colour (`shade_tint`): warm on skin, cool violet on cloth and hair. Never grey |
 | Second step | `deep_tint`, only where the occlusion in the model is below `deep_range`: deep folds, under straps |
 | Scene light | Light colour, energy, shadows and sky tint everything. Lamps add up, shade gets a small share (`shade_level`). Ambient is even all round (`flat_ambient`) for skin, hair and cloth, real for metal |
-| Face | Shadow shape comes from an egg-shaped normal in head space, with the height of the light damped (`face_height`). Nose wedge, lit cheek triangle and nose light are drawn in face coordinates and follow the light |
+| Face | The shadow is drawn, not computed from the surface: `turns_dark_at()` in the shader gives every face point the light angle at which it turns to shade. Details below |
 | Hair | Ring of light: soft above, torn into strands below, slides with the camera height (`ring_follow`). Thin dark strand lines. Red tips are vertex colour |
 | Leather, metal | Roughness, specular lobe, real reflections, grain from the shared detail textures (`SurfaceLibrary`) |
 | Rim | From the normal, only on the side a light reaches, in the colour of that light |
@@ -67,6 +67,19 @@ kite.relaxed()                          # idle stance; kite.relaxed(false) goes 
 | Crystal | Facets lit from the upper left plus one random value per facet. AgX bleaches bright turquoise, so the colour sits in the dark and middle facets and only a few are bright enough to bloom |
 | Ink | Inverted hull in a dark tone of the local colour. Width = `COLOR.a`, steady in pixels between 0.25 and 2.6 mm |
 | Eyes | White set back as a dish, iris a bowl on the eye bone (real parallax), glints in front, lash shadow in the colours |
+
+## Faces
+
+- **Shade:** `turns_dark_at()` works in face millimetres. Up to about 40 degrees of sun the face stays nearly all lit, then the border
+  bends round brow, cheek and mouth. `face_shape` = strength of the bends, `cheek_light` = small patch below the far eye.
+- **Cast shadows:** `LIGHT_VERTEX` moves the lookup of the whole face to one point `shadow_reach` in front of it. Hair and nose throw no
+  patches, the shade of a mech darkens the face evenly. Skin with face data (also a bald skull) needs `face=` and face UV.
+- **Lamps:** `lamp_limit` caps near lamps on skin and eyes, otherwise the cockpit lamp bleaches the face.
+- **Brows:** `UV.x` on `toon_eye` = metres the brow is pulled towards the camera (`brow_pull`), so Kite's brows read through the fringe.
+  A shader that writes `POSITION` for some vertices has to write it for all.
+- **Numbers:** `kite_face.STYLE` (eyes, lash, brow, mouth), `npc_face.Face` for everyone else. Men: `lash` about .35, `flick` 0.
+  Call `F.fit_eye()` after any change of `F.features`: it places the eyeball behind the lids.
+- **Life:** `KiteModel.idle_gaze` (on with `relaxed()`) adds small eye movements. Trial build: `kite.py -- out=<abs dir>`.
 
 ## Colours and the tone mapper
 
