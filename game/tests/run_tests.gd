@@ -376,5 +376,145 @@ func _run() -> void:
 	_check(td.placed_total > before, "running leaves footprints (%d new)" % (td.placed_total - before))
 	tk.queue_free()
 
+	# --- boss-part abilities (docs/BOSS-REWARDS.md); active only while equipped
+	var sv := root.get_node("SaveSystem")
+	sv.save_path = "user://test_abilities.json"
+	sv.reset()
+	# updraft: launch is free while the part is equipped
+	var ua := Klinge.new()
+	_world(ua)
+	ua.global_position = Vector3(900, 0.1, 900)
+	await _ticks(3)
+	ua.in_thrust = true
+	await _ticks(20)
+	var spent_without := ua.max_thrust - ua.thrust
+	ua.in_thrust = false
+	ua.queue_free()
+	sv.data["rewards"]["iron_paladin"] = "boss_updraft_leg"
+	sv.data["inventory"].append("boss_updraft_leg")
+	sv.equip(&"boss_updraft_leg")
+	var ub := Klinge.new()
+	_world(ub)
+	ub.global_position = Vector3(950, 0.1, 950)
+	await _ticks(3)
+	ub.in_thrust = true
+	await _ticks(20)
+	var spent_with := ub.max_thrust - ub.thrust
+	_check(spent_without > 5.0 and spent_with < 0.5, "Aufwind: launch free when equipped (%.1f vs %.1f)" % [spent_without, spent_with])
+	ub.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.L_LEG)
+	# last spark: survive one deadly hit per mission
+	sv.data["inventory"].append("boss_spark_shoulder")
+	sv.equip(&"boss_spark_shoulder")
+	var ls := Klinge.new()
+	_world(ls)
+	await _ticks(2)
+	ls.take_damage(5000.0)
+	_check(ls.ap == 1.0 and ls.last_spark_spent, "Letzter Funke: survives a deadly hit with 1 AP")
+	ls.take_damage(5000.0)
+	_check(ls.ap == 0.0, "Letzter Funke works only once")
+	ls.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.L_SHOULDER)
+	var ln := Klinge.new()
+	_world(ln)
+	await _ticks(2)
+	ln.take_damage(5000.0)
+	_check(ln.ap == 0.0, "no Letzter Funke when not equipped")
+	ln.queue_free()
+	# ember edge: heavy attacks ignite
+	sv.data["inventory"].append("boss_ember_arm")
+	sv.equip(&"boss_ember_arm")
+	var eb := Klinge.new()
+	_world(eb)
+	eb.global_position = Vector3(-900, 0.1, -900)
+	var ec := MechCombat.new()
+	ec.body = eb
+	ec.external_input = true
+	eb.add_child(ec)
+	var em := MobSoldier.new()
+	em.passive = true
+	root.add_child(em)
+	em.global_position = eb.global_position + Vector3(0, 0, -2.0)
+	await _ticks(2)
+	em.max_ap = 500
+	em.ap = 500
+	ec.press(MechCombat.Kind.HEAVY)
+	for i in 30:
+		ec.tick(0.02)
+	var ap_after_hit := em.ap
+	for i in 150:
+		em._physics_process(0.02)
+	_check(em.burn_time > 0.0 or em.ap < ap_after_hit, "Glutklinge: heavy hit ignites (AP %d -> %d)" % [ap_after_hit, em.ap])
+	eb.queue_free()
+	em.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.R_ARM)
+	# landing slam knocks enemies down
+	sv.data["inventory"].append("boss_stomper_leg")
+	sv.equip(&"boss_stomper_leg")
+	var sl := Bastion.new()
+	_world(sl)
+	sl.global_position = Vector3(-800, 0.1, 800)
+	var sm2 := MobSoldier.new()
+	sm2.passive = true
+	root.add_child(sm2)
+	sm2.global_position = sl.global_position + Vector3(4, 0, 0)
+	sm2.set_physics_process(false)
+	sl._landing_slam(12.0)
+	_check(sm2.state == MobSoldier.State.STAGGER and sm2.velocity.x > 1.0, "Hammerschlag: landing knocks nearby enemies away")
+	var far := MobSoldier.new()
+	root.add_child(far)
+	far.global_position = sl.global_position + Vector3(60, 0, 0)
+	far.set_physics_process(false)
+	sl._landing_slam(12.0)
+	_check(far.state != MobSoldier.State.STAGGER, "Hammerschlag: far enemies unaffected")
+	sl.queue_free()
+	sm2.queue_free()
+	far.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.R_LEG)
+	# boiler pressure: glide nets THRUST instead of costing it
+	sv.data["inventory"].append("boss_boiler_torso")
+	sv.equip(&"boss_boiler_torso")
+	var bp := Klinge.new()
+	_world(bp)
+	bp.global_position = Vector3(800, 0.1, -800)
+	await _ticks(3)
+	bp.thrust = 50.0
+	bp._set_state(MechBody.State.GLIDE)
+	bp.in_thrust = true
+	var t0 := bp.thrust
+	bp._update_thrust(1.0)
+	_check(bp.thrust > t0, "Kesseldruck: THRUST grows while gliding (%.1f -> %.1f)" % [t0, bp.thrust])
+	bp.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.TORSO)
+	# blade dance: parry speeds up the combo
+	sv.data["inventory"].append("boss_dance_arm")
+	sv.equip(&"boss_dance_arm")
+	var bd := Klinge.new()
+	_world(bd)
+	bd.global_position = Vector3(0, 0.1, 1200)
+	await _ticks(2)
+	var bdc := MechCombat.new()
+	bdc.body = bd
+	bdc.external_input = true
+	bd.add_child(bdc)
+	bd.on_special()
+	bd.take_damage(10.0, Vector3.ZERO)
+	var t_fast := 0.0
+	bdc.tick(0.02)
+	while bdc.is_attacking() and t_fast < 2.0:
+		bdc.tick(0.02)
+		t_fast += 0.02
+	_check(bdc._haste_timer > 0.0 and t_fast < 0.25, "Klingentanz: parry hastens attacks (riposte took %.2f s)" % t_fast)
+	bd.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.L_ARM)
+	var tsfx2 := root.get_node_or_null("TimeScaleFX")
+	if tsfx2 != null:
+		tsfx2.free()
+	Engine.time_scale = 1.0
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_abilities.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_abilities.json.bak"))
+	sv.save_path = "user://save.json"
+	sv.reset()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)

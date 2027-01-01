@@ -70,6 +70,8 @@ func _parry_success(from: Vector3) -> void:
 				combat = c
 	if combat != null:
 		combat.queue_riposte(RIPOSTE_MULT)
+		if BossAbilities.active(&"blade_dance"):
+			combat.haste(BossAbilities.BLADE_DANCE_SECONDS, BossAbilities.BLADE_DANCE_SPEED)
 	var hf := get_node_or_null("/root/HitFeedback")
 	if hf != null:
 		hf.on_hit(global_position + Vector3.UP * height_m * 0.6, 2.5)

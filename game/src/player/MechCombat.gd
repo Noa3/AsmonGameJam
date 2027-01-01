@@ -36,6 +36,13 @@ var _buffer_timer: float = 0.0
 var _hit_this_attack: Dictionary = {}
 var external_input: bool = false   ## tests drive press() and tick() directly
 var _attack_mult: float = 1.0
+var _haste_timer: float = 0.0
+var _haste_mult: float = 1.0
+
+## Boss part "Klingentanz": faster attacks for a few seconds (shorter durations).
+func haste(seconds: float, speed: float) -> void:
+	_haste_timer = seconds
+	_haste_mult = speed
 var _riposte_mult: float = 1.0
 var _riposte_timer: float = 0.0
 
@@ -101,6 +108,7 @@ func _try_start(kind: Kind) -> void:
 	attack_started.emit(kind, aerial, combo_step)
 
 func tick(delta: float) -> void:
+	_haste_timer = maxf(0.0, _haste_timer - delta)
 	_riposte_timer = maxf(0.0, _riposte_timer - delta)
 	# The buffer only runs down once the attack is (nearly) cancellable, so an early
 	# press is kept until the next attack may start; musou players mash buttons.
@@ -122,7 +130,7 @@ func tick(delta: float) -> void:
 		return
 	var d: Dictionary = DATA[attack]
 	var prev := attack_time
-	attack_time += delta
+	attack_time += delta * (_haste_mult if _haste_timer > 0.0 else 1.0)
 	var hit: Array = d["hit"]
 	if prev < hit[1] and attack_time >= hit[0]:
 		_sweep(d)
@@ -182,6 +190,8 @@ func _sweep(d: Dictionary) -> void:
 		var pos := en.global_position + Vector3.UP * 1.0
 		if attack == Kind.HEAVY and body.breaks_shields and "has_shield" in en:
 			en.has_shield = false
+		if attack == Kind.HEAVY and en.has_method(&"ignite") and BossAbilities.active(&"ember_edge"):
+			en.ignite(BossAbilities.EMBER_SECONDS, BossAbilities.EMBER_DPS)
 		if en.has_method(&"take_damage"):
 			en.take_damage(dmg, body.global_position, d["stagger"])
 		var hf := body.get_node_or_null("/root/HitFeedback")

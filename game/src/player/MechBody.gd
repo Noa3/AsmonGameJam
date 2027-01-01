@@ -9,6 +9,7 @@ enum State { GROUND, LAUNCH, GLIDE, BOOST, HOVER, LAND }
 
 signal state_changed(old_state: State, new_state: State)
 signal landed(impact_speed: float)
+signal last_spark_used
 
 # ---- class stats (set in _configure) ----
 var mech_name: StringName = &"Mech"
@@ -51,6 +52,7 @@ var state: State = State.GROUND
 var state_time: float = 0.0
 var thrust: float = 0.0
 var ap: float = 1000.0
+var last_spark_spent: bool = false   ## Last Spark works once per mission (a new player node = new mission)
 var max_ap: float = 1000.0
 var parts: MechParts
 var view_yaw: float = 0.0           ## set by MechCamera; movement is camera relative
@@ -96,6 +98,14 @@ func _leave_trail(vy_before: float) -> void:
 
 ## Hook for enemy attacks. AP/health arrives with the HUD task.
 func take_damage(amount: float, _from: Vector3 = Vector3.ZERO) -> void:
+	if ap - amount <= 0.0 and ap > BossAbilities.LAST_SPARK_AP and not last_spark_spent \
+			and BossAbilities.active(&"last_spark"):
+		last_spark_spent = true
+		ap = BossAbilities.LAST_SPARK_AP
+		last_spark_used.emit()
+		if parts != null:
+			parts.damage_part(parts.pick_slot(), amount * 1.5)
+		return
 	ap = maxf(0.0, ap - amount)
 	if parts != null:
 		parts.damage_part(parts.pick_slot(), amount * 1.5)
@@ -232,8 +242,13 @@ func _flat_heading(horiz: Vector3, fallback: Vector3 = Vector3.ZERO) -> Vector3:
 
 func _update_thrust(delta: float) -> void:
 	match state:
-		State.LAUNCH: thrust -= cost_launch * delta
-		State.GLIDE: thrust -= cost_glide * delta
+		State.LAUNCH:
+			if not (state_time < BossAbilities.UPDRAFT_FREE_SECONDS and BossAbilities.active(&"updraft")):
+				thrust -= cost_launch * delta
+		State.GLIDE:
+			thrust -= cost_glide * delta
+			if BossAbilities.active(&"boiler_pressure"):
+				thrust += BossAbilities.BOILER_GLIDE_REGEN * delta
 		State.BOOST: thrust -= cost_boost * delta
 		State.GROUND, State.LAND: thrust += regen_ground * delta
 	thrust = clampf(thrust, 0.0, max_thrust * (parts.thrust_mult() if parts != null else 1.0))
@@ -242,7 +257,24 @@ func _after_move(vy_before: float) -> void:
 	_leave_trail(vy_before)
 	if _air() and is_on_floor() and state_time > 0.05:
 		landed.emit(maxf(0.0, -vy_before))
+		_landing_slam(maxf(0.0, -vy_before))
 		_set_state(State.LAND)
+
+## Boss part "Hammerschlag": a hard landing knocks small enemies over.
+func _landing_slam(impact: float) -> void:
+	if impact < BossAbilities.LANDING_SLAM_MIN_SPEED or not BossAbilities.active(&"landing_slam"):
+		return
+	var radius := BossAbilities.LANDING_SLAM_RADIUS * height_m / 5.0
+	for e in get_tree().get_nodes_in_group(&"enemy"):
+		var n := e as Node3D
+		if n == null or n.global_position.distance_to(global_position) > radius:
+			continue
+		if n.has_method(&"knock_down"):
+			n.knock_down(global_position, BossAbilities.LANDING_SLAM_KNOCK)
+	TrailDecals.place_on_ground(self, TrailDecals.Kind.CRATER, global_position, height_m / 5.0 * 1.5)
+	var hf := get_node_or_null("/root/HitFeedback")
+	if hf != null:
+		hf.on_hit(global_position, 2.0)
 
 ## Player recolouring. Later this drives the mech_part shader parameters instead.
 func set_colors(primary: Color, accent: Color) -> void:
