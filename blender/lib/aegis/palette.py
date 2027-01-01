@@ -45,10 +45,18 @@ SURFACES = {
     "fur":       (27, "cloth", "#4a4038", "#2c2621", "#7a6c5c", "#14100d", (.80, .95), 0, .10, 0, 3),
     "glass":     (28, "glow", "#e8b25a", "#ffcf7a", "#fff0c8", "#7a4a14", (.06, .14), 0, .30, 3, 1),
     "rust":      (29, "paint", "#6b3a22", "#4a2616", "#8a6a50", "#1c0f08", (.70, .92), 0, .80, 0, 0),
-    "envelope":  (30, "cloth", "#f2dcc4", "#dcbfa2", "#fff0dc", "#8a5f46", (.62, .82), 0, .10, 0, 3),   # airship hull
+    "envelope":  (30, "cloth", "#e6cba2", "#c9a67a", "#f2dfc0", "#6f4f39", (.62, .82), 0, .10, 0, 3),   # airship hull
     "lacquer":   (31, "paint", "#181c2e", "#0e111d", "#a08a62", "#07070b", (.14, .36), .30, .55, 0, 0),   # Blue Rapier
+    "bristle":   (32, "soft", "#4f4337", "#281f1a", "#94846d", "#0c0907", (.58, .86), 0, .75, 0, 4),   # animals: hair along U, COLOR.g = pale tips
+    "hide":      (33, "soft", "#4b3f39", "#2b2320", "#7d6b5f", "#0c0908", (.42, .74), 0, .40, 0, 2),   # bare skin
+    "mud":       (34, "soft", "#6a5a46", "#473a2b", "#8f7f67", "#1a130d", (.80, .97), 0, .40, 0, 2),   # dried mud
+    "pane":      (35, "glow", "#40301d", "#4c3a24", "#a58452", "#1c130b", (.05, .16), 0, .30, 3, 1),   # old window glass, room behind it lit by lamps
+    "daylight":  (36, "glow", "#8c949a", "#b9b3a4", "#e8e4d8", "#4a4a48", (.05, .16), 0, .30, 3, 1),   # window glass seen from inside, cloudy day
+    "oxide":     (37, "paint", "#57292b", "#391a1c", "#8a7f76", "#140c0a", (.46, .76), .10, 1.25, 0, 0),   # Crimson Claw: old red lead
+    "cloth_wine": (38, "cloth", "#42191d", "#240d11", "#6a3c3a", "#0e0506", (.78, .95), 0, .10, 0, 3),   # Crimson Claw: cape
+    "old_iron":  (39, "soft", "#423c37", "#54301f", "#8b7f70", "#140c08", (.52, .88), .25, .55, 0, 2),   # pitted iron, half rusted
 }
-COUNT = 32
+COUNT = 40
 # Colour areas the player can change (model list 4.7a): 1 primary, 2 secondary, 3 tertiary.
 # Only the player material switches recolouring on; enemies use the same ids in fixed colours.
 GROUP = {"ivory": 1, "ivory2": 1, "gold": 2, "filigree": 2, "cloth_red": 3}
@@ -92,27 +100,29 @@ TRI, FLAT = 1, 0     # triplanar in object space, or the UV of the model (metres
 ENV = {
     # name: (id, layer, mapping, tile size factor, colour, recolour 0..1, rough offset, metallic,
     #        normal depth, edge wear, moss, dirt, tone steps between pieces)
-    "rock":      (0, 0, TRI, 1.25, "#f4f8fd", 0, 0, 0, .75, .55, 1.0, .55, .10),
-    "rock_wet":  (1, 0, TRI, .7, "#c9c6c0", 0, -.16, 0, .8, .45, .35, .6, .22),
-    "limestone": (2, 1, TRI, 1.0, "#ffffff", 0, 0, 0, .9, .60, .75, .8, .62),
-    "core":      (3, 9, TRI, 1.0, "#f2ece0", 0, 0, 0, 1.0, .30, 1.0, .8, .20),
-    "ashlar":    (4, 2, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .60, .75, .9, .0),
+    "rock":      (0, 0, TRI, 1.25, "#dfe4ea", 0, 0, 0, .8, .25, 1.0, .5, .10),
+    "rock_wet":  (1, 0, TRI, .7, "#d4d1cb", 0, -.12, 0, .8, .25, .30, .5, .22),
+    "limestone": (2, 1, TRI, 1.0, "#eee9e0", 0, 0, 0, .65, .35, .75, .8, .36),
+    "core":      (3, 9, TRI, .8, "#f2ece0", 0, 0, 0, 1.0, .20, .62, .8, .20),
+    "ashlar":    (4, 2, FLAT, 1.0, "#eee9e0", 0, 0, 0, 1.0, .30, .75, .8, .0),
     "roof":      (5, 3, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .30, .55, .8, .34),
     "plaster":   (6, 4, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .30, .35, .9, .06),
     "planks":    (7, 5, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .35, .30, .8, .40),
-    "timber":    (8, 5, FLAT, 1.0, "#c8a888", 0, 0, 0, .9, .45, .30, .9, .34),
-    "bark":      (9, 6, FLAT, 1.0, "#ffffff", 0, 0, 0, 1.0, .20, .45, .7, .10),
+    "timber":    (8, 5, FLAT, 1.0, "#bcaa98", 0, 0, 0, .9, .45, .30, .9, .34),
+    "bark":      (9, 6, FLAT, 1.0, "#dcdedc", 0, 0, 0, 1.0, .20, .45, .7, .10),
     "turf":      (10, 7, TRI, 1.0, "#ffffff", 0, 0, 0, 1.0, .0, .0, .3, .08),
     "soil":      (11, 8, TRI, 1.0, "#ffffff", 0, 0, 0, 1.0, .10, .6, .3, .10),
     "brass":     (12, 1, TRI, .5, "#a8783a", 1, -.38, 1, .5, .90, .10, 1.0, .10),
     "iron":      (13, 1, TRI, .5, "#4a423b", 1, -.12, .7, .7, .50, .10, .8, .16),
-    "canvas":    (14, 4, FLAT, .8, "#b9a784", 1, .05, 0, .35, .20, .15, .9, .14),
+    "canvas":    (14, 1, FLAT, .9, "#a89c86", 1, .05, 0, .30, .20, .15, .9, .14),
     "deadwood":  (15, 5, FLAT, 1.3, "#d8d6d2", 0, .03, 0, 1.0, .30, .40, .6, .12),
     "char":      (16, 5, FLAT, 1.0, "#1c1917", 1, .05, 0, 1.2, .25, .05, .3, .20),
-    "terracotta": (17, 1, TRI, .7, "#a85a3c", 1, 0, 0, .7, .50, .45, .9, .36),
+    "terracotta": (17, 1, TRI, .7, "#7f5646", 1, 0, 0, .6, .30, .45, .9, .40),
     "straw":     (18, 5, FLAT, .6, "#a8935a", 1, .08, 0, 1.1, .20, .35, .7, .16),
     "plaster_red": (19, 4, FLAT, 1.0, "#a86a4e", 1, 0, 0, 1.0, .30, .35, .9, .06),
     "ember":     (20, 8, TRI, .5, "#2a2624", 1, .05, 0, 1.0, .10, .0, .2, .10),
+    "gravel":    (23, 8, TRI, .6, "#77797a", .6, 0, 0, 1.0, .10, .40, .25, .06),
+    "scree":     (24, 0, TRI, .8, "#d3d7db", 0, 0, 0, .8, .20, .42, .35, .22),
     "cloth":     (21, 4, FLAT, .6, "#6e2a22", 1, .05, 0, .3, .20, .05, .8, .12),
     # foundry brick: the ashlar courses at a quarter of their size; tone steps stay below .11 so that courses line up
     "brick":     (22, 2, FLAT, .28, "#a4583c", 1, .02, 0, .9, .45, .12, .9, .09),
@@ -145,7 +155,8 @@ def env_gdshaderinc():
             ("layer, triplanar, tiles per metre, normal depth", "EMAP",
              lambda r: (r[2], r[3], 1 / (ENV_LAYERS[r[2]][1] * r[4]), r[9])),
             ("roughness offset, metallic, edge wear, tone steps", "EPHYS", lambda r: (r[7], r[8], r[10], r[13])),
-            ("moss, dirt", "EGROW", lambda r: (r[11], r[12], 0, 0))):
+            ("moss, dirt, share of a second, 4.3 times larger sample against tiling", "EGROW",
+             lambda r: (r[11], r[12], {"rock": .42, "turf": .55, "soil": .5, "gravel": .5, "core": .25}.get(r[0], 0), 0))):
         out.append(f"// {head}\nconst vec4 {nm}[{COUNT}] = {{\n{vec4(fn)}\n}};")
     return "\n".join(out) + "\n"
 

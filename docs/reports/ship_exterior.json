@@ -1,0 +1,134 @@
+[
+ {
+  "file": "game/assets/models/ship/airship.glb",
+  "bytes": 14202928,
+  "tris": 149649,
+  "verts": 263052,
+  "surfaces": 15,
+  "images": 0,
+  "bones": [],
+  "size": [
+   29.52,
+   30.1,
+   90.22
+  ],
+  "min": [
+   -14.265,
+   -0.13,
+   -45.22
+  ],
+  "max": [
+   15.256,
+   29.97,
+   45.0
+  ],
+  "used_bones": [],
+  "budget": 150000,
+  "parts": {
+   "hull": 60763,
+   "gondola": 49527,
+   "engines": 8559,
+   "gate_frame": 2028,
+   "bay": 4448,
+   "landing_legs": 9328,
+   "fins": 4918,
+   "rudder": 2392,
+   "elevator": 1840,
+   "propeller_1": 1342,
+   "propeller_2": 1342,
+   "propeller_3": 1342,
+   "ramp": 1428,
+   "door_fore": 196,
+   "door_aft": 196
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/airship_lod1.glb",
+  "bytes": 2597280,
+  "tris": 28612,
+  "verts": 50188,
+  "surfaces": 15,
+  "images": 0,
+  "bones": [],
+  "size": [
+   29.52,
+   30.1,
+   90.22
+  ],
+  "min": [
+   -14.265,
+   -0.13,
+   -45.22
+  ],
+  "max": [
+   15.256,
+   29.97,
+   45.0
+  ],
+  "used_bones": [],
+  "budget": 30000,
+  "parts": {
+   "hull": 11355,
+   "gondola": 8578,
+   "engines": 1987,
+   "gate_frame": 132,
+   "bay": 10,
+   "landing_legs": 2416,
+   "fins": 686,
+   "rudder": 340,
+   "elevator": 280,
+   "propeller_1": 686,
+   "propeller_2": 686,
+   "propeller_3": 686,
+   "ramp": 378,
+   "door_fore": 196,
+   "door_aft": 196
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/airship_far.glb",
+  "bytes": 343972,
+  "tris": 3564,
+  "verts": 6358,
+  "surfaces": 15,
+  "images": 0,
+  "bones": [],
+  "size": [
+   29.579,
+   30.116,
+   90.1
+  ],
+  "min": [
+   -14.294,
+   -0.146,
+   -45.1
+  ],
+  "max": [
+   15.286,
+   29.97,
+   45.0
+  ],
+  "used_bones": [],
+  "budget": 4000,
+  "parts": {
+   "hull": 1864,
+   "gondola": 406,
+   "engines": 307,
+   "gate_frame": 48,
+   "bay": 10,
+   "landing_legs": 388,
+   "fins": 92,
+   "rudder": 64,
+   "elevator": 56,
+   "propeller_1": 95,
+   "propeller_2": 95,
+   "propeller_3": 95,
+   "ramp": 20,
+   "door_fore": 12,
+   "door_aft": 12
+  },
+  "flags": []
+ }
+]

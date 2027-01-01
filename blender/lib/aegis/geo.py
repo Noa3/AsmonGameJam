@@ -657,6 +657,8 @@ class Build:
         ids = np.array([surface_id(m, self.env) for m in self.mats])
         fm = np.concatenate([p["mats"] for p in self.pieces]).astype(int)
         rnd = np.random.default_rng(7).random(len(self.pieces) + 1)
+        for k, p in enumerate(self.pieces):     # piece["rnd"]: same tone on fragments of one plate
+            rnd[k] = p.get("rnd", rnd[k])
         col = np.ones((n, 4), "f")
         col[:, 1] = np.repeat([e for p in self.pieces for e in p["edge"]], cnt)
         if any("edge_loop" in p for p in self.pieces):      # rocks: smooth wear per face corner

@@ -1,0 +1,101 @@
+[
+ {
+  "file": "game/assets/models/ship/cradle_klinge.glb",
+  "bytes": 594164,
+  "tris": 6178,
+  "verts": 11500,
+  "surfaces": 4,
+  "images": 0,
+  "bones": [],
+  "size": [
+   6.365,
+   6.59,
+   6.035
+  ],
+  "min": [
+   -3.1,
+   -0.3,
+   -2.625
+  ],
+  "max": [
+   3.265,
+   6.29,
+   3.41
+  ],
+  "used_bones": [],
+  "budget": 7000,
+  "parts": {
+   "frame": 4756,
+   "clamp_l": 478,
+   "clamp_r": 478,
+   "bridge": 466
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/cradle_falke.glb",
+  "bytes": 620272,
+  "tris": 6474,
+  "verts": 12007,
+  "surfaces": 4,
+  "images": 0,
+  "bones": [],
+  "size": [
+   7.065,
+   8.59,
+   6.884
+  ],
+  "min": [
+   -3.45,
+   -0.3,
+   -2.974
+  ],
+  "max": [
+   3.615,
+   8.29,
+   3.91
+  ],
+  "used_bones": [],
+  "budget": 7000,
+  "parts": {
+   "frame": 5052,
+   "clamp_l": 478,
+   "clamp_r": 478,
+   "bridge": 466
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/cradle_bastion.glb",
+  "bytes": 688364,
+  "tris": 7164,
+  "verts": 13341,
+  "surfaces": 4,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.665,
+   10.725,
+   10.08
+  ],
+  "min": [
+   -5.25,
+   -0.3,
+   -3.92
+  ],
+  "max": [
+   5.415,
+   10.425,
+   6.16
+  ],
+  "used_bones": [],
+  "budget": 7000,
+  "parts": {
+   "frame": 5570,
+   "clamp_l": 478,
+   "clamp_r": 478,
+   "bridge": 638
+  },
+  "flags": []
+ }
+]

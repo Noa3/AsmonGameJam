@@ -22,7 +22,7 @@ import json
 import math
 import os
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import bpy
 from mathutils import Vector as V
@@ -35,10 +35,12 @@ from .geo import Build
 
 @dataclass
 class Node:
-    fn: object
+    fn: object                    # None: empty node, an anchor point or socket at `pivot`
     pivot: tuple = (0, 0, 0)
     parent: str = None
     turn: tuple = (0, 0, 0)       # delivered rotation in degrees (Blender XYZ); rotation 0 = as authored
+    material: str = None          # other material than the asset, e.g. "env" for the masonry of a hall
+    near: tuple = ()              # names of other nodes that also darken this one (ambient occlusion)
 
 
 @dataclass
@@ -48,7 +50,7 @@ class Asset:
     parts: dict = None            # name -> fn, several skinned meshes on one rig
     bones: dict = None            # name -> (head, tail, parent[, roll axis])
     soft: dict = None             # bone chains with blended weights: {"cape": ["cape_1", ...]}
-    material: str = "machine"     # machine | env | foliage | mech_part | toon
+    material: str = "machine"     # machine | env | foliage | mech_part | toon; "env.x" still maps to env on import
     budget: int = 0               # triangles, from the model list
     size: tuple = None            # expected (x, y, z) in metres, None entries are not checked
     tol: float = .06
@@ -130,23 +132,36 @@ def make(name, a, category):
             by[n] = b.to_object()
         for n, ob in by.items():
             base = n.removesuffix("_broken")
-            finish(ob, a, [o for m, o in by.items() if not m.endswith("_broken") and m != base])
+            # extra={"ao_apart": [{names}]}: fragments that touch but fly apart do not darken each other
+            near = {m for g in a.extra.get("ao_apart", ()) if base in g for m in g}
+            finish(ob, a, [o for m, o in by.items() if not m.endswith("_broken") and m != base and m not in near])
         for n, ob in by.items():
             skin(ob, a, rig, f"{name}/{n}")
+        # Godot keeps node names unique: a part called like a bone would rename that bone to "head_2".
+        # extra={"part_suffix": "_part"} renames such a part instead, so shared animations find their bone.
+        for n, ob in by.items():
+            if n in a.bones and a.extra.get("part_suffix"):
+                ob.name = n + a.extra["part_suffix"]
         obs = list(by.values())
     elif a.nodes:
         by = {}
         for n, nd in a.nodes.items():
-            b = Build(n, env=a.material == "env")
+            if nd.fn is None:
+                by[n] = bpy.data.objects.new(n, None)
+                bpy.context.scene.collection.objects.link(by[n])
+                continue
+            b = Build(n, env=(nd.material or a.material).startswith("env"))
             nd.fn(b)
             ob = b.to_object()
             ob.vertex_groups.clear()
             by[n] = ob
         for n, nd in a.nodes.items():
-            finish(by[n], a)
+            if nd.fn:
+                finish(by[n], replace(a, material=nd.material or a.material), [by[o] for o in nd.near])
         for n, nd in a.nodes.items():
             p = V(nd.pivot)
-            by[n].data.transform(__import__("mathutils").Matrix.Translation(-p))
+            if nd.fn:
+                by[n].data.transform(__import__("mathutils").Matrix.Translation(-p))
             q = V(a.nodes[nd.parent].pivot) if nd.parent else V()
             if nd.parent:
                 by[n].parent = by[nd.parent]
@@ -154,7 +169,7 @@ def make(name, a, category):
             by[n].rotation_euler = [math.radians(x) for x in nd.turn]
         obs = list(by.values())
     else:
-        b = Build(name, env=a.material == "env")
+        b = Build(name, env=a.material.startswith("env"))
         a.build(b)
         ob = b.to_object()
         finish(ob, a)
@@ -163,7 +178,7 @@ def make(name, a, category):
         else:
             ob.vertex_groups.clear()
         obs = [ob]
-    count = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs}
+    count = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs if o.data}
     path = f"{SH.GAME}/models/{a.out or category}/{name}.glb"
     SH.export_glb(path, obs, rig)
     rep = SH.report(path, rigid=not a.soft)

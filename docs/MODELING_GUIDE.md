@@ -72,6 +72,9 @@ Use `Asset(parts={...}, bones={...})`: one rig, one skinned mesh per body part (
 weapon ...). The engine lights a part 0.6 s before its attack (`tell_color`, instance shader parameter), so
 every limb and weapon that attacks is its own part. A part that can break gets a second entry
 `<part>_broken`: same place, torn open, bent, glowing edges. Names use small letters and underscores.
+A part must not have the name of a bone: Godot keeps node names unique and would call the bone `head_2`, so
+shared animations miss it. `extra={"part_suffix": "_part"}` exports such a part as `head_part` (`tell=head` still works).
+Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fracture faces come out black.
 
 ## Axes and rules
 

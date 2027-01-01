@@ -55,6 +55,7 @@ func _ready() -> void:
 			var n: Node3D = (load(f) as PackedScene).instantiate()
 			stage.add_child(n)
 			_part_states(n)
+			_shape_keys(n)
 			n.position.y = float(opt.get("lift", "0"))   # lift=metres: flying models have their origin in the middle
 			var b := _bounds(n)
 			n.position.x = x - b.position.x
@@ -67,7 +68,6 @@ func _ready() -> void:
 			if opt.has("pose") or opt.has("turns"):
 				for sk: Skeleton3D in n.find_children("*", "Skeleton3D", true, false):
 					_pose(sk, opt.get("pose", "turns"))
-				n.position.y += float(opt.get("lift", "0"))   # puts a crouching pose back on the floor
 			x += b.size.x + maxf(0.25, b.size.x * 0.15)
 			b.position.x += n.position.x
 			box = b if box.size == Vector3.ZERO else box.merge(b)
@@ -80,6 +80,8 @@ func _ready() -> void:
 			who.position = Vector3(box.position.x - 0.8, 0.875, box.end.z)
 			stage.add_child(who)
 			box = box.merge(AABB(who.position - Vector3(0.3, 0.875, 0.3), Vector3(0.6, 1.75, 0.6)))
+	if "/mission2/" in str(opt.get("files", "")):   # weathered iron, brick and glass of the foundry kit
+		load("res://assets/models/mission2/materials/works_materials.gd").apply(stage)
 	await _shoot(box)
 	get_tree().quit()
 
@@ -175,13 +177,22 @@ func _part_states(n: Node3D) -> void:
 	var broken := str(opt.get("broken", "")).split(",", false)
 	var tell := str(opt.get("tell", "")).split(",", false)
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		var part := String(mi.name)
+		var part := String(mi.name).trim_suffix("_part")   # "head_part" when a bone is called head
 		if part.ends_with("_broken"):
 			mi.visible = part.trim_suffix("_broken") in broken
 		elif part in broken:
 			mi.visible = false
 		if part in tell:
 			mi.set_instance_shader_parameter("tell_color", Color(1.0, 0.25, 0.08, 1.0))
+
+
+## keys=blink_l:1,smile:0.5 sets shape keys (faces).
+func _shape_keys(n: Node3D) -> void:
+	for row in str(opt.get("keys", "")).split(",", false):
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			var i := mi.find_blend_shape_by_name(row.get_slice(":", 0))
+			if i >= 0:
+				mi.set_blend_shape_value(i, float(row.get_slice(":", 1)))
 
 
 func _bounds(n: Node3D) -> AABB:
@@ -214,7 +225,17 @@ func _stage() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	stage.add_child(we)
-	for l in [[Vector3(-42, -38, 0), 1.9, Color(1.0, 0.94, 0.85), true], [Vector3(-28, 150, 0), 0.6, Color(0.86, 0.92, 1.0), false]]:
+	var lamps := opt.has("lamps")   # lamps=1: a hall with warm and cold lamps instead of the sun; sun=degrees turns the sun
+	if lamps:
+		env.ambient_light_energy = 0.25
+		for o in [[Vector3(-1.6, 2.6, 2.0), Color(1.0, 0.72, 0.42), 3.0], [Vector3(2.4, 2.2, -1.2), Color(0.45, 0.70, 1.0), 2.5]]:
+			var lamp := OmniLight3D.new()
+			lamp.position = o[0]
+			lamp.light_color = o[1]
+			lamp.light_energy = o[2]
+			lamp.omni_range = 9.0
+			stage.add_child(lamp)
+	for l in [[Vector3(-42, float(opt.get("sun", "-38")), 0), 0.0 if lamps else 1.9, Color(1.0, 0.94, 0.85), true], [Vector3(-28, 150, 0), 0.5, Color(0.93, 0.95, 1.0), true]]:
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = l[0]
 		sun.light_energy = l[1]

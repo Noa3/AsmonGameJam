@@ -50,19 +50,19 @@ ENM-MOB-SPEAR,Gegner,Tier 0: Speerträger (Variante),P1,"1,8 m",4000,art/concept
 ENM-MOB-CMDR,Gegner,"Tier 0: Kommandant (Federbusch, Banner)",P1,"2,0 m",8000,art/concept/gameplay-combat.png,Muss im Getümmel sofort erkennbar sein (Kernschleife: Kommandanten priorisieren),offen,v1.0,
 ENM-GRUNT,Gegner,Tier 1: Dampf-Kampfläufer (Grunt Mech),P0,2–3 m,12000,art/concept/gameplay-flight.png (Ziel 624 m),"Annahme: zweibeiniger Läufer mit Kessel und Arm-Waffe; Design offen, erst Konzeptskizze",offen,v1.0,
 ENM-HAMMER,Gegner,Tier 2: Hammer-Hauptmann,P0,ca. 4 m,30000,art/concept/gameplay-combat.png (Mech am Fluss),"Schwerer dunkler Mech mit Riesenhammer, Gold-Akzente",offen,v1.0,
-ENM-PALADIN,Gegner,Tier 3 Boss: Eisen-Paladin (2 Phasen),P0,6 m,90000,– (kein Bild),"Siehe Abschnitt 6.2. Schild zerspringt; Konzept fehlt, vorher Skizze abstimmen",offen,v1.2,GEÄNDERT v1.2: Bosse sind in Nahaufnahme zu sehen (cineastisch): Hero-Qualität
-ENM-CLAW,Gegner,Elite: Crimson Claw,P0,Annahme 5 m,80000,art/mechs/enemy-elite-crimson-claw.png,"Schwanz = Bone-Kette (8), zerfetztes Cape, Klingenklauen. Höhe offen (GDD Q7)",offen,v1.2,"GEÄNDERT v1.2: Jetzt Boss Mission 3 (Duell, Nahaufnahme), Hero-Qualität"
-ENM-RAPIER,Gegner,Elite: Blue Rapier,P0,Annahme 4 m,80000,art/mechs/enemy-elite-blue-rapier.png,"Schlank, Schnabelmaske, Rapier, Mantelschöße als Bone-Ketten. Bild nur Figur verwenden, nicht den Hintergrund",offen,v1.2,"GEÄNDERT v1.2: Jetzt Boss Mission 3 (Duell, Nahaufnahme), Hero-Qualität"
+ENM-PALADIN,Gegner,Tier 3 Boss: Eisen-Paladin (2 Phasen),P0,6 m,90000,– (kein Bild),"Siehe Abschnitt 6.2. Schild zerspringt; Konzept fehlt, vorher Skizze abstimmen",fertig,v1.2,GEÄNDERT v1.2: Bosse sind in Nahaufnahme zu sehen (cineastisch): Hero-Qualität
+ENM-CLAW,Gegner,Elite: Crimson Claw,P0,Annahme 5 m,80000,art/mechs/enemy-elite-crimson-claw.png,"Schwanz = Bone-Kette (8), zerfetztes Cape, Klingenklauen. Höhe offen (GDD Q7)",fertig,v1.2,"GEÄNDERT v1.2: Jetzt Boss Mission 3 (Duell, Nahaufnahme), Hero-Qualität"
+ENM-RAPIER,Gegner,Elite: Blue Rapier,P0,Annahme 4 m,80000,art/mechs/enemy-elite-blue-rapier.png,"Schlank, Schnabelmaske, Rapier, Mantelschöße als Bone-Ketten. Bild nur Figur verwenden, nicht den Hintergrund",fertig,v1.2,"GEÄNDERT v1.2: Jetzt Boss Mission 3 (Duell, Nahaufnahme), Hero-Qualität"
 ENM-CANNON,Gegner,Kanonen-Geschütz / Belagerungsstellung,P0,ca. 4 m,8000,art/concept/scale-reference-airship.png (Stil),Schießt beim Absprung auf den Spieler; auch Belagerungsziel für Bastion. Drehbarer Turm als eigener Bone,offen,v1.0,
 ENM-HULK,Gegner,Zerstörte Mech-Wracks (3 Posen),P1,5–9 m,15000,art/mechs/mech-comparison-chart.png,Aus den Spieler-Teilen zusammengesetzt und beschädigt; Umgebungs-Story in Zone B,offen,v1.0,
 CRT-A,Kreatur,Kreatur A: Wolf-/Bestien-Typ (realistisch),P1,"ca. 1,2 m Schulterhöhe",15000,–,Design offen (GDD 7.7). Erst 2–3 Skizzen zur Wahl,offen,v1.0,
 CRT-B,Kreatur,Kreatur B: große Bestie,P2,ca. 4 m,35000,–,wie oben,offen,v1.0,
-SHP-EXT,Luftschiff,Schwerlastluftschiff außen (90 × 30 m),P0,90 × 30 m,150000,art/concept/scale-reference-airship.png,"Ballonhülle, Gondel, 3 Propeller (drehbar, eigene Objekte), Bugspitze, Flossen, Landebeine, Hangartor (8 m hoch), Laderampe. Mit LODs",offen,v1.0,
-SHP-DOORS,Luftschiff,Hangartor-Flügel + Laderampe (animierbar),P0,8 m Tor,5000,art/concept/scale-reference-airship.png,Eigene Objekte mit Drehpunkt-Bones,offen,v1.0,
-SHP-HANGAR,Luftschiff,Hangar-Innenraum: modularer Kit,P0,ca. 40 × 20 × 14 m,40000,art/concept/scale-reference-airship.png,"Boden, Wand, Decke, Träger, Fenster, Pfeiler, Tor 8 m hoch (Breite Annahme 12 m). Für Raum-Culling in Portalen denken",offen,v1.0,
-SHP-CRADLE,Luftschiff,3 Mech-Ständer (5/7/9 m) mit Laufsteg,P0,bis 10 m,20000,art/mechs/mech-comparison-chart.png,"Hängen/Stehen die drei Mechs, Werkstatt-Menü nutzt sie",offen,v1.0,
-SHP-PROPS,Luftschiff,"Werkstatt-Props (Werkbank, Kran, Regale, Kisten, Fässer, Rohre, Lampen, Banner)",P1,div.,30000,–,"ca. 20 Einzelobjekte, teilen sich 2–3 Material-Sets",offen,v1.0,
-SHP-CARGO,Luftschiff,"Heck-Laderaum für Bastion (Rampe, Bucht)",P1,ca. 12 m hoch,20000,–,Bastion (9 m) passt nicht durch das Haupttor (Annahme),offen,v1.0,
+SHP-EXT,Luftschiff,Schwerlastluftschiff außen (90 × 30 m),P0,90 × 30 m,150000,art/concept/scale-reference-airship.png,"Ballonhülle, Gondel, 3 Propeller (drehbar, eigene Objekte), Bugspitze, Flossen, Landebeine, Hangartor (8 m hoch), Laderampe. Mit LODs",fertig,v1.0,
+SHP-DOORS,Luftschiff,Hangartor-Flügel + Laderampe (animierbar),P0,8 m Tor,5000,art/concept/scale-reference-airship.png,Eigene Objekte mit Drehpunkt-Bones,fertig,v1.0,
+SHP-HANGAR,Luftschiff,Hangar-Innenraum: modularer Kit,P0,ca. 40 × 20 × 14 m,40000,art/concept/scale-reference-airship.png,"Boden, Wand, Decke, Träger, Fenster, Pfeiler, Tor 8 m hoch (Breite Annahme 12 m). Für Raum-Culling in Portalen denken",fertig,v1.0,
+SHP-CRADLE,Luftschiff,3 Mech-Ständer (5/7/9 m) mit Laufsteg,P0,bis 10 m,20000,art/mechs/mech-comparison-chart.png,"Hängen/Stehen die drei Mechs, Werkstatt-Menü nutzt sie",fertig,v1.0,
+SHP-PROPS,Luftschiff,"Werkstatt-Props (Werkbank, Kran, Regale, Kisten, Fässer, Rohre, Lampen, Banner)",P1,div.,30000,–,"ca. 20 Einzelobjekte, teilen sich 2–3 Material-Sets",fertig,v1.0,
+SHP-CARGO,Luftschiff,"Heck-Laderaum für Bastion (Rampe, Bucht)",P1,ca. 12 m hoch,20000,–,Bastion (9 m) passt nicht durch das Haupttor (Annahme),fertig,v1.0,
 ENV-PINE,Umgebung,Kiefern (3 Varianten + tote Kiefer),P0,8–18 m,6000,art/concept/gameplay-flight.png,Für BBMesh-Cluster-LOD; Nadelbüschel als Alpha-Karten; Billboard als letzte Stufe,offen,v1.0,
 ENV-BUSH,Umgebung,"Büsche, Farn, Heidekraut (5)",P0,"0,3–1,5 m",1500,art/concept/gameplay-flight.png,Für Gras-/Foliage-Streuung,offen,v1.0,
 ENV-GRASS,Umgebung,Grasbüschel (3) + Blumen (2),P0,"0,3–0,6 m",300,art/concept/gameplay-combat.png,"Für BBTerrainFoliage/MultiMesh, Wind-Gewichte per Vertex-Farbe",offen,v1.0,
@@ -78,7 +78,7 @@ ENV-FENCE,Umgebung,"Zäune, Pfosten, Karren (je 3)",P2,1–3 m,1500,–,,offen,v
 ITM-CHEST,Items,Beute-Truhe (blaue Stufe),P0,1 m,4000,–,Rarität per Shader (Grau/Blau/Gold); Öffnen-Animation als Bone,fertig,v1.0,
 ITM-PICKUP,Items,Teile-Drop (Bergungskiste/Ätherkugel),P0,"0,6 m",1500,–,"Leuchtet, gut sichtbar aus der Luft",fertig,v1.0,
 ITM-MATS,Items,"Materialien: Stahlplatte, Ätherkristall, Arkanmessing",P0,"0,3–0,5 m",800,–,"Je 1 Mesh, deutlich unterscheidbare Silhouetten, überhöhte Größe",fertig,v1.0,
-ITM-SHARDS,Items,Schild-Splitter des Paladins (6–8),P0,"0,3–2 m",300,–,Für Phasenwechsel-Effekt; Teile der echten Schildform,offen,v1.0,
+ITM-SHARDS,Items,Schild-Splitter des Paladins (6–8),P0,"0,3–2 m",300,–,Für Phasenwechsel-Effekt; Teile der echten Schildform,fertig,v1.0,
 ITM-DEBRIS,Items,Schrott und Trümmer von zerstörten Gegnern (8–10),P1,"0,1–1 m",300,–,"Platten, Zahnräder, Gliedmaßen",fertig,v1.0,
 ITM-PROJ,Items,"Geschosse: Kanonenkugel, Bolzen",P1,"0,2–0,6 m",400,–,,fertig,v1.0,
 M2-FOUNDRY,Mission 2,"Gießerei-Halle: modularer Kit (Wände, Laufstege, Rohre, Treppen, Lüfter, Tore)",P0,Halle ca. 80 × 40 × 30 m,60000,–,"Messing, Kupfer, rußiges Metall; Module im 2-m-Raster; Laufstege tragen Geschütze",offen,v1.2,NEU v1.2
@@ -99,4 +99,4 @@ ENM-AETHERCORE,Gegner,"Äther-Kern (finales Ziel, in Bruchstücken zerspringend)
 M3-ARENA,Mission 3,"Duell-Hof für Blue Rapier (Uhrenturm, Marmorboden mit Stern, Geländer)",P1,ca. 40 × 40 m,40000,art/mechs/enemy-elite-blue-rapier.png (Hintergrund als Stimmung),"Ornamentaler Kampfplatz; im Bild sieht man große Uhr, Säulen, Balkon",offen,v1.2,NEU v1.2
 M3-DOCKPROPS,Mission 3,"Andockstation: Feind-Luftschiff (nur Hülle), Kräne, Kisten (ca. 10 Teile)",P2,div.,30000,–,Kulisse beim Absprung,offen,v1.2,NEU v1.2
 SHARED-RUINKIT2,Umgebung,"Zusätzliche Fels-/Ruinen-Teile (wiederverwendbar, ca. 10)",P1,2–15 m,8000,–,Für alle Missionen,offen,v1.2,NEU v1.2
-CIN-SHATTER,Items,"Zerstörungs-Teile für Finishing-Moves (Boss-Schildsplitter, Rüstungsstücke, 20 Stück)",P1,"0,2–2 m",400,–,Für cineastische Todesszenen der Bosse,offen,v1.2,NEU v1.2
+CIN-SHATTER,Items,"Zerstörungs-Teile für Finishing-Moves (Boss-Schildsplitter, Rüstungsstücke, 20 Stück)",P1,"0,2–2 m",400,–,Für cineastische Todesszenen der Bosse,fertig,v1.2,NEU v1.2

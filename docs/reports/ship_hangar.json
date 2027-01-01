@@ -1,0 +1,503 @@
+[
+ {
+  "file": "game/assets/models/ship/hangar_doors.glb",
+  "bytes": 468512,
+  "tris": 4884,
+  "verts": 9068,
+  "surfaces": 3,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.538,
+   8.57,
+   13.2
+  ],
+  "min": [
+   -1.05,
+   -0.17,
+   -6.6
+  ],
+  "max": [
+   0.488,
+   8.4,
+   6.6
+  ],
+  "used_bones": [],
+  "budget": 5000,
+  "parts": {
+   "ramp": 1428,
+   "door_fore": 1728,
+   "door_aft": 1728
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hangar.glb",
+  "bytes": 8766516,
+  "tris": 89566,
+  "verts": 166378,
+  "surfaces": 8,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.9,
+   14.85,
+   40.6
+  ],
+  "min": [
+   -20.9,
+   -0.25,
+   -20.3
+  ],
+  "max": [
+   0.0,
+   14.6,
+   20.3
+  ],
+  "used_bones": [],
+  "budget": 120000,
+  "parts": {
+   "floor": 12904,
+   "walls": 38952,
+   "frame": 22432,
+   "ceiling": 2852,
+   "gallery": 7784,
+   "lamps": 3682,
+   "crane_runway": 924,
+   "shell": 36
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_floor.glb",
+  "bytes": 21640,
+  "tris": 198,
+  "verts": 396,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   0.06,
+   4.0
+  ],
+  "min": [
+   -2.0,
+   -0.06,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "used_bones": [],
+  "budget": 200,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_floor_half.glb",
+  "bytes": 11648,
+  "tris": 100,
+  "verts": 200,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   0.06,
+   2.0
+  ],
+  "min": [
+   -2.0,
+   -0.06,
+   -1.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   1.0
+  ],
+  "used_bones": [],
+  "budget": 120,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_floor_plate.glb",
+  "bytes": 42528,
+  "tris": 410,
+  "verts": 804,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   0.07,
+   4.0
+  ],
+  "min": [
+   -2.0,
+   -0.05,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.02,
+   2.0
+  ],
+  "used_bones": [],
+  "budget": 500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_floor_rails.glb",
+  "bytes": 34320,
+  "tris": 322,
+  "verts": 644,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "min": [
+   -2.0,
+   -0.145,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.005,
+   2.0
+  ],
+  "used_bones": [],
+  "budget": 500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_wall.glb",
+  "bytes": 139268,
+  "tris": 1494,
+  "verts": 2684,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   14.0,
+   0.5
+  ],
+  "min": [
+   -2.0,
+   0.0,
+   -0.06
+  ],
+  "max": [
+   2.0,
+   14.0,
+   0.44
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_wall_half.glb",
+  "bytes": 73948,
+  "tris": 782,
+  "verts": 1412,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.0,
+   14.0,
+   0.5
+  ],
+  "min": [
+   -1.0,
+   0.0,
+   -0.06
+  ],
+  "max": [
+   1.0,
+   14.0,
+   0.44
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_wall_window.glb",
+  "bytes": 141728,
+  "tris": 1477,
+  "verts": 2737,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   14.0,
+   0.5
+  ],
+  "min": [
+   -2.0,
+   0.0,
+   -0.06
+  ],
+  "max": [
+   2.0,
+   14.0,
+   0.44
+  ],
+  "used_bones": [],
+  "budget": 1800,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_gate_wall.glb",
+  "bytes": 328056,
+  "tris": 3772,
+  "verts": 6332,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   28.0,
+   14.0,
+   1.31
+  ],
+  "min": [
+   -14.0,
+   0.0,
+   -0.6
+  ],
+  "max": [
+   14.0,
+   14.0,
+   0.71
+  ],
+  "used_bones": [],
+  "budget": 8000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_corner.glb",
+  "bytes": 26852,
+  "tris": 256,
+  "verts": 497,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.1,
+   14.0,
+   1.1
+  ],
+  "min": [
+   -1.1,
+   0.0,
+   0.0
+  ],
+  "max": [
+   0.0,
+   14.0,
+   1.1
+  ],
+  "used_bones": [],
+  "budget": 800,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_ceiling.glb",
+  "bytes": 6556,
+  "tris": 50,
+  "verts": 100,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   0.23,
+   4.0
+  ],
+  "min": [
+   -2.0,
+   -0.17,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.06,
+   2.0
+  ],
+  "used_bones": [],
+  "budget": 200,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_skylight.glb",
+  "bytes": 10280,
+  "tris": 94,
+  "verts": 172,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.0,
+   0.54,
+   4.0
+  ],
+  "min": [
+   -2.0,
+   -0.09,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.45,
+   2.0
+  ],
+  "used_bones": [],
+  "budget": 400,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_ceiling_beam.glb",
+  "bytes": 90384,
+  "tris": 1040,
+  "verts": 1721,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.072,
+   4.412,
+   0.6
+  ],
+  "min": [
+   -10.036,
+   -4.412,
+   -0.3
+  ],
+  "max": [
+   10.036,
+   0.0,
+   0.3
+  ],
+  "used_bones": [],
+  "budget": 1800,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_pillar.glb",
+  "bytes": 70224,
+  "tris": 688,
+  "verts": 1346,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.95,
+   14.0,
+   1.374
+  ],
+  "min": [
+   -0.475,
+   0.0,
+   0.0
+  ],
+  "max": [
+   0.475,
+   14.0,
+   1.374
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_catwalk.glb",
+  "bytes": 86756,
+  "tris": 910,
+  "verts": 1662,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   4.095,
+   2.959,
+   1.981
+  ],
+  "min": [
+   -2.039,
+   -1.744,
+   0.0
+  ],
+  "max": [
+   2.056,
+   1.215,
+   1.981
+  ],
+  "used_bones": [],
+  "budget": 1800,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_stairs.glb",
+  "bytes": 103492,
+  "tris": 1056,
+  "verts": 1992,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   6.288,
+   6.287,
+   1.63
+  ],
+  "min": [
+   -0.194,
+   -0.097,
+   -0.815
+  ],
+  "max": [
+   6.094,
+   6.19,
+   0.815
+  ],
+  "used_bones": [],
+  "budget": 2200,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/hgr_lamp.glb",
+  "bytes": 25648,
+  "tris": 263,
+  "verts": 470,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.976,
+   3.538,
+   1.976
+  ],
+  "min": [
+   -0.988,
+   -3.538,
+   -0.988
+  ],
+  "max": [
+   0.988,
+   0.0,
+   0.988
+  ],
+  "used_bones": [],
+  "budget": 400,
+  "flags": []
+ }
+]

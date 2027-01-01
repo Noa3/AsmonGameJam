@@ -1,0 +1,605 @@
+[
+ {
+  "file": "game/assets/models/ship/prop_workbench.glb",
+  "bytes": 311732,
+  "tris": 3296,
+  "verts": 6050,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.4,
+   1.66,
+   0.987
+  ],
+  "min": [
+   -1.2,
+   0.0,
+   -0.397
+  ],
+  "max": [
+   1.2,
+   1.66,
+   0.59
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_shelf.glb",
+  "bytes": 273352,
+  "tris": 3018,
+  "verts": 5286,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.07,
+   2.5,
+   0.54
+  ],
+  "min": [
+   -1.035,
+   0.0,
+   -0.27
+  ],
+  "max": [
+   1.035,
+   2.5,
+   0.27
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_crate_small.glb",
+  "bytes": 23680,
+  "tris": 236,
+  "verts": 432,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "min": [
+   -0.4,
+   0.0,
+   -0.4
+  ],
+  "max": [
+   0.4,
+   0.8,
+   0.4
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_crate_large.glb",
+  "bytes": 27756,
+  "tris": 276,
+  "verts": 512,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.6,
+   1.2,
+   1.215
+  ],
+  "min": [
+   -0.8,
+   0.0,
+   -0.6
+  ],
+  "max": [
+   0.8,
+   1.2,
+   0.615
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_crate_open.glb",
+  "bytes": 64484,
+  "tris": 668,
+  "verts": 1228,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.2,
+   0.6,
+   0.849
+  ],
+  "min": [
+   -0.6,
+   0.0,
+   -0.424
+  ],
+  "max": [
+   0.6,
+   0.6,
+   0.424
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_barrel.glb",
+  "bytes": 44492,
+  "tris": 602,
+  "verts": 820,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.72,
+   0.98,
+   0.746
+  ],
+  "min": [
+   -0.36,
+   0.0,
+   -0.351
+  ],
+  "max": [
+   0.36,
+   0.98,
+   0.395
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_drum.glb",
+  "bytes": 96956,
+  "tris": 1050,
+  "verts": 1857,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.659,
+   0.95,
+   0.75
+  ],
+  "min": [
+   -0.33,
+   0.0,
+   -0.33
+  ],
+  "max": [
+   0.33,
+   0.95,
+   0.42
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_pipe_rack.glb",
+  "bytes": 194960,
+  "tris": 2416,
+  "verts": 3728,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.1,
+   1.25,
+   3.252
+  ],
+  "min": [
+   -0.55,
+   0.0,
+   -1.648
+  ],
+  "max": [
+   0.55,
+   1.25,
+   1.604
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_lamp_floor.glb",
+  "bytes": 72968,
+  "tris": 793,
+  "verts": 1389,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.52,
+   2.008,
+   0.984
+  ],
+  "min": [
+   -0.26,
+   0.0,
+   -0.253
+  ],
+  "max": [
+   0.26,
+   2.008,
+   0.731
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_banner.glb",
+  "bytes": 112692,
+  "tris": 1580,
+  "verts": 2118,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.26,
+   3.645,
+   0.123
+  ],
+  "min": [
+   -1.13,
+   -3.22,
+   -0.052
+  ],
+  "max": [
+   1.13,
+   0.425,
+   0.071
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_tool_cart.glb",
+  "bytes": 215072,
+  "tris": 2274,
+  "verts": 4164,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.156,
+   1.071,
+   0.565
+  ],
+  "min": [
+   -0.529,
+   0.001,
+   -0.282
+  ],
+  "max": [
+   0.628,
+   1.072,
+   0.282
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_anvil.glb",
+  "bytes": 71332,
+  "tris": 874,
+  "verts": 1345,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.75,
+   0.936,
+   0.616
+  ],
+  "min": [
+   -0.3,
+   0.0,
+   -0.323
+  ],
+  "max": [
+   0.45,
+   0.936,
+   0.292
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_gears.glb",
+  "bytes": 178108,
+  "tris": 2038,
+  "verts": 3424,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.609,
+   0.849,
+   1.04
+  ],
+  "min": [
+   -0.52,
+   0.0,
+   -0.52
+  ],
+  "max": [
+   1.089,
+   0.849,
+   0.52
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_oil_cans.glb",
+  "bytes": 63892,
+  "tris": 674,
+  "verts": 1215,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.75,
+   0.415,
+   0.273
+  ],
+  "min": [
+   -0.39,
+   0.0,
+   -0.196
+  ],
+  "max": [
+   0.36,
+   0.415,
+   0.076
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_chain_hoist.glb",
+  "bytes": 222412,
+  "tris": 2336,
+  "verts": 4309,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.392,
+   2.062,
+   0.278
+  ],
+  "min": [
+   -0.202,
+   -2.051,
+   -0.12
+  ],
+  "max": [
+   0.19,
+   0.011,
+   0.158
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_ladder.glb",
+  "bytes": 22180,
+  "tris": 212,
+  "verts": 404,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.54,
+   3.6,
+   0.1
+  ],
+  "min": [
+   -0.27,
+   0.0,
+   -0.05
+  ],
+  "max": [
+   0.27,
+   3.6,
+   0.05
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_stool.glb",
+  "bytes": 21488,
+  "tris": 246,
+  "verts": 385,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.394,
+   0.528,
+   0.377
+  ],
+  "min": [
+   -0.18,
+   -0.003,
+   -0.189
+  ],
+  "max": [
+   0.214,
+   0.525,
+   0.189
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_blueprint_table.glb",
+  "bytes": 76532,
+  "tris": 778,
+  "verts": 1465,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.7,
+   1.38,
+   1.011
+  ],
+  "min": [
+   -0.85,
+   0.0,
+   -0.489
+  ],
+  "max": [
+   0.85,
+   1.38,
+   0.523
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_gas_bottles.glb",
+  "bytes": 117988,
+  "tris": 1312,
+  "verts": 2262,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.77,
+   1.45,
+   0.577
+  ],
+  "min": [
+   -0.385,
+   0.0,
+   -0.326
+  ],
+  "max": [
+   0.385,
+   1.45,
+   0.252
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_rope_coil.glb",
+  "bytes": 70636,
+  "tris": 746,
+  "verts": 1346,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.078,
+   0.31,
+   0.561
+  ],
+  "min": [
+   -0.288,
+   -0.003,
+   -0.28
+  ],
+  "max": [
+   0.79,
+   0.308,
+   0.281
+  ],
+  "used_bones": [],
+  "budget": 3300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/prop_crane.glb",
+  "bytes": 408616,
+  "tris": 4332,
+  "verts": 7891,
+  "surfaces": 3,
+  "images": 0,
+  "bones": [],
+  "size": [
+   12.48,
+   5.246,
+   2.3
+  ],
+  "min": [
+   -6.24,
+   5.004,
+   -1.15
+  ],
+  "max": [
+   6.24,
+   10.25,
+   1.15
+  ],
+  "used_bones": [],
+  "budget": 4500,
+  "parts": {
+   "bridge": 1792,
+   "trolley": 1952,
+   "hook": 588
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/ship/cargo_bay.glb",
+  "bytes": 1815240,
+  "tris": 18744,
+  "verts": 35420,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   12.5,
+   12.95,
+   15.44
+  ],
+  "min": [
+   -6.25,
+   -0.25,
+   -0.19
+  ],
+  "max": [
+   6.25,
+   12.7,
+   15.25
+  ],
+  "used_bones": [],
+  "budget": 20000,
+  "parts": {
+   "room": 16812,
+   "ramp": 1932
+  },
+  "flags": []
+ }
+]
