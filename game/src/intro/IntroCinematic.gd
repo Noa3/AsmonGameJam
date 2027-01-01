@@ -126,6 +126,7 @@ func _update(time: float) -> void:
 		_last_shot = i
 		if shot["beat"] != "":
 			beat.emit(StringName(shot["beat"]))
+			_subtitle_for(String(shot["beat"]))
 	var k := IntroScript.smooth(s["k"])
 	var local_t: float = time - float(s["start"])
 	var cam_pos: Vector3 = (shot["cam_from"] as Vector3).lerp(shot["cam_to"], k)
@@ -183,9 +184,20 @@ func _animate_actors(id: String, lt: float, k: float) -> void:
 			kite.visible = false
 			mech.hatch.rotation_degrees.x = 100.0
 
+func _subtitle_for(beat_name: String) -> void:
+	var o := Autoloads.objectives()
+	if o == null:
+		return
+	match beat_name:
+		"hangar": o.subtitle("Kite", "Systems green. Klinge, time to wake up.", 3.5)
+		"bay_open": o.subtitle("Kite", "Bay doors open. Dropping in three... two...", 3.0)
+
 func _finish() -> void:
 	if _ending:
 		return
 	_ending = true
+	var o := Autoloads.objectives()
+	if o != null:
+		o.clear_subtitles()
 	finished.emit()
 	GameFlow.goto_drop()

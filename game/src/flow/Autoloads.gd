@@ -12,3 +12,6 @@ static func save() -> Node:
 
 static func hit_feedback() -> Node:
 	return lookup("HitFeedback")
+
+static func objectives() -> Node:
+	return lookup("Objectives")

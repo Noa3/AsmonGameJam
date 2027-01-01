@@ -18,7 +18,11 @@ const HEIGHT := 1.8
 @export var attack_cooldown: float = 1.2
 @export var passive: bool = false   ## FTUE: first 90 s enemies do not attack
 
+## Optional: set by the mission (Valley navmesh). Null = straight-line steering.
+var nav_agent: NavigationAgent3D
+
 var ap: int
+var has_shield: bool = false   ## absorbs most damage until a Bastion heavy attack strips it
 var state: State = State.IDLE
 var target: Node3D
 var _state_time: float = 0.0
@@ -70,6 +74,12 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.IDLE)
 			elif dist > 1.0:
 				var dir := to_target / dist
+				if nav_agent != null and target != null:
+					nav_agent.target_position = target.global_position
+					var nxt := nav_agent.get_next_path_position() - global_position
+					nxt.y = 0.0
+					if nxt.length() > 0.2:
+						dir = nxt.normalized()
 				velocity.x = dir.x * move_speed
 				velocity.z = dir.z * move_speed
 				rotation.y = atan2(-dir.x, -dir.z)
@@ -98,6 +108,8 @@ func _set_state(s: State) -> void:
 func take_damage(amount: float, from_position: Vector3 = Vector3.ZERO, stagger: bool = true) -> bool:
 	if state == State.DEAD:
 		return false
+	if has_shield:
+		amount *= 0.3
 	ap -= int(round(amount))
 	if ap <= 0:
 		ap = 0
@@ -119,3 +131,15 @@ func take_damage(amount: float, from_position: Vector3 = Vector3.ZERO, stagger: 
 			velocity.x = kb.x
 			velocity.z = kb.z
 	return false
+
+## Falke hook: drag this mob toward a point.
+func pull_toward(point: Vector3, speed: float = 18.0) -> void:
+	if state == State.DEAD:
+		return
+	var dir := point - global_position
+	dir.y = 0.0
+	if dir.length() > 0.01:
+		dir = dir.normalized() * speed
+		velocity.x = dir.x
+		velocity.z = dir.z
+	_set_state(State.STAGGER)

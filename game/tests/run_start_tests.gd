@@ -48,7 +48,7 @@ func _run() -> void:
 	var title := TitleScreen.new()
 	root.add_child(title)
 	await _ticks(3)
-	_check(title._buttons.size() >= 1 and title.ship != null, "title builds with a start button")
+	_check(title.menu != null and title.ship != null, "title builds with the HUD main menu")
 	title.queue_free()
 	await _ticks(2)
 
