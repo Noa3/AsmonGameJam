@@ -13,3 +13,8 @@ AI tools used for audio so far: **Claude Code (Anthropic)** only, to write the g
 ACE-Step 1.5 (local, `/mnt/Volume/ACE-Step`, code and weights MIT) could produce richer full-mix themes for hangar, cutscenes and boss. If used: record prompt, seed and model version here, and keep the generated files under `music/ai/`.
 
 Regenerate everything: `python3 tools/audio/gen_sfx.py && python3 tools/audio/gen_music.py` (needs numpy and ffmpeg).
+
+## AI-generated candidates (ACE-Step 1.5, local)
+| File | Tool / model | Prompt | Seed | License |
+|---|---|---|---|---|
+| `music/ai/boss_ai_candidate.ogg` | ACE-Step 1.5, `acestep-v15-turbo`, no LM, instrumental, 150 BPM, D minor, 64 s (`tools/audio/acestep_gen.py`) | "epic orchestral boss battle, driving taiko and low brass ostinato, aggressive staccato strings, choir stabs, dark heroic mecha anime action, intense and relentless, instrumental" | 1313 | Code and weights MIT. Not yet used in the game; awaiting Noa's listening approval. |
