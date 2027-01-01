@@ -19,6 +19,7 @@ func _init() -> void:
 	max_ap = 1400
 	height_m = 6.0
 	move_speed = 6.5
+	reward_id = &"iron_paladin"
 	phase_thresholds = [0.5]
 
 func _damage_mult() -> float:

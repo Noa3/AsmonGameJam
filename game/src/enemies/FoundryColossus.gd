@@ -28,6 +28,7 @@ func _init() -> void:
 	stop_distance = 9.0
 	aggro_range = 70.0
 	poise_max = 520.0
+	reward_id = &"foundry_colossus"
 	phase_thresholds = [0.6]
 
 func _speed_mult() -> float:
@@ -105,7 +106,7 @@ func _break_weak(w: Dictionary) -> void:
 	w["broken"] = true
 	(w["node"] as Node3D).visible = false
 	_shatter((w["node"] as Node3D).global_position, 12, 1.1)
-	get_tree().call_group(&"mech_camera", &"shake", 0.5, 0.4)
+	CinematicCamera.shake(get_tree(), 0.5, 0.4)
 	weak_point_broken.emit(w["kind"])
 
 func _flash_weak(w: Dictionary, amount: float) -> void:

@@ -52,6 +52,7 @@ func _start_fight() -> void:
 	mech.add_child(combat)
 	cam.target = mech
 	boss = _make_boss()
+	boss.offer_reward = false   # the choice is saved; arenas must not use it up
 	add_child(boss)
 	boss.global_position = _boss_position()
 	boss.defeated.connect(_on_defeated)
