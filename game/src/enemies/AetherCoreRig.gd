@@ -194,17 +194,23 @@ func explode(boss: BossBase) -> void:
 
 
 ## Throws a piece on a ballistic path; it lies still on the floor, sinks after `life` seconds and is freed.
-static func fling(piece: Node3D, velocity: Vector3, spin: Vector3, floor_y: float, life := 7.0) -> void:
+## `long_axis` (world direction along a long piece): the spin is then chosen so that it lands lying flat.
+static func fling(piece: Node3D, velocity: Vector3, spin: Vector3, floor_y: float, life := 7.0, long_axis := Vector3.ZERO) -> void:
 	var from := piece.global_transform
 	var fall := 14.0
 	var land := (velocity.y + sqrt(velocity.y * velocity.y + 2.0 * fall * maxf(from.origin.y - floor_y - 0.35, 0.05))) / fall
 	var axis := spin.normalized() if spin.length() > 0.01 else Vector3.UP
+	var turn := spin.length()
+	if long_axis != Vector3.ZERO:
+		var flat := Vector3(velocity.x, 0.0, velocity.z)
+		axis = Vector3.UP.cross(flat).normalized()
+		turn = (long_axis - axis * long_axis.dot(axis)).signed_angle_to(flat, axis) / (land + 0.16)
 	var move := func(t: float) -> void:
 		var air := minf(t, land)
 		var slide := (1.0 - exp(-maxf(t - land, 0.0) * 4.0)) * 0.16
 		var p := from.origin + velocity * (air + slide)
 		p.y = from.origin.y + velocity.y * air - 0.5 * fall * air * air
-		piece.global_transform = Transform3D(Basis(axis, spin.length() * (air + slide)) * from.basis, p)
+		piece.global_transform = Transform3D(Basis(axis, turn * (air + slide)) * from.basis, p)
 	var tw := piece.create_tween()
 	tw.tween_method(move, 0.0, life, life)
 	tw.tween_property(piece, "global_position:y", -2.5, 1.5).as_relative()
@@ -212,6 +218,8 @@ static func fling(piece: Node3D, velocity: Vector3, spin: Vector3, floor_y: floa
 
 
 func _throw_claw(boss: BossBase, n: int) -> void:
+	var root_at := skeleton.get_bone_global_pose(skeleton.find_bone("claw_%d_b" % n)).origin
+	var tip_at := skeleton.get_bone_global_pose(skeleton.find_bone("claw_%d_tip" % n)).origin
 	var piece := break_claw(n)
 	if piece == null:
 		return
@@ -219,7 +227,8 @@ func _throw_claw(boss: BossBase, n: int) -> void:
 	var away := piece.global_position - boss.global_position
 	away.y = 0.0
 	away = away.normalized()
-	fling(piece, away * 7.0 + Vector3.UP * 5.0, Vector3.UP.cross(away) * 1.7, boss.global_position.y)
+	fling(piece, away * 7.0 + Vector3.UP * 5.0, Vector3.ZERO, boss.global_position.y, 7.0,
+			skeleton.global_basis * (tip_at - root_at))
 	CinematicCamera.shake(boss.get_tree(), 0.4, 0.35)
 
 

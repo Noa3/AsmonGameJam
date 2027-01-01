@@ -168,6 +168,9 @@ func _run() -> void:
 	await _ticks(3)
 	hud.bind(mech, combat)
 	await _ticks(3)
+	# the bars are filled in _process: under load several physics ticks can pass before the first drawn frame
+	await process_frame
+	await process_frame
 	_check(hud.ap_bar.value == mech.max_ap, "AP bar full at start")
 	_check(not hud.mana_bar.visible, "MANA bar hidden on first load")
 	mech.take_damage(600.0)

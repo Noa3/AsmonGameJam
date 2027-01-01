@@ -19,11 +19,15 @@ const DETAIL_MATERIALS: Array[String] = [
 	"res://assets/materials/mech_part.tres",   # player mechs: recolourable
 	"res://assets/materials/machine.tres",     # enemies, airship, items: fixed colours
 	"res://assets/materials/hulk.tres",        # wrecks of player mechs: fixed colours, full wear
-	"res://assets/materials/creature.tres",    # creatures: skin, flesh, teeth (creature_part.gdshader)
-	"res://assets/materials/creature_fur.tres",
 	"res://assets/materials/toon_cloth.tres",  # characters (toon_part.gdshader, same parameters)
 	"res://assets/materials/toon_leather.tres",
 	"res://assets/materials/toon_metal.tres",
+]
+## Creatures read the detail layers as well. Kept apart because their hair textures (NoiseTexture2D) are computed on the main
+## thread in the first frame after loading, about 0.16 s: load_all() does that at the start of the game, headless tests skip it.
+const CREATURE_MATERIALS: Array[String] = [
+	"res://assets/materials/creature.tres",    # creatures: skin, flesh, teeth (creature_part.gdshader)
+	"res://assets/materials/creature_fur.tres",
 ]
 ## Order = layer index in env_palette.gdshaderinc (ENV_LAYERS in blender/lib/aegis/palette.py).
 const ENV_LAYERS: Array[String] = ["env_cliff", "env_limestone", "env_ashlar", "env_rooftile", "env_plaster",
@@ -70,6 +74,8 @@ func load_all() -> void:
 		await ready_to_use
 		return
 	_running = true
+	for path in CREATURE_MATERIALS:
+		_materials.append(load(path))
 	var total := DETAIL_LAYERS.size() + ENV_LAYERS.size()
 	var start := Time.get_ticks_msec()
 	var detail := await _build(DETAIL_LAYERS, 0, total, Image.FORMAT_RGBA8)
