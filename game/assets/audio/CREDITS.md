@@ -40,3 +40,7 @@ Regenerate everything: `python3 tools/audio/gen_sfx.py && python3 tools/audio/ge
 | `music/ai/combat_ai_candidate.ogg` | ACE-Step 1.5 turbo + LM 1.7B, instrumental, 150 BPM, E minor, 64 s, OGG q7 | driving industrial metal action music, crisp tight punchy, palm-muted guitars, double kick, staccato synth ostinato, cold dark minor, mecha combat | 3100 | MIT, candidate |
 | `music/ai/explore_ai_candidate.ogg` | same, 100 BPM | atmospheric cinematic hybrid, clean electronic pulses, deep sub bass, sparse guitar swells, airy pads, epic and lonely, flight over a valley | 3200 | MIT, candidate |
 | `music/ai/hangar_ai_candidate.ogg` | same, 80 BPM | dark ambient industrial, mechanical hum, slow heavy pulse, metallic resonances, low drones, sparse clean guitar, hangar workshop | 3300 | MIT, candidate |
+
+| `music/ai/boss_xl_{a,b}_candidate.ogg` | ACE-Step 1.5 **XL turbo** (4B DiT, HF `ACE-Step/acestep-v15-xl-turbo`, license MIT) + LM 1.7B, instrumental, 170 BPM, E minor, 64 s, OGG q7, batch of 2 | same prompt as v4 (industrial metal / cinematic hybrid) | 2077, 2078 (a/b order not guaranteed) | MIT, candidate |
+
+ACE Music v1 Flash (`ACE-Music/ACE-Music-V1-Flash`, TimeDomain Inc.) has its own "Community License": commercial use permitted below USD 500,000 annual revenue; no rights claimed in outputs; attribution link needed only for products that distribute/host the model, not for audio files or a game using the outputs; outputs must not be used to train or distill competing models. OK for the jam.
