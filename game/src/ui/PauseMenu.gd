@@ -114,6 +114,9 @@ func _set_open(v: bool) -> void:
 	open = v
 	_root.visible = v
 	get_tree().paused = v
+	var a := get_node_or_null("/root/Audio")
+	if a != null:
+		a.set_situation({"menu": v})
 	if v:
 		_menu.visible = true
 		_settings.visible = false

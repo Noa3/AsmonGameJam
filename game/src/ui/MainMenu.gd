@@ -24,6 +24,7 @@ func _ready() -> void:
 	MechInput.ensure_actions()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = false
+	_audio_menu(true)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.04, 0.06, 0.1)
@@ -110,7 +111,13 @@ static func resolve_start_scene() -> String:
 			return p
 	return ""
 
+func _audio_menu(on: bool) -> void:
+	var a := get_node_or_null("/root/Audio")
+	if a != null:
+		a.set_situation({"menu": on})
+
 func _start(new_game: bool) -> void:
+	_audio_menu(false)
 	var sv := get_node_or_null("/root/SaveSystem")
 	if new_game:
 		if sv != null:

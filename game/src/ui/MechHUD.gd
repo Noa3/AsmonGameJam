@@ -484,6 +484,9 @@ func _update_combat_ui(delta: float) -> void:
 func _update_boss() -> void:
 	var boss: Node = null
 	for n in get_tree().get_nodes_in_group(&"boss"):
+		var st: Variant = n.get("state")   # BossBase: hide during DORMANT (0) / ENTRANCE (1)
+		if st != null and int(st) <= 1:
+			continue
 		if n.get("ap") != null and n.get("max_ap") != null and float(n.get("ap")) > 0.0:
 			boss = n
 			break
@@ -491,7 +494,9 @@ func _update_boss() -> void:
 	boss_name.visible = boss != null
 	if boss != null:
 		boss_bar.set_value(float(boss.get("ap")), float(boss.get("max_ap")))
-		var dn: Variant = boss.get("display_name")
+		var dn: Variant = boss.get("boss_name")
+		if dn == null:
+			dn = boss.get("display_name")
 		boss_name.text = tr(str(dn)) if dn != null else String(boss.name)
 
 func _context() -> Dictionary:
