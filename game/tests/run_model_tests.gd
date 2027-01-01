@@ -102,7 +102,7 @@ func _run() -> void:
 	p._on_phase_enter(2)
 	_check(not (p._parts["shield_1_part"] as MeshInstance3D).visible and (p._parts["torso_broken"] as MeshInstance3D).visible, "Paladin phase 2: shield gone, torn armour shown")
 	var visor := p._parts["head_broken"] as MeshInstance3D
-	_check(visor.visible and (visor.get_instance_shader_parameter("tell_color") as Color).a > 0.9, "Paladin phase 2: the visor of the broken helm glows")
+	_check(visor.visible and (visor.get_instance_shader_parameter("tell_color") as Color).a > 0.3, "Paladin phase 2: the visor of the broken helm glows")
 	p.queue_free()
 	# armour sets of the player mechs: single parts can be swapped, missing files fall back to the standard part
 	for cls: String in ["klinge", "falke", "bastion"]:

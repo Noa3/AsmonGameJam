@@ -544,7 +544,14 @@ void fragment() {
 		emission += gel * (gel_a * (0.05 + 0.55 * fres) + front * 0.35);
 		normal_depth = mix(normal_depth, 0.25, gel_a);
 	}
-	emission += tell_color.rgb * tell_color.a * (0.55 + 0.9 * edge) * 2.2;
+	if (tell_color.a > 0.0) {
+		// heat from inside: seams, recesses, edges and the outline glow, the plates in between stay readable
+		float outline = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
+		float seam = smoothstep(0.35, 0.95, 1.0 - ao);
+		vec3 hot = tell_color.rgb * tell_color.rgb * 2.4;
+		col = mix(col, col * vec3(0.55, 0.30, 0.24), 0.8 * tell_color.a);   // the plate goes dark red, so the glow has contrast
+		emission += hot * tell_color.a * (0.1 + 1.0 * edge + 0.9 * seam + 1.6 * outline);
+	}
 
 	ALBEDO = col;
 	ROUGHNESS = clamp(rough, 0.04, 1.0);

@@ -68,8 +68,7 @@ func _on_phase_enter(new_phase: int) -> void:
 		var shield_pos := global_position + Vector3(0, height_m * 0.4, 0) - global_transform.basis.x * 1.5 - global_transform.basis.z * 2.0
 		_shatter(shield_pos, 22, 1.4, "res://assets/models/enemies/shield_shard_%d.glb", 7)   # shield shrapnel (GDD R7)
 		# berserk look: the visor and trim start to glow steadily
-		_set_glow(&"eyes", 1.0)
-		_set_glow(&"body", 0.6)   # the heart behind the torn breast plate
+		_set_glow(&"eyes", 0.5)
 
 const MODEL := "res://assets/models/enemies/iron_paladin.glb"
 const MODEL_SCALE := 1.02   ## 5.9 m in his stance, the boss is 6 m
