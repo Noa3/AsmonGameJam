@@ -1,0 +1,15 @@
+# Audio credits and provenance (AEGIS)
+
+Jam rule: list of all AI tools; streamable content only. Nothing here is sampled, ripped or licensed from third parties.
+
+| Files | Origin | License |
+|---|---|---|
+| `sfx/*.wav` (30 effects) | Synthesized from scratch (noise, sine/saw oscillators, filters) by `tools/audio/gen_sfx.py`, written with Claude Code (Anthropic). Deterministic (fixed seed). | CC0 / public domain, owned by the project |
+| `music/*_<stem>.ogg`, `stinger_*.ogg`, `cue_*.ogg` | Composed procedurally (chord progressions, patterns, synth voices) by `tools/audio/gen_music.py`, written with Claude Code (Anthropic). Placeholder-quality original composition. | CC0 / public domain, owned by the project |
+
+AI tools used for audio so far: **Claude Code (Anthropic)** only, to write the generator scripts. No generative audio model, no paid service.
+
+## Optional later pass (not used yet)
+ACE-Step 1.5 (local, `/mnt/Volume/ACE-Step`, code and weights MIT) could produce richer full-mix themes for hangar, cutscenes and boss. If used: record prompt, seed and model version here, and keep the generated files under `music/ai/`.
+
+Regenerate everything: `python3 tools/audio/gen_sfx.py && python3 tools/audio/gen_music.py` (needs numpy and ffmpeg).
