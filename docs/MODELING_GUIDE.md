@@ -277,6 +277,12 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
   - Workshop traces for other sets: `odd` (bolts that do not match), `weld_on`, `chalk`, `numerals`, `filed`, `wedge`, `tongue` (bent bracket), `slag`, `drip`, `mud`.
   - The left anvil is turned 11 degrees to the rear for the raised shield. In the heavy swing (upper arm -125 degrees) the right upper arm cuts shoulder plate and anvil foot; the horns stay free.
 
+- **Klinge `alt2`, Lancer loot** (`klinge_alt2.py`): black iron (`black_iron`, fixed colour, tears like armour) against ivory and gold; about 47 % of the visible surface can be recoloured.
+  - The left shield is fixed on `shoulder.L` because the trophy seat sits on it, its sawn-off segment leaves room for the trophy of the upper arm in the glide. The right shield and its lames hang on `upper_arm.R`.
+  - Helpers for other sets: `Disc` (domed round shield: `sector`, `rim`, `boards`, `scar`, `numeral`, stripes with `path`), `wheel()` (driving wheel or a piece of it), `chain()`, `mixed()` (odd bolts),
+    `weld()`, `seam()` (riveted lap), `poly()` + `cols()` (faceted sleeve from any body surface), `filed()` (ground-off mark), `tally()`.
+  - Use `boiler()` for metal plates: it marks every metal as `armour`, otherwise only painted plates tear. Write Roman numbers of mirrored parts with `face=-1`.
+
 ## Siege cannon and catwalk turret (`blender/enemies/guns.py`, `siegegun.py`, `vulture.py`, helpers in `gunkit.py`)
 
 - Hide every `*_broken` mesh after loading. Cannon: `gun` + `maw` break together, `tyre_l` alone (tip the model about 5 degrees to its left then). Turret: `hood`, `gun_r`. Bones, limits of movement: docstring of `guns.py`.
@@ -294,6 +300,15 @@ crease (no chamfers, rivets), `Pose` sets limbs by target points, `hole` cuts re
 fall on the posed body, `slim` leaves out every face that no ray from outside reaches. `*_lod1` uses single sheets.
 Material `hulk`: `mech_part.gdshader` in fixed colours plus a second pass `hulk_grime.gdshader` (film, soot, rust, moss by height above
 the origin). There COLOR.g is the burn around a hole, not a chamfer. Look at them with `hulks=1` in `ValleyReview`.
+
+## Cockpit (`blender/characters/cockpit.py`, PRP-COCKPIT)
+
+- `cockpit.glb`: pilot looks to engine +Z, origin on the floor under the saddle. Hide `harness_worn` without Kite, `harness_open` with her. For a camera from a side hide `shell_left`, `shell_right`, `shell_back` or `shell_front` + `hatch_leaf`; `hatch` opens with -100 degrees about x.
+- Kite: same origin, `KitePose.apply(skeleton, PILOT)` and hips shift (0, -0.065, -0.03). `PILOT` with all fingers, film cameras (`SHOTS`) and lights are in `scenes/test/CockpitReview.gd`; pictures: `SCENE=res://scenes/test/CockpitReview.tscn tools/review_surfaces.sh out=<dir> views=front,shoulder,outside_15`.
+- Riding pose, degrees about the model axes (x, y, z); her right side has y and z with the other sign, the other fingers curl like the index: Hips (7, 0, 0), Spine (3, 0, 0), Chest (2, 0, 0), Neck (-4, 0, 0), Head (-6, 0, 0), L.UpperLeg (-68.7, 13.5, 3.5), L.LowerLeg (62.6, 1.8, 1.3), L.Foot (-5.7, -3.1, -3), L.UpperArm (-33.6, -11.8, -6.5), L.LowerArm (-28.6, -19.4, -4.1), L.Hand (-17.2, -3.3, -22.7), L.IndexProximal (1.5, -4.8, -51.8), L.IndexIntermediate (1.2, -6.1, -65.8), L.IndexDistal (1.5, -3, -33.9), L.ThumbProximal (-11.2, 17.7, -23.4), L.ThumbDistal (1.3, -2, -23.9), hair_sweep_1 (-0, -18, 38), hair_sweep_2 (-0, -6, 22), hair_sweep_3 (-0, 0, 14).
+- `socket_cam_front` / `_shoulder`: a Camera3D below it needs no turn. `socket_lamp`, `socket_crystal`: lights of the set; without them the room is dark, the surfaces only glow.
+- The saddle, grips and worn harness are fitted to this pose: after a change of Kite's body or of the pose run the numbers again (rider block at the top of the module). Limits: `periscope` slides up 0.05 m, `seat` -0.04 to +0.03 m, `pedal_*` +-12, `lever_*` +-20 from upright, `ctrl_*_1/_2` +-15, `ctrl_*_3` +-20 degrees.
+- UVs are scaled by 2.1 (`UV_SCALE`), because the surfaces are tuned for 5 m machines. `unseen()` drops faces that the same bone covers from every camera place. Surface `saddle` (51): oxblood leather with fine grain.
 
 ## Axes and rules
 

@@ -66,8 +66,10 @@ SURFACES = {
     "ochre":     (48, "soft", "#946a1c", "#4e3a16", "#9a8f80", "#1a120a", (.52, .84), 0, .55, 0, 1),   # worn warning paint of the enemy army, no rarity rim
     "oak":       (49, "soft", "#4e3e30", "#30251c", "#8a765c", "#130e09", (.52, .88), 0, .65, 0, 4),   # dark, smoked oak of gun carriages (grain along U)
     "scorched":  (50, "soft", "#37322e", "#402b20", "#8b7e6e", "#120b08", (.50, .84), .35, .60, 0, 1),   # old_plate for machines: no rarity rim on large faces
+    "saddle":    (51, "soft", "#571614", "#2f0b0a", "#a0614a", "#0d0504", (.34, .62), 0, .70, 0, 2),   # oxblood saddle leather of the cockpit: half gloss, paler where it is rubbed
+    "black_iron": (52, "paint", "#2e2c2b", "#1d1c1d", "#9a8f80", "#0d0a08", (.44, .72), .42, 1.0, 0, 0),   # looted boiler plate on the player mechs: fixed colour, tears and scratches like armour
 }
-COUNT = 51
+COUNT = 53
 # Colour areas the player can change (model list 4.7a): 1 primary, 2 secondary, 3 tertiary.
 # Only the player material switches recolouring on; enemies use the same ids in fixed colours.
 GROUP = {"ivory": 1, "ivory2": 1, "gold": 2, "filigree": 2, "cloth_red": 3}

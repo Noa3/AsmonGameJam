@@ -341,41 +341,17 @@ def helm(b):
             for a in range(88, 273, 23):
                 rv(b, aim(K(a, z1 + .050, o + .010), K(a, z1 + .050, 1)), .014, BR)
 
-        # hammer head across the crown: flat face on the right, cross peen on the left, strapped to the skull
-        zc = 8.430
-        og = lambda x, h, d, c: [V((x, yy, zc + zz)) for yy, zz in ((-d, -h + c), (-d + c, -h), (d - c, -h), (d, -h + c), (d, h - c), (d - c, h), (-d + c, h), (-d, h - c))]
-        b.loft([og(-.640, .150, .150, .050), og(-.615, .178, .178, .060), og(-.500, .178, .178, .060), og(-.440, .132, .135, .045), og(-.185, .130, .135, .045), og(-.140, .168, .180, .045),
-                og(.140, .168, .180, .045), og(.185, .130, .135, .045), og(.390, .100, .150, .030), og(.590, .030, .168, .012), og(.625, .012, .160, .005)],
-               mats=[ST, ST, IRON, IRON, IRON, IRON, IRON, IRON, IRON, ST], bevel=.007, smooth=16)
-        with b.at(T(0, .005, 8.255)):
-            b.box((.33, .40, .050), mat=LE, bevel=.010)
-        for s in (-1, 1):
-            p = [((s * .300, -.262, 8.045), (0, -1, .15)), ((s * .300, -.205, 8.235), (0, -1, .35)), ((s * .300, -.150, 8.380), (0, -1, .1)), ((s * .300, -.140, 8.505), (0, -1, .5)), ((s * .300, -.085, 8.568), (0, -.4, 1)),
-                 ((s * .300, .085, 8.568), (0, .4, 1)), ((s * .300, .140, 8.505), (0, 1, .5)), ((s * .300, .150, 8.380), (0, 1, .1)), ((s * .300, .235, 8.235), (0, 1, .35)), ((s * .300, .295, 8.045), (0, 1, .15))]
-            tongue(b, p, .034, .016, mat=G, bolts=(0, 9), seed=1 + s)
-            with b.at(T(s * .300, -.162, 8.440)):
-                b.box((.090, .030, .070), mat=BR, bevel=.005)
-        # eye with the broken handle, its wedge and a favour of red cloth
-        rng = random.Random(4)
-        n = 10
-        top = [8.850 + .060 * math.cos(2 * math.pi * i / n) + rng.uniform(-.050, .075) for i in range(n)]
-
-        def shaft(u, v, k=1.0):                   # u runs along the grain
-            a, i = 2 * math.pi * v, v * n
-            z = lerp(8.590, lerp(top[int(i) % n], top[(int(i) + 1) % n], i % 1), u)
-            return V((lerp(.078, .070, u) * k * math.cos(a), lerp(.104, .096, u) * k * math.sin(a), z))
-        b.plate(shaft, us=[0, .45, 1], vs=n + 1, t=.030, mat="wood", back_mat="wood", bevel=0, walls="R", smooth=40)
-        b.add([shaft(.62, i / n, .9) for i in range(n)], [list(range(n))], "wood")
-        b.lathe([(.100, 8.586), (.112, 8.592), (.108, 8.616), (.084, 8.622)], segs=10, mat=GN, caps=(False, False), smooth=20)
-        b.lathe([(.082, 8.640), (.106, 8.650), (.110, 8.685), (.080, 8.700)], segs=9, mat=RED, caps=(False, False), smooth=70)
-        with b.at(T(-.02, .100, 8.668)):
-            b.box((.060, .050, .060), mat=RED, bevel=.012)
-        for s, L, dz in ((-1, .62, -.20), (1, .48, -.30)):
-            f = lambda u, s=s, L=L, dz=dz: V((-.02 + s * .05 + s * .16 * u + .05 * math.sin(u * 7 + s), .115 + L * u, 8.668 + .05 * math.sin(u * 5.5 + s) + dz * u * u))
-            b.plate(lambda u, v, f=f: f(v) + V((lerp(-.5, .5, u) * (.055 + .07 * v), 0, .012 * math.sin(u * 3 + v * 9))), us=3, vs=[0, .17, .34, .5, .67, .84, 1], t=.007, mat=RED, back_mat=RED, bevel=0, smooth=70, inlay=False)
-        for x, y0, y1 in ((-.560, -.10, .03), (-.545, .02, .12), (-.07, -.10, .05)):      # scars of the anvil on the hammer
-            strip(b, [V((x, y0, zc + (.178 if x < -.5 else .168))), V((x + .05, y1, zc + (.178 if x < -.5 else .168)))], [V((0, 0, 1))] * 2, .006, mat=GN, ridge=False, lift=.0025)
-        numerals(b, aim((0, -.180, zc), (0, -1, zc), up=(0, 0, 1)), "XIII", .085, .0055, mat=ST)
+        # crown plate over the joint of the two skull halves: forged dome, riveted rim, eye for the workshop crane
+        rim = [H(a_, 8.205, .024) for a_ in range(0, 360, 18)]
+        ring = lambda k, z_: [V((p.x * k, p.y * k, z_)) for p in rim]
+        b.loft([ring(1.0, 8.200), ring(1.0, 8.226), ring(.93, 8.250), ring(.70, 8.282), ring(.38, 8.300), ring(.12, 8.305)], mat=GN, smooth=50)
+        for a_ in range(18, 360, 36):
+            p = H(a_, 8.205, .024)
+            rv(b, aim(V((p.x * .965, p.y * .965, 8.238)), V((p.x * 1.5, p.y * 1.5, 8.9))), .014, BR)
+        with b.at(T(0, 0, 8.306)):
+            b.box((.150, .070, .026), mat=ST, bevel=.005)
+        b.tube([V((.052 * math.cos(math.radians(t_)), 0, 8.352 + .052 * math.sin(math.radians(t_)))) for t_ in range(-50, 231, 28)], .013, segs=6, mat=ST)
+        b.pieces[-1]["smooth"] = 80
 
 
 # ------------------------------------------------------------------ torso

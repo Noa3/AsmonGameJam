@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/parts/bastion/helm/alt2.glb",
-  "bytes": 1258948,
-  "tris": 7410,
-  "verts": 14296,
+  "bytes": 1127680,
+  "tris": 6669,
+  "verts": 12786,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -51,18 +51,18 @@
    "upper_arm.R"
   ],
   "size": [
-   1.265,
-   1.778,
-   1.346
+   0.954,
+   1.281,
+   1.059
   ],
   "min": [
-   -0.64,
+   -0.477,
    7.136,
-   -0.739
+   -0.452
   ],
   "max": [
-   0.625,
-   8.914,
+   0.477,
+   8.417,
    0.607
   ],
   "used_bones": [

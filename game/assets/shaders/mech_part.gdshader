@@ -188,7 +188,7 @@ void fragment() {
 	float edge = COLOR.g;
 
 	vec2 uv = UV * TILES[int(layer + 0.5)] / machine_scale + vec2(piece * 7.31, piece * 3.77);
-	bool fine_grain = id == 44 || id == 45;   // oxblood, harness: seen from 2 m on man-sized figures
+	bool fine_grain = id == 44 || id == 45 || id == 51;   // oxblood, harness, saddle: seen from 2 m on man-sized figures
 	if (fine_grain) {
 		uv *= 2.6;
 	}
