@@ -12,6 +12,8 @@ func _check(ok: bool, msg: String) -> void:
 		failures += 1
 
 func _run() -> void:
+	Autoloads.save().save_path = "user://start_test_save.json"   # own empty save, never the player's
+	Autoloads.save().reset()
 	var scn: AirshipStart = (load("res://scenes/start/AirshipStart.tscn") as PackedScene).instantiate()
 	root.add_child(scn)
 	await physics_frame

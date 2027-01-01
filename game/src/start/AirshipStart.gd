@@ -49,6 +49,7 @@ var _jump_t := 0.0
 var _landed_links: Array[Dictionary] = []
 var _beam: MeshInstance3D
 var _drift := Vector3.ZERO
+const MAX_FALL := 70.0
 
 static var autostart_new_game := false   ## set when the menu had to reload the scene for another mission
 
@@ -419,6 +420,8 @@ func _update_air(delta: float) -> void:
 func _hold_fall(delta: float) -> void:
 	var st := player.state
 	var airborne := st == MechBody.State.HOVER or st == MechBody.State.GLIDE or st == MechBody.State.BOOST or st == MechBody.State.LAUNCH
+	if airborne:
+		player.velocity.y = maxf(player.velocity.y, -MAX_FALL)   # never fast enough to tunnel through the ground
 	if st == MechBody.State.HOVER:
 		var alt := player.global_position.y
 		var v := -lerpf(20.0, FALL_TOP, clampf((alt - 15.0) / 135.0, 0.0, 1.0))
