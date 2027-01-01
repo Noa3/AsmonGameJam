@@ -109,6 +109,17 @@ static func shared(tree: SceneTree) -> CinematicCamera:
 	tree.root.add_child(cam)
 	return cam
 
+## Motion comfort (Settings.shake_scale): 1.0 normally, less with the comfort option.
+static func comfort_scale(tree: SceneTree) -> float:
+	var st := tree.root.get_node_or_null("Settings")
+	if st != null and st.has_method(&"shake_scale"):
+		return st.shake_scale()
+	return 1.0
+
+## Camera shake that respects the comfort option. Use this instead of calling the group directly.
+static func shake(tree: SceneTree, intensity: float, duration: float) -> void:
+	tree.call_group(&"mech_camera", &"shake", intensity * comfort_scale(tree), duration)
+
 func _make_bar() -> ColorRect:
 	var r := ColorRect.new()
 	r.color = Color.BLACK
@@ -315,6 +326,7 @@ var _flash_total: float = 0.0
 ## Full-screen flash (finisher hit, phase change). Works without a playing cinematic.
 func flash(color: Color = Color.WHITE, duration: float = 0.35) -> void:
 	_flash.color = Color(color.r, color.g, color.b, 1.0)
+	duration *= maxf(comfort_scale(get_tree()), 0.4)   # shorter flashes with motion comfort
 	_flash_time = duration
 	_flash_total = maxf(duration, 0.001)
 

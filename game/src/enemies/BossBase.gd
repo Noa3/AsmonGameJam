@@ -25,8 +25,10 @@ signal attack_hit(attack: StringName, target: Node3D, damage: float)
 signal staggered
 signal parried
 signal ap_changed(ap: int, max_ap: int)
+signal enraged_signal
 signal finisher_started
 signal defeated(boss_id: StringName)
+signal reward_done(part_id: StringName)   ## after the reward choice (or at once when there is none)
 
 const TELL_TIME := 0.6   ## minimum telegraph, GDD §8.2 tell system
 
@@ -44,9 +46,17 @@ const TELL_TIME := 0.6   ## minimum telegraph, GDD §8.2 tell system
 @export var auto_start: bool = true                  ## entrance begins when the player comes close
 @export var mark_seen: bool = true                   ## write "entrance seen" to the save file
 @export var honor_save: bool = true                  ## a seen entrance is not replayed after a retry
+@export var reward_id: StringName = &""             ## BossRewards id; offers 1 of 2 parts after the victory
+@export var offer_reward: bool = true                ## test arenas switch this off (the choice is saved)
+@export var quick_entrance: bool = false            ## name card only, no long scene (second boss of a duo)
+@export var victory_on_defeat: bool = true           ## false for bosses that are only part of a finale
+@export var enrage_mult: float = 1.3                 ## damage and speed bonus once enraged
 @export var cinematic_scale: float = 1.0             ## < 1 shortens every cinematic (tests)
 
 var phase: int = 1
+var enraged: bool = false
+var finisher_short: bool = false    ## brief slow-motion death (another boss is still fighting)
+var ratio_override: Callable = Callable()   ## returns the 0..1 value the music should use
 var ap: float
 var state: State = State.DORMANT
 var target: Node3D
@@ -232,7 +242,7 @@ func _physics_process(delta: float) -> void:
 			_face(to_target, 4.0 * delta)
 			if dist > stop_distance:
 				var dir := to_target / maxf(dist, 0.01)
-				var sp := move_speed * _speed_mult()
+				var sp := move_speed * _speed_mult() * (enrage_mult if enraged else 1.0)
 				velocity.x = dir.x * sp
 				velocity.z = dir.z * sp
 			else:
@@ -389,7 +399,7 @@ func _tick_hits(d: Dictionary) -> void:
 			_deal_damage(d)
 		if String(d["kind"]) == "stomp":
 			_spawn_shockwave(float(d["reach"]))
-		get_tree().call_group(&"mech_camera", &"shake", 0.25, 0.25)
+		CinematicCamera.shake(get_tree(), 0.25, 0.25)
 
 func _end_attack() -> void:
 	velocity.x = 0.0
@@ -421,7 +431,7 @@ func _target_grounded() -> bool:
 func _deal_damage(d: Dictionary) -> void:
 	if target == null or not target.has_method(&"take_damage"):
 		return
-	var dmg: float = d["dmg"]
+	var dmg: float = d["dmg"] * (enrage_mult if enraged else 1.0)
 	target.take_damage(dmg, global_position)
 	attack_hit.emit(d["id"], target, dmg)
 	var hf := get_node_or_null("/root/HitFeedback")
@@ -484,6 +494,15 @@ func _next_threshold_ap() -> float:
 		return phase_thresholds[phase - 1] * float(max_ap)
 	return -1.0
 
+## The partner fell: faster and harder from now on.
+func enrage() -> void:
+	if enraged:
+		return
+	enraged = true
+	_set_glow(&"eyes", 1.0)
+	CinematicCamera.shake(get_tree(), 0.3, 0.4)
+	enraged_signal.emit()
+
 func _emit_ap() -> void:
 	ap_changed.emit(int(ap), max_ap)
 	_audio_ap()
@@ -505,7 +524,7 @@ func notify_parried() -> bool:
 		return false
 	TimeScaleFX.hitstop(get_tree(), 0.09)
 	CinematicCamera.shared(get_tree()).flash(Color(1, 1, 1), 0.15)
-	get_tree().call_group(&"mech_camera", &"shake", 0.3, 0.3)
+	CinematicCamera.shake(get_tree(), 0.3, 0.3)
 	_enter_stagger(1.8)
 	parried.emit()
 	return true
@@ -517,7 +536,10 @@ func _audio(situation: Dictionary) -> void:
 		a.set_situation(situation)
 
 func _audio_ap() -> void:
-	_audio({"boss_active": true, "boss_ap": ap / float(max_ap)})
+	var ratio := ap / float(max_ap)
+	if ratio_override.is_valid():
+		ratio = ratio_override.call()
+	_audio({"boss_active": true, "boss_ap": ratio})
 
 # ------------------------------------------------------------------ cinematics
 func _cs(t: float) -> float:
@@ -550,7 +572,7 @@ func begin_entrance() -> void:
 	var save := get_node_or_null("/root/SaveSystem")
 	if honor_save and save != null and save.has_method(&"can_skip_boss_entrance"):
 		seen = save.can_skip_boss_entrance(boss_id)
-	if seen:
+	if seen or quick_entrance:
 		# retries after a defeat: no long scene, only the name card
 		cam.show_title(boss_name, boss_subtitle, _cs(2.0))
 		_finish_entrance(false)
@@ -572,7 +594,7 @@ func begin_entrance() -> void:
 	var idx_handler := func(i: int) -> void:
 		if i == 1:
 			# the roar
-			get_tree().call_group(&"mech_camera", &"shake", 0.5, 0.6)
+			CinematicCamera.shake(get_tree(), 0.5, 0.6)
 			_spawn_shockwave(11.0 * k)
 			cam.flash(Color(1, 0.85, 0.6), 0.2)
 			cam.show_title(boss_name, boss_subtitle, _cs(3.4))
@@ -606,7 +628,7 @@ func _run_phase_change() -> void:
 	_on_phase_enter(phase)   # e.g. shield shatters
 	phase_changed.emit(phase)
 	TimeScaleFX.dip(get_tree(), 0.05, _cs(1.0), _cs(0.35))
-	get_tree().call_group(&"mech_camera", &"shake", 0.6, 0.5)
+	CinematicCamera.shake(get_tree(), 0.6, 0.5)
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color(1, 0.9, 0.7), 0.25)
 	var k := height_m / 6.0
@@ -631,11 +653,25 @@ func _run_finisher() -> void:
 	remove_from_group(&"enemy")
 	_set_state(State.DYING)
 	velocity = Vector3.ZERO
+	var short := finisher_short
 	finisher_started.emit()
+	if short:
+		TimeScaleFX.dip(get_tree(), 0.25, _cs(0.6), _cs(0.3))
+		CinematicCamera.shared(get_tree()).flash(Color.WHITE, 0.2)
+		await get_tree().create_timer(_cs(0.7), true, false, true).timeout
+		_explode()
+		await get_tree().create_timer(_cs(0.4), true, false, true).timeout
+		_set_state(State.DEAD)
+		ap = 0.0
+		var gs0 := get_node_or_null("/root/GameState")
+		if gs0 != null and gs0.has_method(&"add_ko"):
+			gs0.add_ko()
+		defeated.emit(boss_id)
+		return
 	TimeScaleFX.dip(get_tree(), 0.12, _cs(1.7), _cs(0.5))
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color.WHITE, 0.3)
-	get_tree().call_group(&"mech_camera", &"shake", 0.5, 0.5)
+	CinematicCamera.shake(get_tree(), 0.5, 0.5)
 	var k := height_m / 6.0
 	var away := -_dir_to_player()
 	var start_deg := rad_to_deg(atan2(-away.x, -away.z)) + 180.0
@@ -650,13 +686,27 @@ func _run_finisher() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_method(&"add_ko"):
 		gs.add_ko()
-	_audio({"boss_active": false, "victory": true})
+	if victory_on_defeat:
+		_audio({"boss_active": false, "victory": true})
 	defeated.emit(boss_id)
+	_offer_reward()
+
+## Shows the "choose 1 of 2 parts" screen, then emits reward_done. Missions end on reward_done.
+func _offer_reward() -> void:
+	var chosen_id: StringName = &""
+	var scene := get_tree().current_scene
+	if scene == null:
+		scene = get_tree().root
+	if offer_reward and reward_id != &"":
+		var rc = RewardChoice.open(scene, reward_id)
+		if rc != null:
+			chosen_id = await rc.chosen
+	reward_done.emit(chosen_id)
 
 func _explode() -> void:
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color(1, 0.9, 0.7), 0.5)
-	get_tree().call_group(&"mech_camera", &"shake", 0.9, 0.8)
+	CinematicCamera.shake(get_tree(), 0.9, 0.8)
 	_visual.visible = false
 	_shatter(_chest(), 26, 1.6)
 	_spawn_shockwave(14.0 * height_m / 6.0)
