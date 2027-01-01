@@ -88,6 +88,59 @@ func _run() -> void:
 	_check(Prompts.label(&"attack_light") == "X", "gamepad label for light attack")
 	Prompts.gamepad = false
 
+	# --- remap
+	var saved := Remap.serialize()
+	var lmb := Remap.current(&"attack_light", Remap.Kind.KEYBOARD)
+	var k := InputEventKey.new()
+	k.physical_keycode = KEY_F
+	Remap.bind(&"repair", Remap.Kind.KEYBOARD, k)
+	_check(Remap.current(&"repair", Remap.Kind.KEYBOARD).physical_keycode == KEY_F, "rebind repair to F")
+	var k2 := InputEventKey.new()
+	k2.physical_keycode = KEY_F
+	Remap.bind(&"special", Remap.Kind.KEYBOARD, k2)
+	_check(Remap.current(&"repair", Remap.Kind.KEYBOARD).physical_keycode == KEY_Q, "conflicting binding swaps with the other action")
+	var data := Remap.serialize()
+	Remap.deserialize(saved)
+	_check(Remap.current(&"repair", Remap.Kind.KEYBOARD).physical_keycode == KEY_R, "deserialize restores defaults")
+	Remap.deserialize(data)
+	_check(Remap.current(&"special", Remap.Kind.KEYBOARD).physical_keycode == KEY_F, "deserialize applies saved binding")
+	Remap.deserialize(saved)
+	_check(Remap.current(&"attack_light", Remap.Kind.KEYBOARD) != null and lmb != null, "mouse binding still present")
+	_check(not Remap.can_rebind(&"move_forward", Remap.Kind.PAD), "stick movement not rebindable on pad")
+
+	# --- subtitles
+	s.subtitles = true
+	ob.subtitle("Kite", "Hold on!", 1.0)
+	ob.subtitle("Kite", "Second line", 1.0)
+	_check(ob.subtitles.current_text == "Hold on!", "first subtitle shows")
+	ob.clear_subtitles()
+	_check(ob.subtitles.current_text == "", "subtitles can be cleared")
+
+	# --- reward choice + workshop
+	var sv := root.get_node("SaveSystem")
+	sv.save_path = "user://test_ui_save.json"
+	sv.reset()
+	var rc := RewardChoice.open(root, &"iron_paladin")
+	await _ticks(3)
+	_check(rc != null and paused, "reward screen opens and pauses")
+	_check(rc._buttons.size() == 2, "two reward cards")
+	rc._take(&"boss_updraft_leg")
+	await _ticks(2)
+	_check(sv.owns_part(&"boss_updraft_leg") and not paused, "reward saved, game resumes")
+	_check(RewardChoice.open(root, &"iron_paladin") == null, "choice is final")
+	var ws := Workshop.new()
+	root.add_child(ws)
+	await _ticks(3)
+	_check(ws.options_for(int(MechPartData.SlotType.L_LEG)).size() == 2, "workshop offers standard + owned boss part")
+	_check(ws.options_for(int(MechPartData.SlotType.HELM)).size() == 1, "workshop: only standard part for other slots")
+	ws._equip(int(MechPartData.SlotType.L_LEG), &"")
+	_check(not sv.data["equipped"].has(str(int(MechPartData.SlotType.L_LEG))), "unequip to standard part")
+	ws._equip(int(MechPartData.SlotType.L_LEG), &"boss_updraft_leg")
+	_check(sv.is_ability_active(&"updraft"), "equipping boss part activates ability")
+	ws._set_color("primary", Color("#C8463C"))
+	_check(sv.data["colors"]["primary"] == "#C8463C", "colour saved")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_ui_save.json"))
+
 	# --- HUD with a real mech
 	var floor_body := StaticBody3D.new()
 	var col := CollisionShape3D.new()

@@ -7,6 +7,7 @@ signal closed
 
 var _box: VBoxContainer
 var _first: Control
+var _controls: ControlsPanel
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -14,6 +15,13 @@ func _ready() -> void:
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 10)
 	add_child(_box)
+	_controls = ControlsPanel.new()
+	_controls.visible = false
+	_controls.closed.connect(func():
+		_controls.visible = false
+		_box.visible = true
+		_rebuild())
+	add_child(_controls)
 	_rebuild()
 
 func _settings() -> Node:
@@ -39,6 +47,15 @@ func _rebuild() -> void:
 	_row_check(Loc.t("SET_SUBTITLES"), s.subtitles, func(b: bool): s.set_option(&"subtitles", b))
 	_row_check(Loc.t("SET_FULLSCREEN"), s.fullscreen, func(b: bool): s.set_option(&"fullscreen", b))
 	_row_option(Loc.t("SET_QUALITY"), [Loc.t("QUALITY_LOW"), Loc.t("QUALITY_MEDIUM"), Loc.t("QUALITY_HIGH"), Loc.t("QUALITY_ULTRA")], s.quality, func(i: int): s.set_option(&"quality", i))
+	var ctrl := Button.new()
+	ctrl.text = Loc.t("MENU_CONTROLS")
+	UiInput.style_button(ctrl, 22)
+	ctrl.custom_minimum_size = Vector2(420, 44)
+	ctrl.pressed.connect(func():
+		_box.visible = false
+		_controls.visible = true
+		_controls.rebuild())
+	_box.add_child(ctrl)
 	var reset := Button.new()
 	reset.text = Loc.t("SET_RESET_TIPS")
 	UiInput.style_button(reset, 22)
@@ -92,6 +109,6 @@ func _row_option(text: String, items: Array, selected: int, cb: Callable) -> voi
 	_row(text, o)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
+	if visible and _box.visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
 		get_viewport().set_input_as_handled()
 		closed.emit()

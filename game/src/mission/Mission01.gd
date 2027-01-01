@@ -50,6 +50,7 @@ func _ready() -> void:
 	terrain.build()
 	_build_triggers()
 	_spawn_player()
+	MissionHud.attach(self)   # HUD, pause menu, goal banner (src/ui/MissionHud.gd)
 	var resume: StringName = SaveSystem.current_checkpoint(MISSION_ID)
 	match resume:
 		&"zone_b": _enter(Section.ZONE_B, true)

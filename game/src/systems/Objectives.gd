@@ -8,6 +8,8 @@ extends Node
 ##   Objectives.set_marker_node(boss)  /  set_marker_position(Vector3)   # on-screen waypoint
 ##   Objectives.clear_marker()
 ##   Objectives.toast("Checkpoint saved")             # short message under the goal
+##   Objectives.subtitle("Kite", "Hold on!")          # cutscene/voice subtitle, queued, any scene
+##   Objectives.clear_subtitles()                     # e.g. when a cutscene is skipped
 
 signal objective_changed
 signal marker_changed
@@ -22,6 +24,18 @@ var sector_number: int = 0
 var marker_node: Node3D
 var marker_pos: Vector3
 var marker_active: bool = false
+var subtitles: SubtitleLayer
+
+func _ready() -> void:
+	subtitles = SubtitleLayer.new()
+	subtitles.name = "Subtitles"
+	add_child(subtitles)
+
+func subtitle(speaker: String, text: String, duration: float = -1.0) -> void:
+	subtitles.say(speaker, text, duration)
+
+func clear_subtitles() -> void:
+	subtitles.clear()
 
 func set_sector(sector: String, number: int = 0) -> void:
 	sector_name = sector
