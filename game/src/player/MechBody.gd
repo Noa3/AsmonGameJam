@@ -31,6 +31,9 @@ var glide_drag: float = 1.0         ## higher = slower to change glide velocity
 var mass_kg: float = 1.0            ## relative weight; affects sink and landing
 var max_thrust: float = 100.0
 var can_glide: bool = true          ## Bastion blocks this while shield is up
+var speed_scale: float = 1.0        ## temporary speed factor (Bastion shield = 0.5)
+var action_locked: bool = false     ## true during recoveries (parry miss); combat ignores presses
+var breaks_shields: bool = false    ## Bastion heavy attacks strip enemy shields
 
 # ---- THRUST economy (per second) ----
 var cost_launch: float = 30.0
@@ -100,6 +103,10 @@ func _update_repair(delta: float) -> void:
 			parts.cancel_repair()
 	parts.tick(delta)
 
+## Subclasses (Falke hook) return true to take over velocity this tick.
+func _motion_override(_delta: float) -> bool:
+	return false
+
 func _read_input() -> void:
 	in_move = Input.get_vector(&"move_left", &"move_right", &"move_back", &"move_forward")
 	in_thrust = Input.is_action_pressed(&"thrust")
@@ -164,7 +171,9 @@ func _update_state() -> void:
 # ---------------------------------------------------------------- motion
 func _apply_motion(delta: float) -> void:
 	var wish := _wish_dir()
-	var sm: float = parts.speed_mult() if parts != null else 1.0
+	var sm: float = (parts.speed_mult() if parts != null else 1.0) * speed_scale
+	if _motion_override(delta):
+		return
 	var horiz := Vector3(velocity.x, 0.0, velocity.z)
 	match state:
 		State.GROUND:
