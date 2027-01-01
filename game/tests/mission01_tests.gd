@@ -37,6 +37,7 @@ func _run() -> void:
 	var alive := get_nodes_in_group(&"enemy")
 	_check(alive.size() > 0 and alive.size() <= 14, "wave 1 spawned and capped (%d)" % alive.size())
 	_check(alive.size() > 0 and alive[0].passive, "FTUE: enemies passive during first 90 s")
+	var aggro0: float = alive[0].aggro_range
 	_check(alive.size() > 0 and alive[0].nav_agent != null, "mobs use navigation")
 	var total_killed := 0
 	for i in 200:   # kill everything until the zone clears
@@ -59,6 +60,18 @@ func _run() -> void:
 		if m.section != Mission01.Section.ZONE_B:
 			break
 	_check(m.section == Mission01.Section.BOSS, "Zone B cleared -> BOSS (killed %d)" % total_killed)
+	# --- play area: no punishment, soft push, marker, enemies keep coming
+	_check(aggro0 >= 400.0, "mobs aggro from far away (%.0f)" % aggro0)
+	_check(root.get_node("Objectives").marker_active, "objective marker active in Zone A")
+	var hp0: float = float(m.player.ap)
+	m.player.global_position = Vector3(400, 60, -200)
+	m.player.velocity = Vector3(80, 0, 0)
+	await _ticks(60)
+	_check(m.bounds.warnings == 1, "leaving the area shows one warning")
+	_check(m.player.velocity.x < 80.0 and float(m.player.ap) >= hp0, "soft push back, no damage")
+	m.player.global_position = Vector3(0, -300, -200)
+	await _ticks(4)
+	_check(m.player.global_position.y > -50.0, "falling out of the world respawns without penalty")
 	m.player.parts.gel = 0
 	m._on_camp()
 	_check(m.player.parts.gel == m.player.parts.max_gel and ss.data["flags"].get("m1_camp_looted", false), "camp chest refills Aether Gel and is remembered")

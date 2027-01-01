@@ -4,6 +4,7 @@ extends RefCounted
 ## Keys are stable so the HUD task / translators can move them into a CSV later.
 
 const TEXTS := {
+	&"bounds_back": {"de": "Zurück ins Einsatzgebiet – die Mission geht hier weiter", "en": "Back to the mission area"},
 	&"obj_drop": {"de": "Spring ab und lande im Tal", "en": "Drop into the valley"},
 	&"obj_zone_a": {"de": "Räume das Tal: besiege die Feinde", "en": "Clear the valley: defeat the enemies"},
 	&"obj_traverse": {"de": "Gleite über den Fluss zu den Ruinen", "en": "Glide across the river to the ruins"},

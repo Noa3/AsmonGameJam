@@ -56,6 +56,7 @@ func _ready() -> void:
 	terrain.apply_realistic_materials()
 	_build_triggers()
 	_spawn_player()
+	_build_bounds()
 	MissionHud.attach(self)   # HUD, pause menu, goal banner (src/ui/MissionHud.gd)
 	var resume: StringName = SaveSystem.current_checkpoint(MISSION_ID)
 	# After the intro drop (GameFlow) the mech has already landed: start on the ground at
@@ -75,6 +76,33 @@ func _ready() -> void:
 				_enter(Section.DROP)
 
 # ------------------------------------------------------------ setup
+var bounds: PlayBounds
+
+func _build_bounds() -> void:
+	bounds = PlayBounds.new()
+	bounds.name = "PlayBounds"
+	bounds.rect = Rect2(-270, ValleyTerrain.BOSS_Z - 130.0, 540, 1000)
+	bounds.ceiling = 220.0
+	bounds.mission = self
+	bounds.player = player
+	bounds.active_fn = func() -> bool: return section != Section.DROP and section != Section.DONE
+	bounds.marker_fn = _marker_target
+	add_child(bounds)
+
+func _marker_target() -> Variant:
+	match section:
+		Section.ZONE_A, Section.ZONE_B:
+			var e: Node3D = PlayBounds.nearest_enemy(player.global_position, [spawner_a, spawner_b])
+			if e != null:
+				return e
+			return Vector3(0, 0, ValleyTerrain.ZONE_A_Z if section == Section.ZONE_A else ValleyTerrain.ZONE_B_Z)
+		Section.TRAVERSE: return Vector3(0, 0, ValleyTerrain.RIVER_Z - 45.0)
+		Section.BOSS:
+			if boss != null and is_instance_valid(boss):
+				return boss
+			return Vector3(0, 0, ValleyTerrain.BOSS_Z + 60.0)
+	return null
+
 func _spawn_player() -> void:
 	var cls: Script = Klinge
 	match str(SaveSystem.data.get("mech", "klinge")):
