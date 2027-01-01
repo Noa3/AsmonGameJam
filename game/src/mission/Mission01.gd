@@ -86,9 +86,9 @@ func _spawn_player() -> void:
 	player.global_position = LANDING_POINT + Vector3(0, DROP_HEIGHT, 0)
 
 func _build_triggers() -> void:
-	_checkpoint(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0).reached.connect(func(_i): _on_landed(0.0))
-	_checkpoint(&"zone_b", Vector3(0, 0, ValleyTerrain.RIVER_Z - 45.0), 40.0).reached.connect(func(_i): _on_crossed())
-	_checkpoint(&"boss", Vector3(0, 0, ValleyTerrain.BOSS_Z + 60.0), 30.0).reached.connect(func(_i): _on_boss_gate())
+	_checkpoint(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0, Vector3.ZERO, func(): return section == Section.DROP).reached.connect(func(_i): _on_landed(0.0))
+	_checkpoint(&"zone_b", Vector3(0, 0, ValleyTerrain.RIVER_Z - 45.0), 40.0, Vector3(ValleyTerrain.WIDTH, 80, 30), func(): return section == Section.TRAVERSE).reached.connect(func(_i): _on_crossed())
+	_checkpoint(&"boss", Vector3(0, 0, ValleyTerrain.BOSS_Z + 60.0), 30.0, Vector3(110, 60, 20), func(): return section == Section.BOSS).reached.connect(func(_i): _on_boss_gate())
 	var camp := MissionCheckpoint.new()   # reuse as plain trigger; does not save
 	camp.id = &"camp"
 	camp.radius = 8.0
@@ -104,11 +104,13 @@ func _build_triggers() -> void:
 	spawner_a.progress.connect(func(k, t): progress_changed.emit(k, t))
 	spawner_b.progress.connect(func(k, t): progress_changed.emit(k, t))
 
-func _checkpoint(id: StringName, pos: Vector3, radius: float) -> MissionCheckpoint:
+func _checkpoint(id: StringName, pos: Vector3, radius: float, box := Vector3.ZERO, cond := Callable()) -> MissionCheckpoint:
 	var cp := MissionCheckpoint.new()
 	cp.mission = MISSION_ID
 	cp.id = id
 	cp.radius = radius
+	cp.box_size = box
+	cp.condition = cond
 	cp.position = pos
 	cp.add_to_group(&"checkpoint")
 	add_child(cp)
