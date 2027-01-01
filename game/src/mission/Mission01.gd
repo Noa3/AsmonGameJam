@@ -27,6 +27,11 @@ const MISSION_ID := &"m1_valley"
 ## e.g. Vector3(0, DROP_HEIGHT, 0), and the DROP section ends on MechBody.landed.
 const LANDING_POINT := Vector3(0, 0, -20)
 const DROP_HEIGHT := 260.0
+## Same world for the intro drop (Noa: no new arena after the jump): DropSequence builds
+## ValleyTerrain at these coordinates, the airship hovers at DROP_SHIP_POS (above the valley, inside
+## the 420 m wide gorge, 90 m walls), the mech falls to LANDING_POINT and the mission carries on there.
+const DROP_SHIP_POS := Vector3(0, 430, 150)
+const LANDING_YAW := 0.0   # facing -Z, toward the castle on the far hill
 const ZONE_A_WAVES := [{"mobs": 8, "elites": 0}, {"mobs": 9, "elites": 3}, {"mobs": 10, "elites": 4}]
 const ZONE_B_WAVES := [{"mobs": 12, "elites": 2}, {"mobs": 12, "elites": 4}, {"mobs": 14, "elites": 6}]
 const FTUE_PASSIVE_SECONDS := 90.0   # GDD 9: first 90 s enemies do not attack
@@ -51,6 +56,7 @@ func _ready() -> void:
 	terrain.apply_realistic_materials()
 	_build_triggers()
 	_spawn_player()
+	_build_bounds()
 	MissionHud.attach(self)   # HUD, pause menu, goal banner (src/ui/MissionHud.gd)
 	var resume: StringName = SaveSystem.current_checkpoint(MISSION_ID)
 	# After the intro drop (GameFlow) the mech has already landed: start on the ground at
@@ -61,13 +67,42 @@ func _ready() -> void:
 		&"boss": _enter(Section.BOSS, true)
 		_:
 			if handoff.get("from_drop", false):
-				player.global_position = LANDING_POINT + Vector3(0, 0.3, 0)
+				# same world as the intro drop: continue exactly where the mech landed
+				player.global_position = handoff.get("pos", LANDING_POINT + Vector3(0, 0.3, 0))
 				player.velocity = Vector3.ZERO
+				camera.yaw = float(handoff.get("cam_yaw", LANDING_YAW))
 				_enter(Section.ZONE_A)
 			else:
 				_enter(Section.DROP)
 
 # ------------------------------------------------------------ setup
+var bounds: PlayBounds
+
+func _build_bounds() -> void:
+	bounds = PlayBounds.new()
+	bounds.name = "PlayBounds"
+	bounds.rect = Rect2(-270, ValleyTerrain.BOSS_Z - 130.0, 540, 1000)
+	bounds.ceiling = 220.0
+	bounds.mission = self
+	bounds.player = player
+	bounds.active_fn = func() -> bool: return section != Section.DROP and section != Section.DONE
+	bounds.marker_fn = _marker_target
+	add_child(bounds)
+
+func _marker_target() -> Variant:
+	match section:
+		Section.ZONE_A, Section.ZONE_B:
+			var e: Node3D = PlayBounds.nearest_enemy(player.global_position, [spawner_a, spawner_b])
+			if e != null:
+				return e
+			return Vector3(0, 0, ValleyTerrain.ZONE_A_Z if section == Section.ZONE_A else ValleyTerrain.ZONE_B_Z)
+		Section.TRAVERSE: return Vector3(0, 0, ValleyTerrain.RIVER_Z - 45.0)
+		Section.BOSS:
+			if boss != null and is_instance_valid(boss):
+				return boss
+			return Vector3(0, 0, ValleyTerrain.BOSS_Z + 60.0)
+	return null
+
 func _spawn_player() -> void:
 	var cls: Script = Klinge
 	match str(SaveSystem.data.get("mech", "klinge")):

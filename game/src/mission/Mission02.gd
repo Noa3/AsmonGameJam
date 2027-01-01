@@ -42,11 +42,36 @@ func _ready() -> void:
 		a.body_exited.connect(func(b): if b.is_in_group(&"player"): _in_slag = maxi(0, _in_slag - 1))
 	_spawn_player()
 	_build_triggers()
+	_build_bounds()
 	var resume: StringName = SaveSystem.current_checkpoint(MISSION_ID)
 	match resume:
 		&"hall": _enter(Section.HALL, true)
 		&"boss": _enter(Section.BOSS, true)
 		_: _enter(Section.DROP)
+
+var bounds: PlayBounds
+
+func _build_bounds() -> void:
+	bounds = PlayBounds.new()
+	bounds.name = "PlayBounds"
+	bounds.rect = Rect2(-230, FoundryTerrain.BOSS_Z - 130.0, 460, 1000)
+	bounds.ceiling = 220.0
+	bounds.mission = self
+	bounds.player = player
+	bounds.active_fn = func() -> bool: return section != Section.DROP and section != Section.DONE
+	bounds.marker_fn = _marker_target
+	add_child(bounds)
+
+func _marker_target() -> Variant:
+	match section:
+		Section.YARD, Section.HALL:
+			var e: Node3D = PlayBounds.nearest_enemy(player.global_position, [spawner_yard, spawner_hall])
+			if e != null:
+				return e
+			return Vector3(0, 0, FoundryTerrain.YARD_Z if section == Section.YARD else FoundryTerrain.HALL_Z)
+		Section.CRANES: return Vector3(0, 0, FoundryTerrain.CRANES_Z - 90.0)
+		Section.BOSS: return Vector3(0, 0, FoundryTerrain.BOSS_Z + 70.0)
+	return null
 
 func _on_slag_entered(b: Node3D) -> void:
 	if b.is_in_group(&"player"):
