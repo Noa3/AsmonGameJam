@@ -22,7 +22,8 @@ No image files are shipped for machines. Each vertex carries its surface, and on
 
 The tiling textures come from Material Maker graphs (`game/assets/textures/recipes/*.ptex`, a few KB
 each, written by `tools/textures/build_recipes.py`). `SurfaceLibrary` lets the `noa_textures` add-on
-render them on the player's GPU at the first start and keeps them in `user://`.
+render them on the player's GPU at the first start and keeps them in `user://`. After changing recipes or
+the add-on run `tools/check_export.sh`: it proves that the textures also appear in an exported game.
 
 ## Look (Noa, 2027-01-01)
 

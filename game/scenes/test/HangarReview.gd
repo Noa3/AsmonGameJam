@@ -72,7 +72,7 @@ func _ready() -> void:
 			stand.find_child("clamp_r").rotation.y = -deg_to_rad(float(opt["clamps"]))
 		if opt.has("bridge"):
 			stand.find_child("bridge").rotation.y = deg_to_rad(float(opt["bridge"]))
-		if c in mechs:
+		if c in mechs and ResourceLoader.exists("res://assets/parts/%s/%s_skeleton.glb" % [c, c]):
 			var m := build_mech(c, "default")
 			m.position = CRADLES[c]
 			m.rotation.y = PI / 2.0

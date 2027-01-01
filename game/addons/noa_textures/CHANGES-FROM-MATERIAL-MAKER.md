@@ -63,3 +63,5 @@ Original code (MIT, like the package), not taken from Material Maker:
 - Export: the pictures read by Texture Input nodes are shipped as they are and counted in the size line.
   The export plugin now also adds the node files of graphs that carry their recipe inside the resource
   (these were missing before).
+- Export (AEGIS copy, not yet in the package): `.tres` graphs are found by their first line, `io_types.mmt` and
+  `glsl_defs.tmpl` are always shipped, and node files named in `includes` are followed.

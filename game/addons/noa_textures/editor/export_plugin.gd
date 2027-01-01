@@ -7,6 +7,9 @@ extends EditorExportPlugin
 ## The examples, the editor scripts and all other nodes stay out of the export.
 
 const ROOT : String = "res://addons/noa_textures/"
+## Read with FileAccess at run time, so the exporter does not know them. Without io_types.mmt the nodes
+## have no output types; without glsl_defs.tmpl the material shader does not compile.
+const ALWAYS : Array[String] = ["nodes/io_types.mmt", "nodes/glsl_defs.tmpl"]
 
 var _files_to_add : Dictionary = {}   # path -> true
 var _removed_bytes : int = 0
@@ -31,6 +34,9 @@ func _export_begin(features : PackedStringArray, is_debug : bool, path : String,
 		node_types[node_type] = true
 	for node_type in node_types.keys():
 		_files_to_add[ROOT + "nodes/" + node_type + ".mmg"] = true
+	if not recipes.is_empty() or not _inline_graphs.is_empty():
+		for always in ALWAYS:
+			add_file(ROOT + always, FileAccess.get_file_as_bytes(ROOT + always), false)
 	# Pictures that Texture Input nodes read: shipped as they are (the generator reads the source file).
 	var pictures : Dictionary = {}
 	for recipe in recipes:
@@ -65,7 +71,7 @@ func _collect_graphs(directory : EditorFileSystemDirectory, recipes : Array[Stri
 	for i in directory.get_subdir_count():
 		_collect_graphs(directory.get_subdir(i), recipes)
 	for i in directory.get_file_count():
-		if directory.get_file_script_class_name(i) != "TextureGraph":
+		if not _is_graph(directory, i):
 			continue
 		var graph : TextureGraph = load(directory.get_file_path(i)) as TextureGraph
 		if graph == null:
@@ -78,6 +84,19 @@ func _collect_graphs(directory : EditorFileSystemDirectory, recipes : Array[Stri
 			_collect_node_types(graph.recipe_text, _inline_types)
 			_inline_graphs.push_back(graph)
 
+## The file system dock knows the script class of scripts only, not of .tres files, so read their first line.
+func _is_graph(directory : EditorFileSystemDirectory, i : int) -> bool:
+	if directory.get_file_script_class_name(i) == "TextureGraph":
+		return true
+	var file_path : String = directory.get_file_path(i)
+	match file_path.get_extension():
+		"tres":
+			var file : FileAccess = FileAccess.open(file_path, FileAccess.READ)
+			return file != null and file.get_line().contains('script_class="TextureGraph"')
+		"res":
+			return not file_path.begins_with(ROOT) and load(file_path) is TextureGraph
+	return false
+
 var _inline_types : Dictionary = {}
 var _inline_graphs : Array[TextureGraph] = []
 
@@ -86,14 +105,21 @@ func _collect_node_types(text : String, found : Dictionary) -> void:
 	if parsed != null:
 		_walk(parsed, found)
 
+func _add_node_type(node_type : Variant, found : Dictionary) -> void:
+	if not node_type is String or found.has(node_type):
+		return
+	var node_file : String = ROOT + "nodes/" + node_type + ".mmg"
+	if FileAccess.file_exists(node_file):
+		found[node_type] = true
+		_walk(JSON.parse_string(FileAccess.get_file_as_string(node_file)), found)
+
 func _walk(value : Variant, found : Dictionary) -> void:
 	if value is Dictionary:
-		var node_type = value.get("type")
-		if node_type is String and not found.has(node_type):
-			var node_file : String = ROOT + "nodes/" + node_type + ".mmg"
-			if FileAccess.file_exists(node_file):
-				found[node_type] = true
-				_walk(JSON.parse_string(FileAccess.get_file_as_string(node_file)), found)
+		_add_node_type(value.get("type"), found)
+		var includes = value.get("includes")   # functions borrowed from other nodes, e.g. bricks_uneven3 from bricks2
+		if includes is Array:
+			for node_type in includes:
+				_add_node_type(node_type, found)
 		for k in value.keys():
 			_walk(value[k], found)
 	elif value is Array:

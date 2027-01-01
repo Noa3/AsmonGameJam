@@ -7,14 +7,14 @@ baked from Material Maker recipes of the `noa_textures` package
 Re-bake (needs a GPU and a display): copy the package project to a scratch folder, put `bake.gd` and a scene
 with a Node using it next to `project.godot`, run `godot --path . res://bake.tscn`. Adjust `OUT` in `bake.gd`.
 
-## Why baked and not generated at run time (export test, Linux, 2027-01-01)
-In the editor the runtime generator works (0.7 s for one 512² material on an RTX 3080). In a Linux export of
-this project it failed, in three steps:
-1. `export_plugin.gd` finds graphs with `get_file_script_class_name() == "TextureGraph"`; that is empty for
-   `.tres` files in this GodotN build, so 0 recipes were shipped.
-2. After fixing 1: `nodes/glsl_defs.tmpl` is skipped by `_export_file` (everything in `nodes/`), so the shader
-   fails with "Expected constant, function, uniform or varying".
-3. After fixing 2: `compute_shader.gd:73` still fails with "Invalid access to property or key 'rgba' on a
-   base object of type 'Dictionary'" (a node's output values are empty in the export, probably minifier or a
-   missing dependency). Not investigated further.
-Until the package export works, games should ship baked files and leave the plug-in out.
+## Run-time generation in an export (fixed 2027-01-01)
+The first export test of this project shipped no recipes. Three gaps in `editor/export_plugin.gd` of the add-on
+caused it, all fixed in our copy:
+1. Graphs were searched with `get_file_script_class_name()`, which is empty for `.tres` files in this GodotN build.
+   The plug-in now reads the first line of the file.
+2. `nodes/io_types.mmt` and `nodes/glsl_defs.tmpl` were left out. Without the first, nodes have no output types
+   ("Invalid access to property or key 'rgba'"); without the second, the material shader does not compile.
+3. Nodes that borrow functions through `includes` (`bricks_uneven3` from `bricks2`) came without them.
+
+`tools/check_export.sh` exports the project as a pack, runs only the pack with an empty user folder and fails when
+a texture is missing. Run it after changing recipes or the add-on. Baked files still work and need no first start.
