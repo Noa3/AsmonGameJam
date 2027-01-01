@@ -1,0 +1,829 @@
+[
+ {
+  "file": "game/assets/models/enemies/aether_core_boss.glb",
+  "bytes": 12860964,
+  "tris": 80738,
+  "verts": 146592,
+  "surfaces": 24,
+  "images": 0,
+  "bones": [
+   "beam_1",
+   "beam_2",
+   "beam_3",
+   "beam_4",
+   "claw_1_a",
+   "claw_1_b",
+   "claw_1_c",
+   "claw_1_tip",
+   "claw_2_a",
+   "claw_2_b",
+   "claw_2_c",
+   "claw_2_tip",
+   "claw_3_a",
+   "claw_3_b",
+   "claw_3_c",
+   "claw_3_tip",
+   "claw_4_a",
+   "claw_4_b",
+   "claw_4_c",
+   "claw_4_tip",
+   "claw_5_a",
+   "claw_5_b",
+   "claw_5_c",
+   "claw_5_tip",
+   "claw_6_a",
+   "claw_6_b",
+   "claw_6_c",
+   "claw_6_tip",
+   "crystal",
+   "ram_1_1a",
+   "ram_1_1b",
+   "ram_1_2a",
+   "ram_1_2b",
+   "ram_2_1a",
+   "ram_2_1b",
+   "ram_2_2a",
+   "ram_2_2b",
+   "ram_3_1a",
+   "ram_3_1b",
+   "ram_3_2a",
+   "ram_3_2b",
+   "ram_4_1a",
+   "ram_4_1b",
+   "ram_4_2a",
+   "ram_4_2b",
+   "ram_5_1a",
+   "ram_5_1b",
+   "ram_5_2a",
+   "ram_5_2b",
+   "ram_6_1a",
+   "ram_6_1b",
+   "ram_6_2a",
+   "ram_6_2b",
+   "ring_turn",
+   "root",
+   "shard_01",
+   "shard_02",
+   "shard_03",
+   "shard_04",
+   "shard_05",
+   "shard_06",
+   "shard_07",
+   "shard_08",
+   "shard_09",
+   "shard_10",
+   "shard_11",
+   "shard_12",
+   "shard_13",
+   "shard_14",
+   "shard_15",
+   "shard_16",
+   "shard_17",
+   "shard_18",
+   "shard_19",
+   "shard_20",
+   "shard_21",
+   "shard_22",
+   "shard_23",
+   "shard_24",
+   "vent_1",
+   "vent_2",
+   "vent_3",
+   "vent_4"
+  ],
+  "size": [
+   7.411,
+   9.062,
+   6.925
+  ],
+  "min": [
+   -3.706,
+   -0.077,
+   -3.455
+  ],
+  "max": [
+   3.706,
+   8.984,
+   3.47
+  ],
+  "used_bones": [
+   "claw_1_a",
+   "claw_1_b",
+   "claw_1_c",
+   "claw_2_a",
+   "claw_2_b",
+   "claw_2_c",
+   "claw_3_a",
+   "claw_3_b",
+   "claw_3_c",
+   "claw_4_a",
+   "claw_4_b",
+   "claw_4_c",
+   "claw_5_a",
+   "claw_5_b",
+   "claw_5_c",
+   "claw_6_a",
+   "claw_6_b",
+   "claw_6_c",
+   "crystal",
+   "ram_1_1a",
+   "ram_1_1b",
+   "ram_1_2a",
+   "ram_1_2b",
+   "ram_2_1a",
+   "ram_2_1b",
+   "ram_2_2a",
+   "ram_2_2b",
+   "ram_3_1a",
+   "ram_3_1b",
+   "ram_3_2a",
+   "ram_3_2b",
+   "ram_4_1a",
+   "ram_4_1b",
+   "ram_4_2a",
+   "ram_4_2b",
+   "ram_5_1a",
+   "ram_5_1b",
+   "ram_5_2a",
+   "ram_5_2b",
+   "ram_6_1a",
+   "ram_6_1b",
+   "ram_6_2a",
+   "ram_6_2b",
+   "ring_turn",
+   "root"
+  ],
+  "budget": 50000,
+  "parts": {
+   "core": 1508,
+   "cradle": 2376,
+   "drum": 15007,
+   "anchors": 5772,
+   "ring": 5016,
+   "claw_1": 4272,
+   "claw_2": 3918,
+   "claw_3": 3927,
+   "claw_4": 3924,
+   "claw_5": 3930,
+   "claw_6": 5071,
+   "claw_1_broken": 1225,
+   "claw_2_broken": 2580,
+   "claw_3_broken": 1190,
+   "claw_4_broken": 2698,
+   "claw_5_broken": 1500,
+   "claw_6_broken": 2741,
+   "drum_broken": 14083
+  },
+  "flags": [
+   "54721 tris over the budget of 50000"
+  ]
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_01.glb",
+  "bytes": 32144,
+  "tris": 370,
+  "verts": 439,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.44,
+   1.504,
+   1.726
+  ],
+  "min": [
+   -0.727,
+   -0.832,
+   -0.854
+  ],
+  "max": [
+   0.712,
+   0.672,
+   0.871
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_02.glb",
+  "bytes": 48908,
+  "tris": 572,
+  "verts": 682,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.866,
+   1.574,
+   1.496
+  ],
+  "min": [
+   -0.893,
+   -0.897,
+   -0.661
+  ],
+  "max": [
+   0.973,
+   0.677,
+   0.835
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_03.glb",
+  "bytes": 42596,
+  "tris": 512,
+  "verts": 589,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.848,
+   1.681,
+   1.44
+  ],
+  "min": [
+   -1.001,
+   -0.694,
+   -0.627
+  ],
+  "max": [
+   0.847,
+   0.986,
+   0.813
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_04.glb",
+  "bytes": 28636,
+  "tris": 372,
+  "verts": 384,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.828,
+   1.451,
+   1.728
+  ],
+  "min": [
+   -0.946,
+   -0.646,
+   -0.916
+  ],
+  "max": [
+   0.881,
+   0.806,
+   0.812
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_05.glb",
+  "bytes": 43244,
+  "tris": 524,
+  "verts": 598,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.497,
+   1.823,
+   1.666
+  ],
+  "min": [
+   -0.804,
+   -0.897,
+   -0.99
+  ],
+  "max": [
+   0.694,
+   0.925,
+   0.675
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_06.glb",
+  "bytes": 37280,
+  "tris": 458,
+  "verts": 511,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.64,
+   1.43,
+   1.761
+  ],
+  "min": [
+   -0.743,
+   -0.782,
+   -0.917
+  ],
+  "max": [
+   0.897,
+   0.648,
+   0.844
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_07.glb",
+  "bytes": 38124,
+  "tris": 428,
+  "verts": 527,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.765,
+   1.682,
+   1.456
+  ],
+  "min": [
+   -0.846,
+   -0.787,
+   -0.638
+  ],
+  "max": [
+   0.92,
+   0.895,
+   0.819
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_08.glb",
+  "bytes": 37132,
+  "tris": 444,
+  "verts": 510,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.789,
+   1.338,
+   1.752
+  ],
+  "min": [
+   -0.879,
+   -0.753,
+   -0.855
+  ],
+  "max": [
+   0.91,
+   0.585,
+   0.897
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_09.glb",
+  "bytes": 37736,
+  "tris": 470,
+  "verts": 517,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.444,
+   1.376,
+   1.467
+  ],
+  "min": [
+   -0.736,
+   -0.835,
+   -0.634
+  ],
+  "max": [
+   0.708,
+   0.542,
+   0.832
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_10.glb",
+  "bytes": 29508,
+  "tris": 400,
+  "verts": 395,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.258,
+   1.59,
+   1.926
+  ],
+  "min": [
+   -0.58,
+   -0.828,
+   -0.898
+  ],
+  "max": [
+   0.678,
+   0.762,
+   1.028
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_11.glb",
+  "bytes": 44564,
+  "tris": 520,
+  "verts": 619,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.068,
+   1.774,
+   1.333
+  ],
+  "min": [
+   -0.557,
+   -0.898,
+   -0.705
+  ],
+  "max": [
+   0.512,
+   0.875,
+   0.627
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_12.glb",
+  "bytes": 30972,
+  "tris": 388,
+  "verts": 419,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.723,
+   1.446,
+   1.428
+  ],
+  "min": [
+   -0.761,
+   -0.734,
+   -0.767
+  ],
+  "max": [
+   0.963,
+   0.713,
+   0.661
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_13.glb",
+  "bytes": 75736,
+  "tris": 818,
+  "verts": 1078,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.717,
+   2.013,
+   1.843
+  ],
+  "min": [
+   -0.916,
+   -1.011,
+   -1.014
+  ],
+  "max": [
+   0.801,
+   1.002,
+   0.829
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_14.glb",
+  "bytes": 28460,
+  "tris": 364,
+  "verts": 382,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.306,
+   1.807,
+   1.37
+  ],
+  "min": [
+   -0.679,
+   -0.664,
+   -0.718
+  ],
+  "max": [
+   0.627,
+   1.143,
+   0.652
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_15.glb",
+  "bytes": 39124,
+  "tris": 456,
+  "verts": 540,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.366,
+   1.623,
+   1.482
+  ],
+  "min": [
+   -0.696,
+   -0.731,
+   -0.703
+  ],
+  "max": [
+   0.67,
+   0.892,
+   0.779
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_16.glb",
+  "bytes": 48200,
+  "tris": 550,
+  "verts": 673,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.681,
+   1.734,
+   1.715
+  ],
+  "min": [
+   -0.63,
+   -0.903,
+   -0.839
+  ],
+  "max": [
+   1.05,
+   0.831,
+   0.877
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_17.glb",
+  "bytes": 25848,
+  "tris": 334,
+  "verts": 344,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.388,
+   1.66,
+   1.316
+  ],
+  "min": [
+   -0.807,
+   -0.751,
+   -0.735
+  ],
+  "max": [
+   0.581,
+   0.908,
+   0.581
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_18.glb",
+  "bytes": 21748,
+  "tris": 280,
+  "verts": 285,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.426,
+   0.998,
+   1.662
+  ],
+  "min": [
+   -0.628,
+   -0.46,
+   -0.901
+  ],
+  "max": [
+   0.799,
+   0.538,
+   0.761
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_19.glb",
+  "bytes": 20112,
+  "tris": 242,
+  "verts": 263,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.379,
+   0.89,
+   1.273
+  ],
+  "min": [
+   -0.685,
+   -0.517,
+   -0.698
+  ],
+  "max": [
+   0.694,
+   0.373,
+   0.575
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_20.glb",
+  "bytes": 32132,
+  "tris": 368,
+  "verts": 439,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.411,
+   1.555,
+   1.037
+  ],
+  "min": [
+   -0.72,
+   -0.48,
+   -0.526
+  ],
+  "max": [
+   0.691,
+   1.075,
+   0.511
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_21.glb",
+  "bytes": 30844,
+  "tris": 324,
+  "verts": 423,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.807,
+   1.048,
+   1.329
+  ],
+  "min": [
+   -0.461,
+   -0.341,
+   -0.539
+  ],
+  "max": [
+   0.346,
+   0.707,
+   0.79
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_22.glb",
+  "bytes": 16536,
+  "tris": 190,
+  "verts": 212,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.13,
+   0.956,
+   1.13
+  ],
+  "min": [
+   -0.568,
+   -0.469,
+   -0.677
+  ],
+  "max": [
+   0.562,
+   0.487,
+   0.454
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_23.glb",
+  "bytes": 24596,
+  "tris": 264,
+  "verts": 331,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.562,
+   1.154,
+   1.004
+  ],
+  "min": [
+   -0.295,
+   -0.59,
+   -0.435
+  ],
+  "max": [
+   0.267,
+   0.564,
+   0.569
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/core_shard_24.glb",
+  "bytes": 25212,
+  "tris": 282,
+  "verts": 339,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.344,
+   1.312,
+   1.163
+  ],
+  "min": [
+   -0.621,
+   -0.598,
+   -0.716
+  ],
+  "max": [
+   0.722,
+   0.714,
+   0.446
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "flags": []
+ }
+]

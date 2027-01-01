@@ -19,6 +19,8 @@ const DETAIL_MATERIALS: Array[String] = [
 	"res://assets/materials/mech_part.tres",   # player mechs: recolourable
 	"res://assets/materials/machine.tres",     # enemies, airship, items: fixed colours
 	"res://assets/materials/hulk.tres",        # wrecks of player mechs: fixed colours, full wear
+	"res://assets/materials/creature.tres",    # creatures: skin, flesh, teeth (creature_part.gdshader)
+	"res://assets/materials/creature_fur.tres",
 	"res://assets/materials/toon_cloth.tres",  # characters (toon_part.gdshader, same parameters)
 	"res://assets/materials/toon_leather.tres",
 	"res://assets/materials/toon_metal.tres",

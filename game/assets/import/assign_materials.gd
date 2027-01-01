@@ -14,6 +14,9 @@ const MATERIALS := {
 	"repair_gel": "res://assets/materials/repair_gel.tres",
 	"repair_gel_empty": "res://assets/materials/repair_gel_empty.tres",
 	"repair_gel_tank": "res://assets/materials/repair_gel_tank.tres",
+	"creature": "res://assets/materials/creature.tres",
+	"creature_fur": "res://assets/materials/creature_fur.tres",
+	"aether_core": "res://assets/materials/aether_core.tres",
 	"toon_skin": "res://assets/materials/toon_skin.tres",
 	"toon_hair": "res://assets/materials/toon_hair.tres",
 	"toon_cloth": "res://assets/materials/toon_cloth.tres",
@@ -32,6 +35,9 @@ const MATERIALS := {
 func _post_import(scene: Node) -> Object:
 	for mi: Node in scene.find_children("*", "", true, false) + [scene]:
 		if mi is MeshInstance3D and mi.mesh != null:
+			if String(mi.name).ends_with("_shells"):   # layers of short fur: the skin below casts the shadow
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.visibility_range_end = 70.0
 			for i in mi.mesh.get_surface_count():
 				var m: Material = mi.mesh.surface_get_material(i)
 				var key := "" if m == null else m.resource_name.get_slice(".", 0)

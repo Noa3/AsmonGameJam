@@ -102,6 +102,29 @@ func _run() -> void:
 	p._on_phase_enter(2)
 	_check(not (p._parts["shield_1_part"] as MeshInstance3D).visible and (p._parts["torso_broken"] as MeshInstance3D).visible, "Paladin phase 2: shield gone, torn armour shown")
 	p.queue_free()
+	# Aether core: real model, chained drum, claws break with the armour points, 24 shards
+	var k := AetherCore.new()
+	k.auto_start = false
+	k.offer_reward = false
+	k.mark_seen = false
+	k.honor_save = false
+	k.cinematic_scale = 0.05
+	root.add_child(k)
+	await _ticks(3)
+	_check(k.rig != null and k.model_skeleton != null, "Aether core uses its real model")
+	if k.rig != null:
+		var yaw := k._visual.global_rotation.y
+		k._set_state(BossBase.State.CHASE)
+		k._cooldown = 99.0
+		k.ap = int(k.max_ap * 0.5)   # AetherCoreRig.break_at: 0.85, 0.70, 0.55
+		await _ticks(30)
+		_check(absf(angle_difference(k._visual.global_rotation.y, yaw)) < 0.001, "the drum of the core does not turn")
+		_check(k.rig.broken.count(true) == 3, "three claws are torn off at half armour (%d)" % k.rig.broken.count(true))
+		var shards := k.rig.burst()
+		_check(shards.size() == 24, "the crystal bursts into 24 shards")
+		for s in shards:
+			s.free()
+	k.queue_free()
 	# regular enemies: near and far mesh on one skeleton, individual look
 	for elite: bool in [false, true]:
 		for i in (1 if elite else 4):

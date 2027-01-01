@@ -142,6 +142,13 @@ large empty facets, no cloth or leather, stiff symmetrical figures, empty courty
   machinery.** This overrules the war gear in the older concept pictures of `CRT-A` and `CRT-B`.
 - They may be larger and wilder than real animals, but the anatomy must work: joints, weight, where muscles start and end.
 - A wounded state is flesh as well: torn hide with dark wet red below, never sparks or steel.
+- Kit: `blender/creatures/sculpt.py` (muscles as a distance field), `flesh.py` (skin, wounds, locks, shells, teeth),
+  shaders `creature_part` / `creature_fur` with the shared `creature_common.gdshaderinc`, materials `creature`, `creature_fur`.
+  Best example: `sabrecat.py` with its anatomy in `sabrecat_body.py` (run that file alone for grey pictures in 4 s).
+- In the engine: `set_instance_shader_parameter("wound", 0..1)` on **every** mesh of the creature, `tell_color` lights the eyes.
+  `<name>_shells` is short fur (9 layers, about 0.6 ms at 1080p on an RTX 3080) and may be hidden. Review: `wound=0..1`.
+- Far version `sabre_cat_lod1.glb` has the same bones, so one animation drives both. Checked poses: `POSES` in `sabrecat.py`.
+- `CREATURE_CACHE=<folder>` keeps the remeshed skin; a change of fur, teeth or wounds then builds in 10 s.
 
 ## Files
 
@@ -184,6 +191,15 @@ module over. `loft()` turns bodies with two caps outwards by itself (`inward=Tru
 A part must not have the name of a bone: Godot keeps node names unique and would call the bone `head_2`, so
 shared animations miss it. `extra={"part_suffix": "_part"}` exports such a part as `head_part` (`tell=head` still works).
 Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fracture faces come out black.
+
+### Aether core (`blender/enemies/aethercore.py`, crystal and shards in `aethercrystal.py`)
+
+- Only `AetherCoreRig.gd` moves it: `drive(boss, delta)` poses claws, rams, ring, crystal, cracks and torn off claws, `explode(boss)` bursts it. The drum never turns.
+- `aether_core.gdshader` is opaque and draws the inside along the refracted view ray. `CUSTOM0.xyz` is the place in crystal space, so it only works on meshes that went through
+  `aethercrystal.finish()`. `charge` and `dying` are per instance. The cracks of `dying` run along the walls of the 24 shards: both read `aether_core_data.gdshaderinc`, written by the build.
+- Both surfaces share a mesh: `tell_color` must have the same `instance_index` as in `mech_part.gdshader`. Whoever adds an instance uniform there BEFORE `tell_color` has to raise the three indices here.
+- Shards: origin in the centre, offset = bone `shard_<nn>` under `crystal`. Look at all states with
+  `tools/review.sh files=res://assets/models/enemies/aether_core_boss.glb core=open:charge:dying:rise:crystal:ring:spread:claw broken=claw_1,drum`, in place with `core=` in FortressReview.
 
 ## Iron soldiers (`blender/enemies/soldiers.py`)
 

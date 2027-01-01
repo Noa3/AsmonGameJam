@@ -2,6 +2,9 @@ class_name AetherCore
 extends BossBase
 ## Final target of Mission 3: the airship's Æther core. Stationary and big, it pulses energy.
 ## One short phase: no chase, three readable patterns, a huge finale when it breaks.
+## AetherCoreRig moves and breaks the real model; the boxes below are only the fallback without it.
+
+var rig: AetherCoreRig
 
 func _init() -> void:
 	boss_id = &"aether_core"
@@ -30,6 +33,9 @@ func _attack_defs(_p: int) -> Array[Dictionary]:
 	]
 
 func _build_visuals() -> void:
+	if _load_model(AetherCoreRig.MODEL, 1.0, AetherCoreRig.LIMB_PARTS, {}):
+		rig = AetherCoreRig.new(model)
+		return
 	var metal := Color(0.3, 0.32, 0.4)
 	var h := height_m
 	_add_box(_visual, Vector3(5.0, 1.0, 5.0), Vector3(0, 0.5, 0), metal)
@@ -44,4 +50,13 @@ func _build_visuals() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	_visual.rotation.y += delta * 0.4
+	if rig != null:
+		rig.drive(self, delta)   # the drum is chained to the floor, only crystal and ring turn
+	else:
+		_visual.rotation.y += delta * 0.4
+
+func _explode() -> void:
+	if rig != null:
+		rig.explode(self)        # shards fly, the burnt out drum stays
+	else:
+		super()

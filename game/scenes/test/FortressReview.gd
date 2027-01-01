@@ -7,6 +7,7 @@ extends Node3D
 ##   views=arrival,deck,bridge,docks,under,courtyard,finale,far   (or shots=name:px;py;pz:tx;ty;tz[:fov],...)
 ##   size=1920x1080  mechs=0  flash=0..1  strike=1  cell=0|1|2 (where the lightning sits)  clouds=0  sky=flat  dump=1  bank=1 (cloud_wall behind the finale)  gaps=1 (magenta background, no clouds)  rust=0..1
 ##   arena=1  puts the duel court (ArenaReview.gd) on the finale platform
+##   core=open:charge:dying:..  puts the Aether core there (AetherCoreRig.review), broken=claw_1,.. shows stumps
 ##   bench=view (or a shot as in shots=) frames=200 (measures GPU/CPU frame time of one view with viewport timers)
 
 const VIEWS := {
@@ -53,6 +54,8 @@ func _ready() -> void:
 	_mechs()
 	if opt.get("arena", "0") == "1":
 		_arena()
+	if opt.has("core"):
+		_core()
 	if opt.has("out"):
 		await _shoot()
 
@@ -162,6 +165,24 @@ func _arena() -> void:
 	for n: Node in box.get_children():
 		n.reparent(seat, false)
 	box.queue_free()
+	tool.free()
+
+
+## The last target of the game in its place, a Klinge in front of it for scale.
+func _core() -> void:
+	var tool: Node3D = load("res://scenes/test/ModelReview.gd").new()
+	tool.material = load("res://assets/materials/mech_part.tres")
+	var core: Node3D = load("res://assets/models/enemies/aether_core_boss.glb").instantiate()
+	var mech: Node3D = tool.build_mech("klinge", "default")
+	for row: Array in [[core, Vector3(0, 8.0, -800.0), 0.0], [mech, Vector3(8.5, 8.0, -786.5), 212.0]]:
+		add_child(row[0])
+		row[0].position = row[1]
+		row[0].rotation_degrees.y = row[2]
+	var gone := str(opt.get("broken", "")).split(",", false)
+	for mi: MeshInstance3D in core.find_children("*", "MeshInstance3D", true, false):
+		var part := String(mi.name).trim_suffix("_broken")
+		mi.visible = String(mi.name).ends_with("_broken") == (part in gone)
+	load("res://src/enemies/AetherCoreRig.gd").review(core, str(opt["core"]))
 	tool.free()
 
 

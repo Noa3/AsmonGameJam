@@ -8,6 +8,7 @@ extends Node3D
 ## files= also takes tell=part,part (warning glow of single body parts) and broken=part,part (damaged version).
 ## files= also takes attach=socket:res://weapon.glb (on the first model), pose= and turns=bone:x;y;z,... to test the bending of a skinned model.
 ## files= also takes gel=0..1 (gel fill of the repair cartridge).
+## files= also takes core=open:charge:dying:rise:crystal:ring:spread:claw for the Aether core (AetherCoreRig.review).
 ## mech= also takes trophies=1 (all six boss trophies on trophy_mount_<slot>), trophy=slot:tro_name,...,
 ##          shader=/abs/x.gdshader (tries another version of the player shader), bench=frames (GPU time of the picture)
 ##          and trophyfit=1 (prints intersections with the other parts and how deep the piece sits in its pad).
@@ -86,6 +87,8 @@ func _ready() -> void:
 			stage.add_child(n)
 			_part_states(n)
 			_shape_keys(n)
+			if opt.has("core") and "aether_core_boss" in f:
+				load("res://src/enemies/AetherCoreRig.gd").review(n, str(opt["core"]))
 			if opt.has("gel"):   # gel=0..1: fill of the repair cartridge (instance parameter of repair_gel.gdshader)
 				for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 					if String(mi.name).begins_with("gel"):
@@ -389,6 +392,8 @@ func _part_states(n: Node3D) -> void:
 			mi.visible = part.trim_suffix("_broken") in broken
 		elif part in broken:
 			mi.visible = false
+		if opt.has("wound"):   # wound=0..1: gashes and blood of a creature (creature_common.gdshaderinc)
+			mi.set_instance_shader_parameter("wound", float(opt["wound"]))
 		if part in tell:
 			mi.set_instance_shader_parameter("tell_color", Color(1.0, 0.25, 0.08, 1.0))
 
