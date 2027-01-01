@@ -53,10 +53,19 @@ func _ready() -> void:
 	_spawn_player()
 	MissionHud.attach(self)   # HUD, pause menu, goal banner (src/ui/MissionHud.gd)
 	var resume: StringName = SaveSystem.current_checkpoint(MISSION_ID)
+	# After the intro drop (GameFlow) the mech has already landed: start on the ground at
+	# the landing point in Zone A instead of dropping a second time.
+	var handoff := GameFlow.consume_drop_handoff()
 	match resume:
 		&"zone_b": _enter(Section.ZONE_B, true)
 		&"boss": _enter(Section.BOSS, true)
-		_: _enter(Section.DROP)
+		_:
+			if handoff.get("from_drop", false):
+				player.global_position = LANDING_POINT + Vector3(0, 0.3, 0)
+				player.velocity = Vector3.ZERO
+				_enter(Section.ZONE_A)
+			else:
+				_enter(Section.DROP)
 
 # ------------------------------------------------------------ setup
 func _spawn_player() -> void:
