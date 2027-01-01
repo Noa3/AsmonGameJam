@@ -62,20 +62,22 @@ func set_visor(k: float) -> void:
 	(visor.material_override as StandardMaterial3D).emission_energy_multiplier = k * 4.0
 
 ## Pilot Kite (GDD §2): blue-black bob, red bomber jacket, turquoise pendant. 1.7 m.
+## Uses the anime shader so the cutscene already shows the final look (flat colours until the
+## real model and textures arrive).
 static func create_kite() -> Node3D:
 	var k := Node3D.new()
-	var jacket := _mat(Color(0.75, 0.12, 0.1), 0.0, 0.8)
+	var jacket := AnimeToon.flat(Color(0.78, 0.13, 0.11), AnimeToon.Kind.CLOTH)
 	_box(k, Vector3(0.42, 0.6, 0.26), Vector3(0, 1.15, 0), jacket)
-	_box(k, Vector3(0.36, 0.78, 0.22), Vector3(0, 0.42, 0), _mat(Color(0.18, 0.2, 0.28), 0.0, 0.9))
+	_box(k, Vector3(0.36, 0.78, 0.22), Vector3(0, 0.42, 0), AnimeToon.flat(Color(0.3, 0.33, 0.45), AnimeToon.Kind.CLOTH))
 	var head := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.16
 	sm.height = 0.34
 	head.mesh = sm
-	head.material_override = _mat(Color(0.9, 0.74, 0.62), 0.0, 0.9)
+	head.material_override = AnimeToon.flat(Color(0.96, 0.8, 0.7), AnimeToon.Kind.SKIN)
 	head.position = Vector3(0, 1.62, 0)
 	k.add_child(head)
-	_box(k, Vector3(0.36, 0.2, 0.36), Vector3(0, 1.7, 0.02), _mat(Color(0.07, 0.08, 0.16), 0.0, 0.9))
+	_box(k, Vector3(0.36, 0.2, 0.36), Vector3(0, 1.7, 0.02), AnimeToon.flat(Color(0.1, 0.12, 0.26), AnimeToon.Kind.HAIR))
 	var pm := StandardMaterial3D.new()
 	pm.albedo_color = Color(0.1, 0.8, 0.8)
 	pm.emission_enabled = true

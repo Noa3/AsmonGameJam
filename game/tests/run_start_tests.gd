@@ -39,6 +39,11 @@ func _run() -> void:
 	_check(GameFlow.consume_drop_handoff().get("from_drop", false) and GameFlow.drop_handoff.is_empty(), "handoff is consumed once")
 	Autoloads.save().reset()
 
+	# --- anime shader materials
+	var am := AnimeToon.flat(Color.RED, AnimeToon.Kind.SKIN)
+	_check(am.shader != null and am.next_pass != null and AnimeToon.default_ramp().get_height() == 4, "anime material has shader, outline pass and 4-row ramp")
+	_check(AnimeToon.eye_layer(null).get_shader_parameter("unlit_amount") == 1.0, "eye layer is unlit")
+
 	# --- title screen builds, menu has focus target
 	var title := TitleScreen.new()
 	root.add_child(title)
