@@ -159,5 +159,38 @@ func _run() -> void:
 	_check(mob.state == MobSoldier.State.DEAD and gs.ko_count == ko0 + 1, "mob died, K.O. counter +1")
 	cm.queue_free()
 
+	# --- part damage and repair gel
+	var pm := Falke.new()
+	_world(pm)
+	await _ticks(3)
+	var pp: MechParts = pm.parts
+	_check(pp.condition(MechPartData.SlotType.L_ARM) == MechParts.Condition.INTACT, "part starts INTACT")
+	pp.damage_part(MechPartData.SlotType.L_ARM, 60.0)
+	_check(pp.condition(MechPartData.SlotType.L_ARM) == MechParts.Condition.DAMAGED, "part below 50 HP is DAMAGED")
+	pp.damage_part(MechPartData.SlotType.L_ARM, 60.0)
+	_check(pp.condition(MechPartData.SlotType.L_ARM) == MechParts.Condition.BROKEN, "part at 0 HP is BROKEN")
+	_check(pp.attack_mult() < 1.0, "broken arm lowers attack (%.2f)" % pp.attack_mult())
+	pp.damage_part(MechPartData.SlotType.L_LEG, 200.0)
+	_check(pp.speed_mult() < 1.0, "broken leg lowers speed (%.2f)" % pp.speed_mult())
+	pp.start_repair()
+	pm.external_input = true
+	for i in 100:
+		pp.tick(0.02)
+	_check(pp.gel == 2 and pp.condition(pp.worst_slot() if pp.worst_slot() >= 0 else 0) != null, "repair used one gel (left %d)" % pp.gel)
+	pp.damage_part(MechPartData.SlotType.L_ARM, 10.0)
+	pp.start_repair()
+	pp.damage_part(MechPartData.SlotType.R_ARM, 5.0)
+	_check(not pp.repairing and pp.gel == 2, "hit during repair cancels it without using gel")
+	for i in 2:
+		pp.start_repair()
+		for j in 100:
+			pp.tick(0.02)
+	_check(pp.gel == 0, "gel is limited (0 left)")
+	pp.damage_part(MechPartData.SlotType.HELM, 30.0)
+	_check(not pp.start_repair(), "no repair without gel")
+	pp.refill_gel()
+	_check(pp.gel == pp.max_gel, "checkpoint refills gel")
+	pm.queue_free()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)
