@@ -14,6 +14,11 @@ const TEXTS := {
 	&"cp_landing": {"de": "Speicherpunkt: Landung", "en": "Checkpoint: landing"},
 	&"cp_zone_b": {"de": "Speicherpunkt: Ruinen", "en": "Checkpoint: ruins"},
 	&"cp_boss": {"de": "Speicherpunkt: vor dem Boss", "en": "Checkpoint: before the boss"},
+	&"m2_obj_drop": {"de": "Lande in der Schlucht", "en": "Land in the gorge"},
+	&"m2_obj_yard": {"de": "Räume den Verladebahnhof", "en": "Clear the rail yard"},
+	&"m2_obj_cranes": {"de": "Gleite über die Schlacke zu den Kränen", "en": "Glide over the slag to the cranes"},
+	&"m2_obj_hall": {"de": "Erobere die Gießhalle", "en": "Take the foundry hall"},
+	&"m2_obj_boss": {"de": "Besiege den Schmiede-Koloss", "en": "Defeat the Foundry Colossus"},
 	&"wave_next": {"de": "Nächste Welle!", "en": "Next wave!"},
 }
 
