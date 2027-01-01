@@ -125,6 +125,217 @@ Weapon slots:  L 08 / R 26 / M 12          — ammo or cooldown per slot
 
 ---
 
+## 5.2 Modular Visual System
+
+> **Pillar 3 — Expressive Suit** depends entirely on this section.
+> Every part equip must visually apply immediately — no transition screen,
+> no delay, no invisible change.
+
+### 5.2.1 Scene tree — assembled mech
+
+```
+MechRoot  (CharacterBody3D)
+├── Skeleton3D                              ← shared armature per mech class
+│   ├── bone: Root, Spine, Chest …
+│   ├── bone: HelmSocket
+│   ├── bone: TorsoSocket
+│   ├── bone: LShoulderSocket / RShoulderSocket
+│   ├── bone: LHandSocket    / RHandSocket
+│   └── bone: LFootSocket    / RFootSocket
+│
+├── MechAssembler  (Node3D, script)         ← owns all 8 slots
+│   ├── BoneAttachment3D  [Helm]
+│   │   └── MeshInstance3D  ← swapped on equip
+│   ├── BoneAttachment3D  [Torso]
+│   │   └── MeshInstance3D
+│   ├── BoneAttachment3D  [L_Shoulder]
+│   ├── BoneAttachment3D  [R_Shoulder]
+│   ├── BoneAttachment3D  [L_Arm]
+│   ├── BoneAttachment3D  [R_Arm]
+│   ├── BoneAttachment3D  [L_Leg]
+│   └── BoneAttachment3D  [R_Leg]
+│
+├── ThrusterFX  (Node3D)                    ← exhaust nozzles, stays constant
+│   ├── GPUParticles3D [LBack]
+│   └── GPUParticles3D [RBack]
+│
+└── WeaponSocket  (BoneAttachment3D)        ← sword / spear / hammer as child
+```
+
+### 5.2.2 `MechPartData` resource
+
+Each part in the inventory is one `.tres` file (extends `Resource`):
+
+```gdscript
+class_name MechPartData extends Resource
+
+enum SlotType  { HELM, TORSO, L_SHOULDER, R_SHOULDER, L_ARM, R_ARM, L_LEG, R_LEG }
+enum MechClass { KLINGE, FALKE, BASTION }
+enum Rarity    { GREY, BLUE, GOLD }
+
+@export var part_id:       StringName   # e.g. "klinge_helm_heavy_001"
+@export var display_name:  StringName
+@export var slot:          SlotType
+@export var mech_class:    MechClass
+@export var rarity:        Rarity
+@export var mesh:          Mesh         # LODs baked in via ImporterMeshInstance3D
+@export var thumbnail:     Texture2D    # 256×256, pre-rendered in Blender
+@export var stats:         MechPartStats
+@export var lore:          String
+```
+
+`MechPartStats` (inner class):
+
+```gdscript
+class_name MechPartStats extends Resource
+@export var ap_bonus:           int    # flat addition to max AP
+@export var thrust_bonus:       float  # flat addition to max THRUST
+@export var attack_speed_mult:  float  # 1.0 = no change
+@export var damage_type:        int    # bitmask: 1=slash, 2=pierce, 4=crush
+@export var weight:             float  # affects glide drag and land shockwave
+```
+
+### 5.2.3 `MechAssembler.gd` — live swap
+
+```gdscript
+class_name MechAssembler extends Node
+
+signal part_changed(slot: MechPartData.SlotType, new_part: MechPartData)
+
+@export var skeleton: Skeleton3D
+@export var bone_attachments: Array[BoneAttachment3D]  # index matches SlotType
+
+var _equipped: Array[MechPartData]  # index matches SlotType; null = default
+
+func equip(part: MechPartData) -> void:
+    var attach := bone_attachments[part.slot]
+    for child in attach.get_children():       # remove current mesh
+        child.queue_free()
+    var mi := MeshInstance3D.new()            # add new mesh
+    mi.mesh = part.mesh
+    _apply_material(mi, part)
+    attach.add_child(mi)
+    _equipped[part.slot] = part
+    emit_signal("part_changed", part.slot, part)
+
+func _apply_material(mi: MeshInstance3D, part: MechPartData) -> void:
+    # Override material instance per slot so other slots are unaffected
+    var mat := preload("res://assets/shaders/mech_part.material").duplicate()
+    mat.set_shader_parameter("rarity",     float(part.rarity))
+    mat.set_shader_parameter("wear_ratio", 0.0)   # updated each frame from AP
+    mi.material_override = mat
+
+func set_wear(ratio: float) -> void:              # called by health system
+    for i in bone_attachments.size():
+        var attach := bone_attachments[i]
+        for child in attach.get_children():
+            if child is MeshInstance3D and child.material_override:
+                child.material_override.set_shader_parameter("wear_ratio", ratio)
+```
+
+### 5.2.4 Workshop preview — SubViewport
+
+The Workshop renders the mech into a `SubViewport` next to the slot panel.
+**No fade, no transition: the preview updates in the same frame as hover.**
+
+```
+WorkshopScreen  (Control)
+├── SubViewportContainer  (right half of screen)
+│   └── SubViewport  (1024×1024, own world)
+│       ├── PreviewMech  (MechAssembler — separate instance from gameplay mech)
+│       ├── Camera3D  (turntable: orbits, FOV 35°, 3/4 rear view)
+│       └── DirectionalLight3D  (key + fill + rim)
+│
+└── SlotPanel  (left half)
+    └── PartList  (4 entries max, Hick's Law)
+```
+
+On hover:
+```gdscript
+func _on_part_hovered(candidate: MechPartData) -> void:
+    _preview_assembler.equip(candidate)          # preview updates immediately
+
+func _on_part_confirmed(candidate: MechPartData) -> void:
+    _gameplay_assembler.equip(candidate)         # apply to real mech
+    GameState.inventory.mark_equipped(candidate)
+    _show_stat_delta(candidate)                  # flash "+240 AP / −0.4 THRUST"
+
+func _on_cancelled() -> void:
+    _preview_assembler.equip(_gameplay_assembler.get_equipped(candidate.slot))
+```
+
+### 5.2.5 Blender pipeline — part conventions
+
+> Every part must look coherent next to every other part of the same mech class.
+> Follow these rules before export.
+
+**Topology rules**:
+- Junction edges (where one part meets another) are **identical edge loops** across all parts of the same slot pair. E.g. every Klinge helm has the same bottom edge loop as every Klinge torso's top — enforced by a shared "connector object" in the master Blender file.
+- Armor plates overlap slightly (3–5 mm) at junctions. This hides any alignment error at runtime.
+- No n-gons at junction edges; quads only for the 2-ring band around the junction.
+
+**Naming convention**:
+```
+Blender object:   klinge_helm_default
+Export file:      game/assets/parts/klinge/helm/default.glb
+Part resource:    game/assets/parts/klinge/helm/default.tres
+Thumbnail:        game/assets/parts/klinge/helm/default_thumb.png   (256×256)
+```
+
+**Texture pack per part** (3 maps):
+| Map | Size | Format | Contents |
+|---|---|---|---|
+| `_albedo.png` | 1024×1024 | BC7 | Base color, aether crystal emissive mask in alpha |
+| `_normal.png` | 1024×1024 | BC5 | Tangent-space normal map |
+| `_orm.png` | 512×512 | BC7 | R=AO, G=Roughness, B=Metallic |
+| `_wear.png` | 512×512 | BC4 | Wear/damage mask (driven by AP ratio in shader) |
+
+**LOD in Blender**:
+- LOD0: full detail (as modelled)
+- LOD1: 50 % triangles — remove hidden detail, keep silhouette
+- LOD2: 20 % triangles — silhouette only; used beyond 30 m
+- All three LODs in the same `.glb` using Godot's LOD node suffix convention (`_LOD0`, `_LOD1`, `_LOD2`)
+
+**Normal map seam bake**:
+- Bake with cage (offset 0.02 m) on the junction ring only
+- Shared `connector_object.blend` contains the cage geometry; import it via library link before baking each part
+
+**Export settings** (Blender glTF):
+- Apply modifiers; no shape keys; include vertex colors (AO bake)
+- Y-up → Z-up: let Godot handle the conversion on import
+- Animations: none (armature animation lives in the skeleton scene, parts are static meshes)
+
+### 5.2.6 Rarity visual differences
+
+| Rarity | Visual change | Shader parameter |
+|---|---|---|
+| Grey | Default albedo, no emissive | `rarity = 0.0` |
+| Blue | Aether crystal slots glow blue, slight rim emissive | `rarity = 1.0` |
+| Gold | Ornate gold filigree emissive, stronger clear coat | `rarity = 2.0` |
+
+All three use the same mesh — the shader drives the visual difference:
+```glsl
+// mech_part.gdshader (simplified)
+uniform float rarity : hint_range(0.0, 2.0) = 0.0;
+uniform float wear_ratio : hint_range(0.0, 1.0) = 0.0;
+// ...
+vec3 emissive_color = mix(vec3(0.0), vec3(0.2, 0.6, 1.0), step(0.5, rarity));
+emissive_color = mix(emissive_color, vec3(1.0, 0.8, 0.1), step(1.5, rarity));
+// wear: darken + expose raw metal underneath
+albedo = mix(albedo, raw_metal, wear_ratio * texture(wear_map, uv).r);
+```
+
+### 5.2.7 Budget per assembled mech
+
+| Budget item | Limit | Reason |
+|---|---|---|
+| Draw calls per mech | ≤ 12 | 8 slots + weapon + outline + thruster light + decal |
+| Triangles per assembled Klinge (LOD0) | ≤ 80 k | In-view; boss fights have 2 mechs on screen |
+| VRAM per mech class (all parts) | ≤ 80 MB | 3 mechs × 80 MB = 240 MB headroom in 512 MB budget |
+| Thumbnail atlas | 1 per mech class, 2048×2048 | All part thumbnails packed; loaded once for Workshop |
+
+---
+
 ## 6. Movement System (Anthem reference)
 
 Back thrusters are the **primary** propulsion source — not just feet/legs.
