@@ -33,9 +33,13 @@ func _run() -> void:
 	_check(m.section == Mission02.Section.YARD and ss.current_checkpoint(&"m2_foundry") == &"landing", "landing -> rail yard + checkpoint")
 	_check(await _clear(m, Mission02.Section.YARD) == 34 and m.section == Mission02.Section.CRANES, "yard cleared (34) -> cranes")
 	var ap0: float = m.player.ap
-	m.player.global_position = Vector3(0, 0.5, FoundryTerrain.CRANES_Z)   # standing in the slag river
+	m.player.global_position = Vector3(30, -1.5, FoundryTerrain.CRANES_Z)   # in the slag, beside the bridge
 	await _ticks(30)
 	_check(m.player.ap < ap0, "slag river hurts the player")
+	m.player.ap = ap0
+	m.player.global_position = Vector3(0, 0.3, FoundryTerrain.CRANES_Z)   # on the rail bridge
+	await _ticks(30)
+	_check(m.player.ap >= ap0 - 0.01, "the bridge over the slag is safe")
 	m.player.global_position = Vector3(0, 0.3, FoundryTerrain.CRANES_Z - 90)
 	await _ticks(10)
 	_check(m.section == Mission02.Section.HALL and ss.current_checkpoint(&"m2_foundry") == &"hall", "crossing -> hall + checkpoint")

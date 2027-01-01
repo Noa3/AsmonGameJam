@@ -1,10 +1,10 @@
 class_name Mission03
 extends Node3D
-## Mission 3 "The Thirteenth Strike" (~13 min) blockout. Flow: DROP -> DOCKS -> BRIDGE -> FINALE -> DONE.
+## Mission 3 "The Thirteenth Strike" (~13 min). Flow: DROP -> DOCKS -> BRIDGE -> COURTYARD -> FINALE -> DONE.
 ## Finale = FinaleEncounter (Crimson Claw + Blue Rapier, then the Æther core). The mission ends on
 ## the encounter's `finished` (after the last reward choice). Same HUD signals as Mission01/02.
 
-enum Section { DROP, DOCKS, BRIDGE, FINALE, DONE }
+enum Section { DROP, DOCKS, BRIDGE, COURTYARD, FINALE, DONE }
 
 signal objective_changed(key: StringName, text: String)
 signal progress_changed(kos: int, total: int)
@@ -16,6 +16,7 @@ const MISSION_ID := &"m3_fortress"
 const LANDING_POINT := FortressTerrain.LANDING
 const DROP_HEIGHT := 200.0
 const DOCK_WAVES := [{"mobs": 10, "elites": 0}, {"mobs": 12, "elites": 4}, {"mobs": 12, "elites": 6}]
+const COURTYARD_WAVES := [{"mobs": 10, "elites": 0}, {"mobs": 10, "elites": 4}, {"mobs": 8, "elites": 4}]   # 44 + 36 = 80
 
 @export var spawn_finale := true
 var section: int = Section.DROP
@@ -23,6 +24,7 @@ var terrain: FortressTerrain
 var player: MechBody
 var camera: MechCamera
 var spawner: WaveSpawner
+var spawner_court: WaveSpawner
 var encounter: FinaleEncounter
 var checkpoints := {}
 var lang := "de"
@@ -33,19 +35,33 @@ func _ready() -> void:
 	add_child(terrain)
 	terrain.build()
 	_spawn_player()
-	_cp(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0).reached.connect(func(_i): _on_landed())
-	_cp(&"courtyard", Vector3(0, 0, FortressTerrain.COURTYARD_Z + 70), 30.0).reached.connect(func(_i): _on_courtyard())
-	spawner = WaveSpawner.new()
-	spawner.position = Vector3(0, 0, FortressTerrain.DOCKS_Z)
-	spawner.ring_min = 30.0
-	spawner.ring_max = 70.0
-	add_child(spawner)
-	spawner.configure(DOCK_WAVES)
+	terrain.start_storm()   # async: the sky fills in after about a second
+	_cp(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0, Vector3.ZERO, func(): return section == Section.DROP).reached.connect(func(_i): _on_landed())
+	_cp(&"bridge", Vector3(0, 0, FortressTerrain.BRIDGE1_Z), 30.0, Vector3(64, 40, 58), func(): return section == Section.BRIDGE)
+	_cp(&"courtyard", Vector3(0, 0, FortressTerrain.COURTYARD_Z + 75), 30.0, Vector3(200, 60, 20), func(): return section == Section.BRIDGE).reached.connect(func(_i): _enter(Section.COURTYARD))
+	_cp(&"finale", Vector3(0, FortressTerrain.FINALE_Y, FortressTerrain.FINALE_Z + 55.0), 30.0, Vector3(130, 40, 20), func(): return section == Section.FINALE).reached.connect(func(_i): _start_finale())
+	spawner = _spawner(Vector3(0, 0, FortressTerrain.DOCKS_Z), DOCK_WAVES)
+	spawner_court = _spawner(Vector3(0, 0, FortressTerrain.COURTYARD_Z), COURTYARD_WAVES)
 	spawner.cleared.connect(func(): _enter(Section.BRIDGE))
+	spawner_court.cleared.connect(func(): _enter(Section.FINALE))
 	spawner.progress.connect(func(k, t): progress_changed.emit(k, t))
+	spawner_court.progress.connect(func(k, t): progress_changed.emit(k, t))
 	match SaveSystem.current_checkpoint(MISSION_ID):
-		&"courtyard": _enter(Section.FINALE, true)
+		&"bridge": _enter(Section.BRIDGE, true)
+		&"courtyard": _enter(Section.COURTYARD, true)
+		&"finale":
+			_enter(Section.FINALE, true)
+			_start_finale()
 		_: _enter(Section.DROP)
+
+func _spawner(pos: Vector3, waves: Array) -> WaveSpawner:
+	var sp := WaveSpawner.new()
+	sp.position = pos
+	sp.ring_min = 30.0
+	sp.ring_max = 75.0
+	add_child(sp)
+	sp.configure(waves)
+	return sp
 
 func _spawn_player() -> void:
 	var cls: Script = Klinge
@@ -62,11 +78,13 @@ func _spawn_player() -> void:
 	camera.target = player
 	player.global_position = LANDING_POINT + Vector3(0, DROP_HEIGHT, 0)
 
-func _cp(id: StringName, pos: Vector3, radius: float) -> MissionCheckpoint:
+func _cp(id: StringName, pos: Vector3, radius: float, box := Vector3.ZERO, cond := Callable()) -> MissionCheckpoint:
 	var cp := MissionCheckpoint.new()
 	cp.mission = MISSION_ID
 	cp.id = id
 	cp.radius = radius
+	cp.box_size = box
+	cp.condition = cond
 	cp.position = pos
 	cp.add_to_group(&"checkpoint")
 	add_child(cp)
@@ -83,10 +101,14 @@ func _enter(s: int, resumed := false) -> void:
 	match s:
 		Section.DROP: _objective(&"m3_obj_drop")
 		Section.DOCKS: _objective(&"m3_obj_docks"); spawner.start()
-		Section.BRIDGE: _objective(&"m3_obj_bridge")
+		Section.BRIDGE:
+			if resumed: player.global_position = checkpoints[&"bridge"].respawn_position()
+			_objective(&"m3_obj_bridge")
+		Section.COURTYARD:
+			if resumed: player.global_position = checkpoints[&"courtyard"].respawn_position()
+			_objective(&"m3_obj_courtyard"); spawner_court.start()
 		Section.FINALE:
-			if resumed:
-				player.global_position = checkpoints[&"courtyard"].respawn_position()
+			if resumed: player.global_position = checkpoints[&"finale"].respawn_position()
 			_objective(&"m3_obj_finale")
 		Section.DONE: _objective(&"obj_done")
 
@@ -97,18 +119,14 @@ func _on_landed() -> void:
 	if section == Section.DROP:
 		_enter(Section.DOCKS)
 
-func _on_courtyard() -> void:
-	if section != Section.BRIDGE and section != Section.FINALE:
+func _start_finale() -> void:
+	if encounter != null or not spawn_finale:
 		return
-	if section == Section.BRIDGE:
-		_enter(Section.FINALE)
-	SaveSystem.reach_checkpoint(MISSION_ID, &"courtyard")
-	if encounter == null and spawn_finale:
-		encounter = FinaleEncounter.new()
-		add_child(encounter)
-		encounter.start(Vector3(0, 0, FortressTerrain.FINALE_Z))
-		encounter.finished.connect(finale_finished)
-		finale_started.emit(encounter)
+	encounter = FinaleEncounter.new()
+	add_child(encounter)
+	encounter.start(Vector3(0, FortressTerrain.FINALE_Y, FortressTerrain.FINALE_Z))
+	encounter.finished.connect(finale_finished)
+	finale_started.emit(encounter)
 
 func finale_finished() -> void:
 	if section != Section.FINALE:

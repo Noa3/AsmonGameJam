@@ -5,9 +5,9 @@ func _ready() -> void:
 	add_child(m)
 	await get_tree().create_timer(0.5).timeout
 	m.player.global_position = Vector3(0, 0.3, -60)
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(4.0).timeout
 	get_viewport().get_texture().get_image().save_png("/mnt/Volume/AsmonGameJam/.tmp/m3_a.png")
-	m.player.global_position = Vector3(0, 0.3, -140)
+	m.player.global_position = Vector3(0, 0.3, -287)
 	await get_tree().create_timer(1.5).timeout
 	get_viewport().get_texture().get_image().save_png("/mnt/Volume/AsmonGameJam/.tmp/m3_b.png")
 	get_tree().quit()

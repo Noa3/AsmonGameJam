@@ -8,6 +8,7 @@ extends Node3D
 const M2 := "res://assets/models/mission2/"
 const ENV := "res://assets/models/env/"
 const LENGTH := 1000.0
+const SLAG_W := 50.0
 const WIDTH := 300.0
 const LANDING := Vector3(0, 0, -20)
 const YARD_Z := -230.0
@@ -24,10 +25,18 @@ func build() -> void:
 	var g := Node3D.new()
 	g.name = "Ground"
 	nav_region.add_child(g)
-	_box(g, "Yard", Vector3(0, -1, (60 + CRANES_Z + 60) * 0.5), Vector3(WIDTH, 2, absf(60 - (CRANES_Z + 60))), Color(0.2, 0.2, 0.22))
-	_box(g, "Hall", Vector3(0, -1, (CRANES_Z - 60 + BOSS_Z - 100) * 0.5), Vector3(WIDTH, 2, absf(CRANES_Z - 60 - (BOSS_Z - 100))), Color(0.22, 0.21, 0.22))
-	_slag_river(Vector3(0, -3, CRANES_Z), 120.0)   # the gap to glide over, crane towers line it
-	_slag_river(Vector3(0, -3, -120), 0.0)         # decorative trickle next to the landing, no hazard
+	# Floors run right up to both slag banks (docs/LEVEL_LAYOUTS.md fix 2: no endless fall).
+	var bank_n := CRANES_Z + SLAG_W * 0.5
+	var bank_s := CRANES_Z - SLAG_W * 0.5
+	_box(g, "Yard", Vector3(0, -1, (60 + bank_n) * 0.5), Vector3(WIDTH, 2, 60 - bank_n), Color(0.2, 0.2, 0.22))
+	_box(g, "Hall", Vector3(0, -1, (bank_s + BOSS_Z - 100) * 0.5), Vector3(WIDTH, 2, bank_s - (BOSS_Z - 100)), Color(0.22, 0.21, 0.22))
+	# Rail bridge over the slag, solid deck, so every mech crosses by just holding thrust or walking.
+	# Klinge and Falke can still glide straight across, Falke can swing along the cranes.
+	var deck := _box(g, "RailBridge", Vector3(0, -0.5, CRANES_Z), Vector3(16, 1, SLAG_W + 2.0), Color(0.26, 0.25, 0.27))
+	for k in int(SLAG_W / 10.0) + 1:
+		PropKit.place(deck, M2 + "rail_straight.glb", Vector3(-5, 0.5, -SLAG_W * 0.5 + k * 10.0), 0.0, 1.0, false)
+		PropKit.place(deck, M2 + "rail_straight.glb", Vector3(5, 0.5, -SLAG_W * 0.5 + k * 10.0), 0.0, 1.0, false)
+	_slag_river(Vector3(0, -3, CRANES_Z), 120.0)
 	_walls()
 	_dress_gorge()
 	_rail_yard(nav_region)
@@ -67,7 +76,7 @@ func _box(parent: Node, n: String, pos: Vector3, size: Vector3, color: Color, co
 	return b
 
 func _slag_river(pos: Vector3, hazard_depth: float) -> void:
-	var w := 50.0
+	var w := SLAG_W
 	var mesh := _box(self, "Slag", pos + Vector3(0, 0.2, 0), Vector3(WIDTH, 0.4, w), Color(1.0, 0.4, 0.08), false, true)
 	if hazard_depth > 0.0:
 		var a := Area3D.new()
@@ -76,10 +85,10 @@ func _slag_river(pos: Vector3, hazard_depth: float) -> void:
 		a.collision_mask = 0xFFFFFFFF
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
-		sh.size = Vector3(WIDTH, 6.0, w)
+		sh.size = Vector3(WIDTH, 3.0, w)   # top at -0.6 m: the bridge deck and the banks are safe
 		cs.shape = sh
 		a.add_child(cs)
-		a.position = pos + Vector3(0, 2.0, 0)
+		a.position = pos + Vector3(0, 0.9, 0)
 		add_child(a)
 		slag_zones.append(a)
 		var light := OmniLight3D.new()

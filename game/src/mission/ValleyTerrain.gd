@@ -189,6 +189,11 @@ func _props() -> void:
 			t.mesh = cm
 			t.position = Vector3(x, h * 0.5, z)
 			g.add_child(t)
+	# stone bridge as a dry route over the river (x = -40): model for the look, a deck collider for the walk
+	var bridge_scale := 1.4
+	var br: Node3D = PropKit.place(nav_region, ENV + "bridge.glb", Vector3(-40, 0, RIVER_Z), PI * 0.5, bridge_scale, false)
+	if br != null:
+		PropKit.add_mesh_collision(br)   # walk over the real humpback deck and ramps
 	var rocks := ["boulder_a", "boulder_b", "boulder_c", "boulder_d", "boulder_e", "boulder_f", "bush_a", "bush_b", "fern", "log_a"]
 	for i in 90:
 		var pos := Vector3(rng.randf_range(-190, 190), 0, rng.randf_range(BOSS_Z + 100, 40))
