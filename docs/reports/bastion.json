@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/parts/bastion/helm/default.glb",
-  "bytes": 1009648,
-  "tris": 7666,
-  "verts": 14003,
+  "bytes": 1277196,
+  "tris": 7914,
+  "verts": 14477,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -41,6 +41,12 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -66,9 +72,9 @@
  },
  {
   "file": "game/assets/parts/bastion/torso/default.glb",
-  "bytes": 3433172,
-  "tris": 26466,
-  "verts": 47984,
+  "bytes": 4179224,
+  "tris": 26153,
+  "verts": 47722,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -106,6 +112,12 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -133,9 +145,9 @@
  },
  {
   "file": "game/assets/parts/bastion/l_shoulder/default.glb",
-  "bytes": 413288,
-  "tris": 3224,
-  "verts": 5625,
+  "bytes": 358460,
+  "tris": 2255,
+  "verts": 3944,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -173,23 +185,29 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "size": [
-   1.913,
-   1.725,
-   1.682
+   1.735,
+   0.871,
+   1.643
   ],
   "min": [
    0.882,
-   5.885,
-   -0.871
+   6.74,
+   -0.852
   ],
   "max": [
-   2.795,
+   2.617,
    7.61,
-   0.811
+   0.792
   ],
   "used_bones": [
    "shoulder.L"
@@ -197,9 +215,9 @@
  },
  {
   "file": "game/assets/parts/bastion/r_shoulder/default.glb",
-  "bytes": 449908,
-  "tris": 3490,
-  "verts": 6140,
+  "bytes": 576360,
+  "tris": 3627,
+  "verts": 6440,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -237,6 +255,12 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -261,9 +285,9 @@
  },
  {
   "file": "game/assets/parts/bastion/l_arm/default.glb",
-  "bytes": 1242856,
-  "tris": 9462,
-  "verts": 17274,
+  "bytes": 1619280,
+  "tris": 10075,
+  "verts": 18395,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -301,23 +325,29 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "size": [
-   2.689,
-   2.725,
-   1.19
+   2.692,
+   2.79,
+   1.188
   ],
   "min": [
    1.123,
-   4.351,
-   -0.644
+   4.34,
+   -0.635
   ],
   "max": [
-   3.812,
-   7.077,
-   0.545
+   3.816,
+   7.13,
+   0.554
   ],
   "used_bones": [
    "forearm.L",
@@ -327,9 +357,9 @@
  },
  {
   "file": "game/assets/parts/bastion/r_arm/default.glb",
-  "bytes": 1251020,
-  "tris": 9462,
-  "verts": 17394,
+  "bytes": 1586932,
+  "tris": 9794,
+  "verts": 18030,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -367,23 +397,29 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "size": [
-   2.689,
-   2.725,
-   1.19
+   2.692,
+   2.736,
+   1.178
   ],
   "min": [
-   -3.812,
-   4.351,
-   -0.644
+   -3.816,
+   4.34,
+   -0.623
   ],
   "max": [
    -1.123,
    7.077,
-   0.545
+   0.555
   ],
   "used_bones": [
    "forearm.R",
@@ -393,9 +429,9 @@
  },
  {
   "file": "game/assets/parts/bastion/l_leg/default.glb",
-  "bytes": 1879224,
-  "tris": 14500,
-  "verts": 26188,
+  "bytes": 2395356,
+  "tris": 15047,
+  "verts": 27279,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -433,6 +469,12 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -460,9 +502,9 @@
  },
  {
   "file": "game/assets/parts/bastion/r_leg/default.glb",
-  "bytes": 1878680,
-  "tris": 14500,
-  "verts": 26180,
+  "bytes": 2394432,
+  "tris": 15047,
+  "verts": 27268,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -500,6 +542,12 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -527,9 +575,9 @@
  },
  {
   "file": "game/assets/parts/bastion/torso/default_cape.glb",
-  "bytes": 361600,
-  "tris": 3122,
-  "verts": 4874,
+  "bytes": 443764,
+  "tris": 3104,
+  "verts": 4899,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -567,13 +615,19 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "size": [
-   3.588,
+   3.152,
    5.697,
-   2.82
+   2.756
   ],
   "min": [
    -0.99,
@@ -581,9 +635,9 @@
    -1.764
   ],
   "max": [
-   2.598,
+   2.162,
    7.09,
-   1.056
+   0.992
   ],
   "used_bones": [
    "cape_1",
@@ -595,7 +649,7 @@
  },
  {
   "file": "game/assets/parts/bastion/l_shoulder/default_boiler.glb",
-  "bytes": 383220,
+  "bytes": 468880,
   "tris": 2834,
   "verts": 5217,
   "surfaces": 1,
@@ -635,6 +689,12 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -659,7 +719,7 @@
  },
  {
   "file": "game/assets/parts/bastion/r_shoulder/default_boiler.glb",
-  "bytes": 383224,
+  "bytes": 468884,
   "tris": 2834,
   "verts": 5217,
   "surfaces": 1,
@@ -699,6 +759,12 @@
    "thruster_chest_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -723,7 +789,7 @@
  },
  {
   "file": "game/assets/parts/bastion/weapon/hammer.glb",
-  "bytes": 539212,
+  "bytes": 706980,
   "tris": 5872,
   "verts": 10467,
   "surfaces": 1,
@@ -748,9 +814,9 @@
  },
  {
   "file": "game/assets/parts/bastion/weapon/shield.glb",
-  "bytes": 628888,
-  "tris": 6474,
-  "verts": 12260,
+  "bytes": 814176,
+  "tris": 6298,
+  "verts": 12102,
   "surfaces": 1,
   "images": 0,
   "bones": [],
@@ -768,6 +834,131 @@
    1.18,
    0.46,
    1.259
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/bastion/plates/plate_1.glb",
+  "bytes": 39768,
+  "tris": 360,
+  "verts": 559,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.08,
+   0.911,
+   0.271
+  ],
+  "min": [
+   -0.54,
+   -0.456,
+   -0.136
+  ],
+  "max": [
+   0.54,
+   0.456,
+   0.136
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/bastion/plates/plate_2.glb",
+  "bytes": 42640,
+  "tris": 348,
+  "verts": 605,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.08,
+   0.406,
+   0.39
+  ],
+  "min": [
+   -0.54,
+   -0.203,
+   -0.195
+  ],
+  "max": [
+   0.54,
+   0.203,
+   0.195
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/bastion/plates/plate_3.glb",
+  "bytes": 27412,
+  "tris": 242,
+  "verts": 377,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.67,
+   0.742,
+   0.349
+  ],
+  "min": [
+   -0.335,
+   -0.371,
+   -0.175
+  ],
+  "max": [
+   0.335,
+   0.371,
+   0.175
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/bastion/plates/plate_4.glb",
+  "bytes": 16952,
+  "tris": 142,
+  "verts": 223,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.395,
+   0.41,
+   0.157
+  ],
+  "min": [
+   -0.198,
+   -0.205,
+   -0.079
+  ],
+  "max": [
+   0.198,
+   0.205,
+   0.079
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/bastion/plates/plate_5.glb",
+  "bytes": 45716,
+  "tris": 370,
+  "verts": 651,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.733,
+   0.637,
+   0.243
+  ],
+  "min": [
+   -0.367,
+   -0.318,
+   -0.122
+  ],
+  "max": [
+   0.367,
+   0.318,
+   0.122
   ],
   "used_bones": []
  }

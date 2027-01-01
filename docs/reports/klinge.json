@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/parts/klinge/helm/default.glb",
-  "bytes": 890484,
-  "tris": 6870,
-  "verts": 12321,
+  "bytes": 1131460,
+  "tris": 7150,
+  "verts": 12797,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -41,6 +41,12 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -66,9 +72,9 @@
  },
  {
   "file": "game/assets/parts/klinge/torso/default.glb",
-  "bytes": 2658696,
-  "tris": 20027,
-  "verts": 37163,
+  "bytes": 3337536,
+  "tris": 20613,
+  "verts": 38098,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -106,6 +112,12 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -133,9 +145,9 @@
  },
  {
   "file": "game/assets/parts/klinge/l_shoulder/default.glb",
-  "bytes": 329748,
-  "tris": 2528,
-  "verts": 4458,
+  "bytes": 398300,
+  "tris": 2474,
+  "verts": 4403,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -173,23 +185,29 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "size": [
    0.695,
-   0.816,
-   0.686
+   0.657,
+   0.695
   ],
   "min": [
    0.279,
-   3.284,
+   3.444,
    -0.36
   ],
   "max": [
    0.973,
    4.101,
-   0.325
+   0.335
   ],
   "used_bones": [
    "shoulder.L"
@@ -197,9 +215,9 @@
  },
  {
   "file": "game/assets/parts/klinge/r_shoulder/default.glb",
-  "bytes": 328460,
-  "tris": 2528,
-  "verts": 4439,
+  "bytes": 467916,
+  "tris": 2932,
+  "verts": 5199,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -237,13 +255,19 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
   "size": [
    0.695,
    0.816,
-   0.686
+   0.695
   ],
   "min": [
    -0.973,
@@ -253,7 +277,7 @@
   "max": [
    -0.279,
    4.101,
-   0.325
+   0.335
   ],
   "used_bones": [
    "shoulder.R"
@@ -261,9 +285,9 @@
  },
  {
   "file": "game/assets/parts/klinge/l_arm/default.glb",
-  "bytes": 1028764,
-  "tris": 7838,
-  "verts": 14269,
+  "bytes": 1395696,
+  "tris": 8684,
+  "verts": 15833,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -301,6 +325,12 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -327,9 +357,9 @@
  },
  {
   "file": "game/assets/parts/klinge/r_arm/default.glb",
-  "bytes": 1035360,
-  "tris": 7838,
-  "verts": 14366,
+  "bytes": 1336824,
+  "tris": 8308,
+  "verts": 15159,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -367,6 +397,12 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -393,9 +429,9 @@
  },
  {
   "file": "game/assets/parts/klinge/l_leg/default.glb",
-  "bytes": 1499388,
-  "tris": 11761,
-  "verts": 20844,
+  "bytes": 1957040,
+  "tris": 12546,
+  "verts": 22240,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -433,6 +469,12 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -460,9 +502,9 @@
  },
  {
   "file": "game/assets/parts/klinge/r_leg/default.glb",
-  "bytes": 1498372,
-  "tris": 11761,
-  "verts": 20829,
+  "bytes": 1957964,
+  "tris": 12546,
+  "verts": 22251,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -500,6 +542,12 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -527,7 +575,7 @@
  },
  {
   "file": "game/assets/parts/klinge/torso/default_cape.glb",
-  "bytes": 341288,
+  "bytes": 417248,
   "tris": 2708,
   "verts": 4612,
   "surfaces": 1,
@@ -567,6 +615,12 @@
    "thruster_hip_R",
    "toe.L",
    "toe.R",
+   "trophy_mount_l_arm",
+   "trophy_mount_l_leg",
+   "trophy_mount_l_shoulder",
+   "trophy_mount_r_arm",
+   "trophy_mount_r_leg",
+   "trophy_mount_torso",
    "upper_arm.L",
    "upper_arm.R"
   ],
@@ -595,7 +649,7 @@
  },
  {
   "file": "game/assets/parts/klinge/weapon/sword.glb",
-  "bytes": 163148,
+  "bytes": 213792,
   "tris": 1756,
   "verts": 3147,
   "surfaces": 1,
@@ -620,7 +674,7 @@
  },
  {
   "file": "game/assets/parts/klinge/weapon/scabbard.glb",
-  "bytes": 222604,
+  "bytes": 291456,
   "tris": 2560,
   "verts": 4285,
   "surfaces": 1,
@@ -640,6 +694,156 @@
    0.148,
    3.02,
    0.152
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/klinge/plates/plate_1.glb",
+  "bytes": 36220,
+  "tris": 270,
+  "verts": 512,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.725,
+   0.228,
+   0.303
+  ],
+  "min": [
+   -0.38,
+   -0.116,
+   -0.129
+  ],
+  "max": [
+   0.345,
+   0.112,
+   0.174
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/klinge/plates/plate_2.glb",
+  "bytes": 27324,
+  "tris": 195,
+  "verts": 380,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.434,
+   0.186,
+   0.534
+  ],
+  "min": [
+   -0.25,
+   -0.093,
+   -0.227
+  ],
+  "max": [
+   0.184,
+   0.093,
+   0.307
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/klinge/plates/plate_3.glb",
+  "bytes": 21508,
+  "tris": 165,
+  "verts": 292,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.215,
+   0.097,
+   0.61
+  ],
+  "min": [
+   -0.115,
+   -0.048,
+   -0.311
+  ],
+  "max": [
+   0.1,
+   0.048,
+   0.299
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/klinge/plates/plate_4.glb",
+  "bytes": 18964,
+  "tris": 135,
+  "verts": 255,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.29,
+   0.12,
+   0.268
+  ],
+  "min": [
+   -0.137,
+   -0.06,
+   -0.138
+  ],
+  "max": [
+   0.153,
+   0.06,
+   0.131
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/klinge/plates/plate_5.glb",
+  "bytes": 31048,
+  "tris": 240,
+  "verts": 434,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.369,
+   0.11,
+   0.408
+  ],
+  "min": [
+   -0.183,
+   -0.058,
+   -0.176
+  ],
+  "max": [
+   0.186,
+   0.053,
+   0.231
+  ],
+  "used_bones": []
+ },
+ {
+  "file": "game/assets/parts/klinge/plates/plate_6.glb",
+  "bytes": 10632,
+  "tris": 70,
+  "verts": 131,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.21,
+   0.067,
+   0.185
+  ],
+  "min": [
+   -0.11,
+   -0.035,
+   -0.096
+  ],
+  "max": [
+   0.1,
+   0.032,
+   0.089
   ],
   "used_bones": []
  }

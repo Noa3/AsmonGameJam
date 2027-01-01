@@ -97,8 +97,12 @@ BASTION = Spec(
 SPECS = {s.name: s for s in (KLINGE, FALKE, BASTION)}
 
 
-def bone_table(sp):
-    """name -> (head, tail, parent, roll axis). Roll axis: bone Z points that way in rest pose."""
+def bone_table(sp, mounts=None):
+    """name -> (head, tail, parent, roll axis). Roll axis: bone Z points that way in rest pose.
+
+    mounts: {slot: (point, normal, up)} (see the mech module's mounts()); each adds a
+    trophy_mount_<slot> bone whose +Z (Godot) is the surface normal and +Y points up the limb.
+    """
     A, L, F = sp.arm_matrix(), sp.leg_matrix(), sp.foot_matrix()
     k = sp.height / 5
     fwd = V((0, -1, 0))
@@ -169,17 +173,21 @@ def bone_table(sp):
         n = M @ V((.342, -.940, 0))
         q = A @ V((x, y, (sp.elbow_z + sp.wrist_z) / 2)) + n * .72
         b["socket_shield_L"] = (q, q + n * .45, "forearm.L", M @ up)
+    for slot, (point, normal, up) in (mounts or {}).items():
+        p = V(point)
+        b[f"trophy_mount_{slot}"] = (p, p + V(up).normalized() * .10 * k, TROPHY_PARENT[slot],
+                                     V(normal).normalized())
     return b
 
 
-def build_rig(sp, collection=None):
+def build_rig(sp, collection=None, mounts=None):
     arm = bpy.data.armatures.new(f"{sp.name}_skeleton")
     ob = bpy.data.objects.new(f"{sp.name}_skeleton", arm)
     (collection or bpy.context.scene.collection).objects.link(ob)
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
-    for n, (h, t, p, r) in bone_table(sp).items():
+    for n, (h, t, p, r) in bone_table(sp, mounts).items():
         e = arm.edit_bones.new(n)
         e.head, e.tail = h, t
         e.align_roll(r)
@@ -204,6 +212,27 @@ def ring_frames(sp):
     }
 
 
+def guard_zones(sp):
+    """(frame matrix, radius, depth) around every connector loop, both sides and the neck.
+
+    Vertices inside stay protected from tearing: at least two ring loops of every connector.
+    """
+    out = []
+    for name, F in ring_frames(sp).items():
+        if name == "mount":
+            continue
+        r = sp.rings[name][0]
+        rad, dep = 1.30 * r, .17 * r + .02
+        out.append((F, rad, dep))
+        if name in ("arm", "hip"):
+            out.append((MIRROR @ F, rad, dep))
+    return out
+
+
+TROPHY_PARENT = {"torso": "spine_upper", "l_shoulder": "shoulder.L", "l_arm": "upper_arm.L",
+                 "r_arm": "forearm.R", "l_leg": "shin.L", "r_leg": "shin.R"}
+
+
 def ring_loop(sp, name, scale=1.0, dz=0.0):
     """The shared edge loop: points in the connector frame."""
     rx, ry, n = sp.rings[name]
@@ -216,8 +245,9 @@ def connector(b, sp, name, side, mat="dark", lap=.004):
 
     side 'torso': band outside the loop plus a lip that laps 4 mm over the joint.
     side 'part' : band inside the loop that continues 4 mm under the lip.
+    Never tears (exposure 0): the band is the connector zone shared by all variants.
     """
-    with b.at(ring_frames(sp)[name]):
+    with b.expose(0), b.at(ring_frames(sp)[name]):
         r = sp.rings[name][0]
         if side == "torso":
             s = 1 + lap / r

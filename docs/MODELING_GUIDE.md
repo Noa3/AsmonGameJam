@@ -19,6 +19,74 @@ No image files are shipped for machines. Each vertex carries its surface, and on
 | `COLOR.a` | random value per piece |
 | `UV` | metres on the surface (tiling textures) |
 | `UV2` | plate size in metres; draws the gold inlay line along the border. 0 = no line |
+| `UV3`, `UV4` | exposure to tearing and place of the nearest wound, imported as `CUSTOM0` (see damage channels) |
+
+## Damage channels (model list 4.7b; no image files)
+
+The damage channels of the model list are carried by the vertex data and the detail texture arrays, not by a
+`_wear.png`. Damage has a hierarchy: one to three large wounds per part, a handful of gouges and dents, fine scratches
+and chips along the borders, calm metal in the player's colour in between.
+
+| `CUSTOM0` | From | Meaning |
+|---|---|---|
+| `.x` | `UV3.x` | exposure: 0 protected, 0.1 inner hull and machinery, 1 outer plate |
+| `.yz` | `UV3.y`, `UV4.x` | place in the frame of the nearest wound, 1 = its edge |
+| `.w` | `UV4.y` | `4 * seed + 2 + depth`; 2 = mech part without a wound, 0 = no mech (enemies, items: old look) |
+
+- **R wear**: scratches, chips at plate borders, soot; from the first damage on. **G**: dents, gouges, cracks that run
+  from the wounds. **B**: torn holes. A wound shows as a dent with soot and cracks before it opens; the tears of a part
+  open one after the other at wear .56, .67, .78, .89 (`late` 0..3). At 0.5 there is no hole yet.
+- A tear goes through everything that belongs to the plate (border, back, rivets) and through the plates below it. The
+  shader looks along the view ray for the broken face, so the plate has a visible thickness without geometry.
+- **Placing wounds:** `place = b.plate(...)`, then `b.wound(place(u, v), rx, ry, rot=, late=)`, or a matrix with +Z out
+  of the surface (`hit()` in `klinge.py`). A part without any gets one to three by itself (`Build.auto_wounds`; the part's
+  name is the seed). Ornaments on a plate need `piece["armour"] = True`, or they float over the hole.
+- Protected (`UV3.x = 0`): connector bands with a guard ring, crystal and frame, trophy seats with .17 m * k around them.
+
+`repair_ratio` (uniform) or `part_repair` (per instance, -1 = material): gel spreads (0 to .45), spans the holes like a
+skin while cracks and holes close below it (.35 to .85) and fades (.55 to 1). At 1 the part looks like `wear * 0.45`
+(`REPAIR_KEEP`): then set `part_wear` to that value and `part_repair` to 0, and nothing jumps.
+
+## Trophy mounts (model list 4.7c)
+
+Every player mech skeleton carries one bone per reward slot:
+
+| Slot | Bone name | Parent bone | Position | Size factor |
+|---|---|---|---|---|
+| torso | `trophy_mount_torso` | `spine_upper` | front, belly below the crystal diamond | k |
+| l_shoulder | `trophy_mount_l_shoulder` | `shoulder.L` | front of the left shoulder plate | k |
+| l_arm | `trophy_mount_l_arm` | `upper_arm.L` | left UPPER arm, outer side | k |
+| r_arm | `trophy_mount_r_arm` | `forearm.R` | right forearm, outer side | k |
+| l_leg | `trophy_mount_l_leg` | `shin.L` | left calf, outer side | k |
+| r_leg | `trophy_mount_r_leg` | `shin.R` | right shin, outer side | k |
+
+`k = height / 5` (Klinge 1.0, Falke 1.4, Bastion 1.8). Conventions:
+
+- **Bone axes (Godot bone local axes, same in exported glb):** `+Z` points out of the surface, `+Y`
+  points up along the limb (along the model's +Y), `+X` = `Y × Z`. A trophy attached with
+  `BoneAttachment3D` uses its own +Z as the normal of its back plate and its +Y as "up".
+- **Free mounting patch:** a clean, flat to slightly curved armour plate of at least
+  `0.25 m * k` × `0.25 m * k` around the bone head, same ivory material as the rest of the armour
+  (recolourable), gold trim only at its outer border, no rivets, ornaments, seams or inlay line inside.
+  It never tears (protected) and the inner hull does not break through it.
+- **Scale:** the six trophy pieces are modelled once in Klinge scale (0.3-0.6 m tall) and scaled by `k`
+  in engine; the pad sizes above already account for it.
+- The mount points live in each mech module's `mounts()` function and are passed to `rig.build_rig`. Turn them with the same
+  matrix as the part (`arm_matrix`, `leg_matrix`), then run `blender/run.sh blender/mechs/check_mounts.py -- klinge`: it
+  measures bone and seat in the exported files. The axes of a bone are always at right angles and prove nothing.
+- `hull.pad` builds the seat: chamfered plate, slim border, recessed seat, four bolt holes. Put it 14 to 20 mm above a plate that
+  is large enough to carry it, not across a gap between two plates.
+
+## Damage and inner hull in the builders
+
+- `with b.expose(0):` protects the pieces built inside (default exposure is 1).
+- Inner hull: `aegis.hull` builds ribs, pipes, cables and pistons under the outer plates with exposure 0.1, which lifts
+  them out of the shadow behind a hole. Limb cores and covered shells without paint count as inner hull by themselves.
+  Leave 4 to 8 cm between shell and plate, or the ribs are too flat to read. At most ~10 % of the part's triangles.
+- Loose plates: list `PLATES` in the mech module, exported to `parts/<class>/plates/plate_n.glb`; show them with
+  `part_wear` of about 0.6.
+- Connector bands (`rig.connector`) and crystals (`geo.gem`) are protected automatically; a guard pass
+  in `Build.to_object(protect=...)` zeroes exposure near every connector loop.
 
 The tiling textures come from Material Maker graphs (`game/assets/textures/recipes/*.ptex`, a few KB
 each, written by `tools/textures/build_recipes.py`). `SurfaceLibrary` lets the `noa_textures` add-on

@@ -16,14 +16,21 @@ sys.path.insert(0, os.path.dirname(__file__))
 from aegis import review as RV
 from aegis import rig as RIG
 from aegis import ship as SH
-from aegis.geo import Build
+from aegis.geo import Build, aim
 
 SLOTS = ("helm", "torso", "l_shoulder", "r_shoulder", "l_arm", "r_arm", "l_leg", "r_leg")
 
 
-def make(name, fn, mirror=False):
+def make(name, fn, mirror=False, sp=None, guards=(), mounts=None, wounds=True):
     """One Build -> object. Right-hand parts come from the left-hand function, mirrored."""
-    b = Build(name)
+    b = Build(name, rivet_segs=5)      # 5-sided rivets save triangles on the player mechs
+    b.mech = True
+    for g in guards:
+        b.guard.append(g)
+    if sp is not None and mounts:      # keep tears off the free trophy mounting patch
+        k = sp.height / 5
+        for p, n, up in mounts.values():
+            b.guard.append((aim(p, p + n, up=up), .17 * k, 10.0))
     if mirror:
         with b.mirrored():
             fn(b)
@@ -31,6 +38,10 @@ def make(name, fn, mirror=False):
             p["bone"] = p["bone"].replace(".L", ".R").replace("_L", "_R")
     else:
         fn(b)
+    if wounds and not b.wounds:        # the module placed no tears with b.wound(): choose exposed plates
+        b.auto_wounds(sp.height / 5 if sp else 1.0)
+    for w in b.wounds:
+        print("WOUND", name, [round(x, 2) for x in w["M"].translation], round(w["rx"], 3), round(w["ry"], 3), "late", w["late"])
     return b.to_object()
 
 
@@ -73,13 +84,15 @@ def main():
     mod, sp = importlib.import_module(cls), RIG.SPECS[cls]
     k = sp.height / 5
     RV.reset()
-    rig = RIG.build_rig(sp)
+    mounts = getattr(mod, "mounts", lambda: {})()
+    guards = RIG.guard_zones(sp)
+    rig = RIG.build_rig(sp, mounts=mounts)
     reports = []
     base = f"{SH.GAME}/parts/{cls}"
     for slot, (fn, mir) in part_table(mod).items():
         if only and slot not in only:
             continue
-        ob = make(f"{cls}_{slot}_default", fn, mir)
+        ob = make(f"{cls}_{slot}_default", fn, mir, sp, guards, mounts)
         ob.modifiers.new("rig", "ARMATURE").object = rig
         ob.parent = rig
         SH.bake_ao(ob, dist=.45 * k, lift=.004 * k)
@@ -87,7 +100,7 @@ def main():
         SH.export_glb(f"{base}/{slot}/default.glb", [ob], rig)
         reports.append(SH.report(f"{base}/{slot}/default.glb"))
     if not only or "cape" in only:
-        ob = make(f"{cls}_cape_default", mod.cape)
+        ob = make(f"{cls}_cape_default", mod.cape, sp=sp, wounds=False)
         cape_weights(ob, sp)
         ob.modifiers.new("rig", "ARMATURE").object = rig
         ob.parent = rig
@@ -100,7 +113,7 @@ def main():
         slot, name = path.split("/")
         if only and slot not in only and name.replace("default_", "") not in only:
             continue
-        ob = make(f"{cls}_{slot}_{name}", fn, mir)
+        ob = make(f"{cls}_{slot}_{name}", fn, mir, sp, guards, mounts)
         ob.modifiers.new("rig", "ARMATURE").object = rig
         ob.parent = rig
         SH.bake_ao(ob, dist=.45 * k, lift=.004 * k)
@@ -111,6 +124,7 @@ def main():
         if only and name not in only:
             continue
         b = Build(f"{cls}_{name}")
+        b.mech = True                  # scratches and gouges, no tears
         fn(b)
         ob = b.to_object()
         ob.vertex_groups.clear()
@@ -118,6 +132,19 @@ def main():
         SH.single_material(ob)
         SH.export_glb(f"{base}/weapon/{name}.glb", [ob])
         reports.append(SH.report(f"{base}/weapon/{name}.glb"))
+    # loose plates: shared by all parts of the class, origin in the centre (model list 12.6)
+    for i, fn in enumerate(getattr(mod, "PLATES", [])):
+        if only and "plates" not in only:
+            continue
+        b = Build(f"{cls}_plate_{i + 1}", rivet_segs=5)
+        b.mech = True
+        fn(b)
+        ob = b.to_object()
+        ob.vertex_groups.clear()
+        SH.bake_ao(ob, dist=.25 * k, lift=.003 * k)
+        SH.single_material(ob)
+        SH.export_glb(f"{base}/plates/plate_{i + 1}.glb", [ob])
+        reports.append(SH.report(f"{base}/plates/plate_{i + 1}.glb", rigid=False))
     if not only:
         SH.export_glb(f"{base}/{cls}_skeleton.glb", [rig], rig)
         SH.save_blend(f"mechs/{cls}")

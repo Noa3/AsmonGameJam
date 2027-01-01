@@ -185,12 +185,17 @@ def net(rows, smooth=False):
 
 # ---------------------------------------------------------------- builder
 class Build:
-    def __init__(self, name, default_bone="root", env=False):
+    def __init__(self, name, default_bone="root", env=False, rivet_segs=7):
         self.name = name
         self.env = env             # surface names mean palette.ENV (material env) instead of SURFACES
+        self.rivet_segs = rivet_segs
         self._m = [Matrix.Identity(4)]
         self._bone = [default_bone]
         self._hidden = [False]
+        self._expose = [1.0]       # 0 = never tears (connectors, crystal, mounts, inner hull)
+        self.guard = []            # [(frame matrix, radius, depth)] where exposure is forced to 0
+        self.mech = False          # player mech part: writes the wound channels CUSTOM0.yzw
+        self.wounds = []           # large tears, see wound()
         self.pieces = []           # dict(v, f, mats, hidden, bone, angle)
         self.mats = []
 
@@ -218,6 +223,106 @@ class Build:
         self._hidden.pop()
 
     @contextmanager
+    def expose(self, value):
+        """Set the tear exposure (UV3.x) of the pieces built inside this block."""
+        self._expose.append(value)
+        yield self
+        self._expose.pop()
+
+    def wound(self, m, rx, ry=None, rot=0.0, depth=None, late=None):
+        """One large tear. m: Matrix with +Z out of the plate (`place(u, v)` of plate() returns it).
+
+        rx, ry: half size in metres, rot: turn about the normal in degrees, depth: reach along the normal.
+        late: 0..3, the order in which the tears of a part open (wear .56, .67, .78, .89).
+        """
+        M = self._m[-1] @ m @ R("Z", rot)
+        M = Matrix([[*(M.col[c][r] / M.col[c].xyz.length for c in range(3)), M[r][3]] for r in range(3)] + [[0, 0, 0, 1]])
+        ry = rx * .7 if ry is None else ry
+        self.wounds.append(dict(M=M, rx=rx, ry=ry, depth=depth or max(rx, ry) * 1.3,
+                                late=len(self.wounds) % 4 if late is None else late))
+
+    def auto_wounds(self, k=1.0, most=3):
+        """Places one to three tears on large, exposed, uncovered plates; the part's name is the seed."""
+        import random
+        import zlib
+        from mathutils.bvhtree import BVHTree
+        rng = random.Random(zlib.crc32(self.name.encode()))
+        vs, fs = [], []
+        for p in self.pieces:
+            o = len(vs)
+            vs += [tuple(v) for v in p["v"]]
+            fs += [[i + o for i in f] for f in p["f"]]
+        tree = BVHTree.FromPolygons(vs, fs)
+        guard = [(M.inverted(), rad, dep) for M, rad, dep in self.guard]
+        cand, area = [], 0.0
+        for n, p in enumerate(self.pieces):
+            if not p.get("armour") or p.get("expose", 1) < .3 or "plate_at" not in p:
+                continue
+            pw, ph = p["plate_size"]
+            if min(pw, ph) < .13 * k:
+                continue
+            seen = False
+            for u in (.10, .3, .5, .7, .90):
+                for v in (.2, .4, .6, .8):
+                    m = p["plate_at"](u, v)
+                    q, nr = m.translation, m.col[2].xyz.normalized()
+                    if any(abs((g @ q).z) < dep and (g @ q).xy.length < rad + .09 * k for g, rad, dep in guard):
+                        continue
+                    if tree.ray_cast(q + nr * .03 * k, nr, .6 * k)[0] is not None:
+                        continue
+                    seen = True
+                    face = .45 + .45 * abs(nr.x) + .45 * max(0, -nr.y) + .15 * max(0, nr.z)
+                    cand.append((math.sqrt(pw * ph) / k * face * rng.uniform(.7, 1.3), n, m, pw, ph))
+            area += pw * ph if seen else 0
+        want = min(most, 1 + (area > .30 * k * k) + (area > .75 * k * k))
+        used = []
+        for _, n, m, pw, ph in sorted(cand, key=lambda c: -c[0]):
+            if len(used) >= want:
+                break
+            if any(n == a or (m.translation - b).length < .42 * k for a, b in used):
+                continue
+            used.append((n, m.translation.copy()))
+            r = min(k * rng.uniform(.19, .26) * (1 - .15 * len(used)), .55 * max(pw, ph), .95 * min(pw, ph))
+            self._m.append(Matrix.Identity(4))
+            self.wound(m, r, r * rng.uniform(.45, .80), rot=rng.uniform(-75, 75))
+            self._m.pop()
+
+    def _wound_data(self):
+        """CUSTOM0.yzw per face corner: place in the frame of the nearest wound (1 = its edge) and 4 * seed + 2 + depth."""
+        import zlib
+        base = zlib.crc32(self.name.encode()) % 40
+        fr = [(np.array(w["M"].inverted()), np.array((w["rx"], w["ry"], w["depth"])), 4 * (1 + (base + 7 * i) % 50) + w["late"])
+              for i, w in enumerate(self.wounds)]
+        out = []
+        for p in self.pieces:
+            idx = [i for f in p["f"] for i in f]
+            row = np.full((len(idx), 3), (9, 9, 2), "f")
+            e = self._exposure(p)
+            if fr and ((p.get("armour") and e > .3) or .02 < e < .25):
+                v = p["v"]
+                pts = np.concatenate([v, [v[f].mean(0) for f in p["f"]]])
+                best = (3.3, None)
+                for Mi, size, seed in fr:
+                    q = (pts @ Mi[:3, :3].T + Mi[:3, 3]) / size
+                    d = np.sqrt(q[:, 0] ** 2 + q[:, 1] ** 2 + 4 * np.maximum(np.abs(q[:, 2]) - .8, 0) ** 2).min()
+                    if d < best[0]:
+                        best = (d, (Mi, size, seed))
+                if best[1]:
+                    Mi, size, seed = best[1]
+                    q = (v @ Mi[:3, :3].T + Mi[:3, 3]) / size
+                    row = np.stack([q[:, 0], q[:, 1], seed * 4 + 2 + np.clip(q[:, 2], -1.9, 1.9)], 1)[idx].astype("f")
+            out.append(row)
+        return np.concatenate(out)
+
+    def _exposure(self, p):
+        """Shells, rods and joints of a mech that carry no armour paint count as inner hull (0.1)."""
+        from .palette import SURFACES
+        e = p.get("expose", 1.0)
+        if not self.mech or e != 1.0 or p.get("armour"):
+            return e
+        return e if any(SURFACES[self.mats[m]][1] in ("paint", "cloth") for m in set(p["mats"])) else .1
+
+    @contextmanager
     def mirrored(self):
         with self.at(MIRROR):
             yield self
@@ -233,11 +338,12 @@ class Build:
 
     # -- core ---------------------------------------------------------------
     def add(self, verts, faces, mats, bevel=0.0, angle=30, hidden=None, segs=1, smooth=40,
-            puv=None, psize=None, flat=None):
+            puv=None, psize=None, flat=None, expose=None):
         """Add raw geometry. mats: one name or one per face. bevel: chamfer width in metres.
 
         puv: per vertex (x, y) position on the plate in metres, psize: the plate's (w, h) per face
         or None; the painted material reads both to draw the inlay line along the border.
+        expose: tear exposure override (default: the `expose` context value).
         """
         bm = bmesh.new()
         lp, ls = bm.loops.layers.uv.new("plate"), bm.loops.layers.uv.new("psize")
@@ -296,7 +402,8 @@ class Build:
             hidden=[bool(f[hl]) or self._hidden[-1] for f in bm.faces],
             plate=[(*lo[lp].uv, *lo[ls].uv) for f in bm.faces for lo in f.loops],
             has_uv=[f[hp] for f in bm.faces], edge=[f[ed] for f in bm.faces],
-            bone=self._bone[-1], smooth=smooth)
+            bone=self._bone[-1], smooth=smooth,
+            expose=self._expose[-1] if expose is None else expose)
         bm.free()
         self.pieces.append(piece)
         return piece
@@ -305,7 +412,7 @@ class Build:
     def plate(self, P, us=5, vs=4, t=.03, trim=.0, rise=None, mat="ivory", tmat="gold",
               back_mat="dark", bevel=.005, sides="LRTB", flip=False, back=True, rivets=None,
               rivet_r=.012, rivet_mat="gold", smooth=40, inlay=True, walls="LRTB",
-              rivet_segs=7):
+              rivet_segs=None, expose=None):
         """Armour plate on the patch P(u, v); u runs to the character's left, v downwards.
 
         trim: width of the raised metal border on the given sides (Left, Right, Top, Bottom of
@@ -429,16 +536,22 @@ class Build:
                     elif k == "hi" and level[ni][nj] == "lo":
                         face([vid("hi", *b), vid("hi", *a), vid("lo", *a), vid("lo", *b)], tmat, side=True)
         self.add(verts, faces, mats, bevel=bevel, hidden=hid, smooth=smooth, puv=puv, psize=psize,
-                 flat=flat)
+                 flat=flat, expose=expose)
         if trim and tmat != mat:
             self.pieces[-1]["bead"] = self.mats.index(tmat)     # border shades as one rolled bead
+        from .palette import SURFACES
+        armour = not self.env and SURFACES.get(mat, (0, ""))[1] == "paint"      # tears with border, back and rivets
+        self.pieces[-1]["armour"] = armour
 
         def place(u, v, off=0.0):
             p, n = P(u, v), normal(u, v)
             m = aim(p + n * off, p + n * (off + 1), up=(0, 0, 1))
             return m
+        self.pieces[-1]["plate_at"] = lambda u, v, m=self._m[-1]: m @ place(u, v)
+        self.pieces[-1]["plate_size"] = (pw, ph)
         for (u, v) in rivets or ():
-            self.rivet(place(u, v), rivet_r, rivet_mat, segs=rivet_segs)
+            self.rivet(place(u, v), rivet_r, rivet_mat, segs=rivet_segs or self.rivet_segs)
+            self.pieces[-1]["armour"] = armour
         return place
 
     # -- solids -------------------------------------------------------------
@@ -615,7 +728,11 @@ class Build:
                                    r * .07, ring, segs=6)
 
     def gem(self, w, h, d, mat="crystal", frame=None, fw=.02, fd=.03):
-        """Diamond crystal facing local +Z, w wide, h tall, d deep; optional metal frame."""
+        """Diamond crystal facing local +Z, w wide, h tall, d deep; optional metal frame. Never tears."""
+        with self.expose(0):
+            self._gem(w, h, d, mat, frame, fw, fd)
+
+    def _gem(self, w, h, d, mat="crystal", frame=None, fw=.02, fd=.03):
         o = [(0, h / 2), (-w / 2, 0), (0, -h / 2), (w / 2, 0)]
         k = .42
         vs = [(x, y, 0) for x, y in o] + [(x * k, y * k, d) for x, y in o]
@@ -662,6 +779,22 @@ class Build:
         for nm, a in (("UVMap", uv), ("UV2", pl4[:, 2:4])):
             la = me.uv_layers.new(name=nm, do_init=False)
             la.data.foreach_set("uv", np.stack([a[:, 0], 1 - a[:, 1]], 1).astype("f").ravel())
+        # UV3.x = tear exposure per vertex, zero inside the connector guard zones
+        pcount = np.array([sum(len(f) for f in p["f"]) for p in self.pieces], "i")
+        exp = np.repeat(np.array([self._exposure(p) for p in self.pieces], "f"), pcount)
+        if len(exp) != n:
+            exp = np.resize(exp, n)
+        for M, rad, dep in self.guard:
+            Mi = np.array(M.inverted(), "f")
+            loc = co @ Mi[:3, :3].T + Mi[:3, 3]
+            inside = (np.abs(loc[:, 2]) < dep) & (np.hypot(loc[:, 0], loc[:, 1]) < rad)
+            exp = np.where(inside, 0.0, exp)
+        # the other three values: place in the frame of the nearest wound (player mechs, else 0)
+        wd = self._wound_data() if self.mech else np.zeros((n, 3), "f")
+        la = me.uv_layers.new(name="UV3", do_init=False)
+        la.data.foreach_set("uv", np.stack([exp, 1 - wd[:, 0]], 1).astype("f").ravel())
+        la = me.uv_layers.new(name="UV4", do_init=False)   # second half of CUSTOM0 (RGBA float)
+        la.data.foreach_set("uv", np.stack([wd[:, 1], 1 - wd[:, 2]], 1).astype("f").ravel())
         ids = np.array([surface_id(m, self.env) for m in self.mats])
         fm = np.concatenate([p["mats"] for p in self.pieces]).astype(int)
         rnd = np.random.default_rng(7).random(len(self.pieces) + 1)

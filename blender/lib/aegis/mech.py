@@ -34,7 +34,7 @@ def ball_joint(b, sp, name, mat="dark", segs=24):
     off = {"arm": .62, "hip": .55}[name] * r
     rad = math.hypot(r, off)
     lat0 = math.degrees(math.asin(off / rad))      # latitude of the loop towards the torso
-    with b.at(ring_frames(sp)[name], T(0, 0, off)):
+    with b.expose(0), b.at(ring_frames(sp)[name], T(0, 0, off)):
         lats = [-72, -lat0 - 20, -lat0 - 9, -lat0, -lat0 + 9, -lat0 + 20, 0, 22, 45, 68]
         prof = [(rad * math.cos(math.radians(a)), rad * math.sin(math.radians(a))) for a in lats]
         prof[3] = (r, -off)
@@ -103,7 +103,7 @@ def finger(b, pts, w, t, mat="dark", guard=None):
             b.cyl((0, -w * s * .52, 0), (0, w * s * .52, 0), t * .50 * s, segs=8, mat="gun",
                   bevel=0)
             if guard and i < 2:
-                with b.at(T(t * .52 * s, 0, L * .48)):
+                with b.at(T(-t * .52 * s, 0, L * .48)):      # local -X is the back of the hand
                     b.box((t * .26, w * .84 * s, L * .60), mat=guard, bevel=w * .1,
                           taper=(1, .85))
 

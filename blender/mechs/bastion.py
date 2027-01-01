@@ -8,13 +8,123 @@ import math
 from mathutils import Matrix, Vector as V
 
 from aegis import emblems as E
+from aegis import hull as HL
+from aegis import mech as MK
 from aegis.geo import (MIRROR, R, S, T, aim, bezier, body_surf, lerp, linspace, net, pl, smooth_fn,
                        wrap)
+from aegis.hull import pad, pad_frame
 from aegis.mech import ball_joint, cape_mesh, feather, hand, nozzle, pipe, tank
 from aegis.rig import BASTION as SP, connector
 
 G, IV, DK, GN, BR = "gold", "ivory", "dark", "gun", "brass"
 TR, TH, BV, RV = .040, .052, .0045, .018     # trim, thickness, chamfer, bolt head
+INNER = .1                                   # exposure of the inner hull: never torn, lit as an interior
+
+
+# ------------------------------------------------------------------ trophy seats (model list 4.7c)
+# Every seat is the applied plate of its armour shell: flat field of 0.45 x 0.45 m inside a slim border,
+# its points follow the points of the plate below. Patches are in the hanging pose of the limb.
+def level(P, k=.7, lift=0.0):
+    """The patch P pressed towards the plane through its corners, so a trophy with a flat back sits on it."""
+    a, b_, c, d = P(0, 0), P(1, 0), P(0, 1), P(1, 1)
+    n = (c - a).cross(b_ - a).normalized()
+    hi = max((P(u, v) - a.lerp(b_, u).lerp(c.lerp(d, u), v)).dot(n) for u in (.3, .5, .7) for v in (.3, .5, .7))
+
+    def Q(u, v):
+        p = P(u, v)
+        h = (p - a.lerp(b_, u).lerp(c.lerp(d, u), v)).dot(n)
+        return p + n * ((hi - h) * k + lift)
+    return Q
+
+
+def seat_torso():
+    """Plackart between crystal and belt: a flat middle facet, two wings that turn back to the flanks."""
+    rows = [((6.285, 6.285, 6.285), -.700, .240, -.560, .470), ((6.150, 6.150, 6.150), -.811, .278, -.655, .505),
+            ((5.600, 5.600, 5.610), -.833, .272, -.680, .415), ((5.455, 5.515, 5.555), -.795, .170, -.665, .300)]
+    return net([[(-xo, yo, c), (-xi, y, b_), (0, y, a), (xi, y, b_), (xo, yo, c)] for (a, b_, c), y, xi, yo, xo in rows])
+
+
+def torso_field():
+    """The seat itself: the flat middle facet of the plackart."""
+    return net([[(s * w, y, z) for s in (-1, 0, 1)] for w, y, z in ((.262, -.826, 6.135), (.272, -.838, 5.870), (.262, -.848, 5.605))])
+
+
+def shoulder_xf():
+    x, y, z = SP.shoulder
+    return T(x, y, z) @ R("Y", -5) @ T(-x, -y, -z)
+
+
+def seat_shoulder():
+    return level(wrap(pauldron_surf(), (-5, 41), [(0, .27), (.5, .235), (1, .27)], [(0, .715), (.5, .765), (1, .715)], .040), .6)
+
+
+def upper_surf(x, y, box=False):
+    if box:        # the left one is squarer and longer: it carries the seat
+        return body_surf([(6.46, 6.46, .31, .33, .33, x, y), (6.08, 6.08, .355, .375, .385, x, y), (5.62, 5.62, .345, .34, .35, x, y), (5.40, 5.40, .335, .33, .33, x, y)], n=4.0)
+    return body_surf([(6.46, 6.46, .31, .33, .33, x, y), (6.08, 6.08, .36, .375, .385, x, y), (5.62, 5.62, .31, .32, .34, x, y)], n=2.9)
+
+
+def seat_upper():
+    x, y, _ = SP.shoulder
+    return level(wrap(upper_surf(x, y, True), (55, 125), [(0, 6.045), (.5, 6.13), (1, 6.045)], [(0, 5.555), (.5, 5.47), (1, 5.555)], .046), .5)
+
+
+def seat_forearm():
+    x, y, _ = SP.shoulder
+    return level(wrap(forearm_surf(x, y), (62, 118), [(0, 5.175), (.5, 5.225), (1, 5.175)], [(0, 4.675), (.5, 4.605), (1, 4.675)], .044), .6)
+
+
+def shin_surf(hx, hy):
+    return body_surf([(2.55, 2.55, .41, .42, .46, hx, hy), (2.05, 2.05, .445, .445, .52, hx, hy), (1.60, 1.60, .415, .39, .44, hx, hy), (1.25, 1.25, .36, .37, .39, hx, hy),
+                      (.90, .90, .43, .45, .42, hx, hy), (.70, .70, .47, .50, .46, hx, hy)], n=3.2)
+
+
+def seat_shin():
+    hx, hy, _ = SP.hip
+    return level(wrap(shin_surf(hx, hy), (58, 122), [(0, 2.025), (.5, 2.095), (1, 2.045)], [(0, 1.515), (.5, 1.425), (1, 1.515)], .040), .6)
+
+
+def mounts():
+    """The six trophy mounting points: {slot: (point, outward normal, up)} on the model surface."""
+    A, L, Sx = SP.arm_matrix(), SP.leg_matrix(), shoulder_xf()
+
+    def fr(P, M):
+        return pad_frame(lambda u, v: M @ P(u, v), .004)
+
+    def mirror_mount(m):         # all three vectors: the up axis of a slanted arm turns over as well
+        return tuple(V((-a.x, a.y, a.z)) for a in m)
+    return {"torso": fr(torso_field(), T(0, 0, 0)), "l_shoulder": fr(seat_shoulder(), Sx), "l_arm": fr(seat_upper(), A),
+            "r_arm": mirror_mount(fr(seat_forearm(), A)), "l_leg": fr(seat_shin(), L), "r_leg": mirror_mount(fr(seat_shin(), L))}
+
+
+# ------------------------------------------------------------------ inner hull (model list 4.7b)
+def ram(b, p, q, r, segs=7, rod=BR):
+    """Plain hydraulic cylinder of the inner hull."""
+    p, q = V(p), V(q)
+    L = (q - p).length
+    with b.expose(INNER), b.at(aim(p, q)):
+        b.lathe([(r * .7, 0), (r, .01), (r, L * .58), (r * .55, L * .60), (r * .55, L)], segs=segs, mats=[GN, GN, GN, rod], smooth=30)
+
+
+def rib(b, surf, z, a0, a1, off, w=.075, h=.024, n=7, mat=GN):
+    HL.rib(b, surf, z, max(a0, a1), min(a0, a1), off, w=w, h=h, n=n, mat=mat)      # falling angles: faces outwards
+
+
+def duct(b, surf, pts, r, off, mat="rubber", segs=6, n=2):
+    """Pipe or cable of the inner hull along (angle, z) points of a body surface."""
+    with b.expose(INNER):
+        b.tube(bezier([surf(a, z, off) for a, z in pts], n), r, segs=segs, mat=mat)
+
+
+def tear(b, surf, a, z, rx, ry, rot=0.0, late=None):
+    """Places one large tear of the damage shader where the inner hull below is worth seeing."""
+    p, q = surf(a, z, .02), surf(a, z, .06)
+    b.wound(aim(p, q, up=(0, 0, 1)), rx, ry, rot=rot, late=late)
+
+
+def shield_zone(b, p, n, r, d):
+    """No tears within r of the axis p + n: round the crystal, the joints and the seats."""
+    b.guard.append((b.matrix @ aim(p, V(p) + V(n)), r, d))
 
 
 # ------------------------------------------------------------------ helpers
@@ -28,7 +138,7 @@ def twice(b, fn, x=0.0):
 def bolt(b, m, r=.017, mat=G):
     """Hexagon bolt head; +Z of m is the outward normal."""
     with b.at(m):
-        b.lathe([(r, 0), (r * .92, r * .72)], segs=6, mat=mat, caps=(False, True), smooth=15)
+        return b.lathe([(r, 0), (r * .92, r * .72)], segs=6, mat=mat, caps=(False, True), smooth=15)
 
 
 def armour(b, P, us, vs, t=TH, trim=TR, rivets=(), rivet_r=RV, rivet_mat=G, rows="", **kw):
@@ -40,6 +150,8 @@ def armour(b, P, us, vs, t=TH, trim=TR, rivets=(), rivet_r=RV, rivet_mat=G, rows
     kw["bevel"] = min(kw.get("bevel", BV), BV)
     kw.setdefault("smooth", 22)
     pl_ = b.plate(P, us=us, vs=vs, t=t, trim=trim, **kw)
+    torn = b.pieces[-1].get("armour", False)          # the bolts go with their plate when it tears
+    first = len(b.pieces)
     for u, v in rivets or ():
         bolt(b, pl_(u, v), rivet_r, rivet_mat)
     gap = trim + .036
@@ -57,6 +169,8 @@ def armour(b, P, us, vs, t=TH, trim=TR, rivets=(), rivet_r=RV, rivet_mat=G, rows
             else:
                 k = gap / length(lambda x: P(x, w))
                 bolt(b, pl_(k if side == "L" else 1 - k, w), rivet_r * .82, rivet_mat)
+    for p in b.pieces[first:]:
+        p["armour"] = torn
     return pl_
 
 
@@ -72,7 +186,7 @@ def seam(b, pts, half, side=(1, 0, 0), h=.022, mat=G):
     b.loft(rings, mat=mat, smooth=20)
 
 
-def strut(b, p, q, r, segs=12, barrel=BR):
+def strut(b, p, q, r, segs=10, barrel=BR):
     """Big hydraulic strut: dark ends, thick brass barrel with two collars."""
     p, q = V(p), V(q)
     L = (q - p).length
@@ -154,10 +268,19 @@ def helm(b):
         with b.hidden():
             b.loft([[H(a, s, -.055) for a in range(0, 360, 20)] for s in (7.45, 7.58, 7.76, 7.92, 8.06, 8.16)], mat=DK)
             b.plate(wrap(H, (-74, 74), 7.92, 7.68, -.030), us=9, vs=2, t=.012, mat="rubber", bevel=0, back=False)
+        # inner hull: two hoops, coolant pipes and cable looms round the skull
+        rib(b, H, 7.74, 62, 298, -.056, w=.06, h=.018, n=8)
+        rib(b, H, 8.02, 64, 296, -.056, w=.05, h=.018, n=8)
+        for a in (118, 242):
+            duct(b, H, [(a, 7.60), (a + 8, 7.84), (a - 4, 8.10)], .016, -.050, mat=BR, segs=5)
+        for a in (152, 166, 200):
+            duct(b, H, [(a, 7.58), (a + 6, 7.84), (a, 8.12)], .014, -.048, segs=5)
+        tear(b, H, -116, 7.90, .20, .13, 35, 1)
+        tear(b, H, 142, 8.04, .22, .13, -25, 3)
         # skull
         armour(b, wrap(H, (54, 306), 8.222, [(0, 7.93), (.12, 7.90), (.18, 7.66), (.34, 7.58), (.5, 7.53), (.66, 7.58), (.82, 7.66), (.88, 7.90), (1, 7.93)]),
                us=[0, .12, .18, .28, .39, .5, .61, .72, .82, .88, 1], vs=[0, .16, .38, .68, 1], t=.040, trim=.028, sides="B", bevel=.006,
-               rivets=[(.23, .86), (.77, .86), (.40, .90), (.60, .90)], rivet_r=.015, smooth=26)
+               rivets=[(.23, .86), (.77, .86), (.40, .90), (.60, .90)], rivet_r=.015, smooth=26, back=False)
         # brow visor: three facets that meet in a beak above the nose
 
         def brow_off(u, v):
@@ -251,47 +374,65 @@ def torso(b):
         with b.hidden():
             b.loft([[C(a, s, -.08) if not (-40 < ((a + 180) % 360 - 180) < 40 and s > 6.1) else C(a, s, -.34)
                      for a in range(0, 360, 15)] for s in (5.95, 6.12, 6.35, 6.6, 6.85, 7.05, 7.17)], mat=DK)
+        # inner hull of the chest: frames, feed pipes, rams and cable looms between shell and armour
+        for z_, a0, a1 in ((6.20, 26, 86), (6.48, 24, 90), (6.72, 24, 88), (6.95, 22, 80)):
+            for s in (-1, 1):
+                rib(b, C, z_, s * a0, s * a1, -.072, w=.085, h=.030, n=5)
+        for s in (-1, 1):
+            duct(b, C, [(s * 33, 6.46), (s * 35, 6.70), (s * 31, 7.02)], .030, -.058, mat=BR)
+            duct(b, C, [(s * 47, 6.10), (s * 52, 6.50), (s * 45, 7.00)], .024, -.052)
+            duct(b, C, [(s * 53, 6.10), (s * 58, 6.50), (s * 51, 7.00)], .018, -.050)
+            ram(b, C(s * 68, 6.14, -.060), C(s * 66, 6.66, -.056), .034)
+            duct(b, C, [(s * 78, 6.24), (s * 76, 6.55), (s * 79, 6.92)], .026, -.056, mat="copper")
+            duct(b, C, [(s * 100, 6.22), (s * 104, 6.50), (s * 100, 6.80)], .028, -.058, mat=BR)
+            duct(b, C, [(s * 114, 6.24), (s * 118, 6.50), (s * 112, 6.80)], .024, -.056)
+            for z_ in (6.42, 6.72):
+                rib(b, C, z_, s * 94, s * 174, -.072, w=.080, h=.028, n=6)
+            duct(b, C, [(s * 140, 6.30), (s * 144, 6.60), (s * 138, 6.96)], .030, -.060, mat=BR)
+            duct(b, C, [(s * 154, 6.28), (s * 158, 6.60), (s * 152, 7.00)], .022, -.054)
             b.plate(wrap(C, (-34, 34), 6.98, 6.14, -.30), us=5, vs=[0, .33, .36, .66, .69, 1], t=.04, mat="leather", bevel=.008, back=False)
         with b.at(T(0, .036, 0)):
-            b.lathe([(.46, 7.00), (.405, 7.07), (.365, 7.13)], segs=24, mat=GN, caps=(False, False))
             b.lathe([(.370, 7.12), (.440, 7.14), (.470, 7.30), (.455, 7.31), (.400, 7.20)], segs=24, mat=DK, caps=(False, False))
+
+        tear(b, C, -50, 6.52, .36, .22, 50, 0)
+        tear(b, C, -152, 6.66, .28, .17, -35, 1)
+        tear(b, C, 62, 6.36, .24, .13, -60, 2)
 
         def side():
             # shoulder yoke: drum, ribbed seat and two struts
             b.cyl((.62, .04, 6.70), (1.25, .04, 6.70), .285, segs=22, mat=DK)
             with b.at(T(0, .04, 6.70) @ R("Y", 90)):
                 b.lathe([(.30, .88), (.43, .90), (.46, .93), (.46, .99), (.37, 1.00), (.37, 1.04), (.45, 1.05), (.45, 1.11), (.36, 1.13)], segs=18,
-                        mats=[DK, DK, GN, DK, DK, GN, GN, DK], caps=(False, False), bevel=.006)
+                        mats=[DK, DK, GN, DK, DK, GN, GN, DK], caps=(False, False))
             for k in range(6):
                 a = math.radians(k * 60 + 15)
                 b.rivet(T(1.112, .04 + .405 * math.cos(a), 6.70 + .405 * math.sin(a)) @ R("Y", 90), .022, BR, segs=5)
             b.piston((.60, -.38, 6.36), (1.20, -.20, 6.56), r=.048)
-            b.piston((.55, .46, 6.40), (1.20, .24, 6.58), r=.048)
-            b.cyl((1.10, .04, 6.98), (1.10, .04, 7.14), .135, segs=16, mat=GN, bevel=.005)
+            b.cyl((1.10, .04, 6.98), (1.10, .04, 7.14), .135, segs=12, mat=GN, bevel=0)
             # upper chest plate
             armour(b, wrap(C, (13, 80), [(0, 7.125), (.45, 7.165), (1, 7.060)], [(0, 6.745), (.36, 6.815), (1, 6.925)],
                            lambda u, v: .030 + .016 * v), us=[0, .18, .36, .6, .8, 1], vs=[0, .5, 1],
-                   rivets=[(.16, .74)], rows="T6")
+                   rivets=[(.16, .74)], rows="T6", back=False)
             # great breastplate, its outer corner hangs over the ribs
             pec = armour(b, wrap(C, (17, 88), [(0, 6.715), (.36, 6.785), (1, 6.900)], [(0, 6.40), (.28, 6.42), (.42, 6.29), (.84, 5.96), (1, 6.12)],
                                  lambda u, v: .022 + .034 * max(0, 1 - abs(v - .36) * 2.4) + .050 * v * v),
                          us=[0, .14, .28, .42, .55, .70, .84, 1], vs=[0, .36, .78, 1], trim=.046, smooth=12,
-                         rivets=[(.20, .20), (.90, .22)], rows="B8 L2")
+                         rivets=[(.20, .20), (.90, .22)], rows="B8 L2", back=False)
             clasp(b, pec(.60, .06, .03), w=.20, h=.10, d=.07)
             # flank
             armour(b, wrap(C, (92, 127), [(0, 6.82), (1, 6.84)], [(0, 6.24), (.5, 6.14), (1, 6.26)], .0), us=[0, .5, 1], vs=[0, .5, 1],
-                   rivets=[(.5, .22), (.5, .80)])
+                   rivets=[(.5, .22), (.5, .80)], back=False)
             # trapezius plate between collar and shoulder
             P = net([[(.46, -.22, 7.19), (.50, .04, 7.25), (.46, .28, 7.22)], [(.70, -.28, 7.13), (.74, .04, 7.18), (.70, .30, 7.15)],
                      [(.93, -.26, 7.03), (.97, .04, 7.07), (.93, .28, 7.05)]])
-            armour(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.044, trim=.032, rivets=[(.5, .24), (.5, .78)])
+            armour(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.044, trim=.032, rivets=[(.5, .24), (.5, .78)], back=False)
             # collar wing
             K = body_surf([(7.10, 7.10, .47, .42, .43, 0, .04), (7.56, 7.56, .53, .47, .50, 0, .05)], n=2.6)
             armour(b, wrap(K, (31, 174), [(0, 7.34), (.16, 7.43), (.50, 7.56), (.8, 7.57), (1, 7.50)], [(0, 7.16), (1, 7.13)]),
                    us=[0, .16, .33, .5, .66, .82, 1], vs=3, t=.046, trim=.034, sides="TLR", rivets=[(.09, .55), (.42, .55), (.90, .55)], smooth=28)
             # shoulder blades
             armour(b, wrap(C, (129, 176.5), [(0, 7.00), (1, 7.12)], [(0, 6.38), (.5, 6.24), (1, 6.12)], .012), us=[0, .25, .5, .75, 1],
-                   vs=[0, .33, .66, 1], rows="T4 B4")
+                   vs=[0, .33, .66, 1], rows="T4 B4", back=False)
             # chest exhaust below the breastplate, pointing down
             p, d = V(SP.thrusters["thruster_chest_L"][0]), V(SP.thrusters["thruster_chest_L"][1]).normalized()
             with b.at(T(*p), S(1.35)):
@@ -302,7 +443,6 @@ def torso(b):
             with b.at(T(*p), S(2.15)):
                 o = V((0, 0, 0))
                 nozzle(b, aim(d * -.13, o), .112, .235, segs=16)
-                b.cyl(d * -.27, d * -.17, .066, .078, segs=14, mat=GN, bevel=.003)
                 with b.at(aim(d * -.13, o)):
                     b.lathe([(.080, -.050), (.092, -.045), (.092, -.022), (.080, -.017)], segs=16, mat=BR, caps=(False, False), smooth=20)
                     for q in (-1, 1):
@@ -319,7 +459,7 @@ def torso(b):
         # spine ridge and cape yoke; the back stays free of tanks and pipes
         spine = net([[(.11, .630, 7.15), (0, .705, 7.17), (-.11, .630, 7.15)], [(.17, .735, 6.80), (0, .830, 6.80), (-.17, .735, 6.80)],
                      [(.12, .705, 6.40), (0, .805, 6.38), (-.12, .705, 6.40)], [(.06, .600, 6.08), (0, .665, 5.97), (-.06, .600, 6.08)]])
-        armour(b, spine, us=[0, .5, 1], vs=[0, .17, .3333, .5, .6667, .85, 1], trim=.032, rivets=[(.5, .12)])
+        armour(b, spine, us=[0, .5, 1], vs=[0, .17, .3333, .5, .6667, .85, 1], trim=.032, rivets=[(.5, .12)], back=False)
         yoke = net([[(.50, .60, 7.125), (.24, .735, 7.135), (0, .785, 7.14), (-.24, .735, 7.135), (-.50, .60, 7.125)],
                     [(.48, .665, 6.975), (.24, .800, 6.965), (0, .850, 6.935), (-.24, .800, 6.965), (-.48, .665, 6.975)]])
         armour(b, yoke, us=[0, .25, .5, .75, 1], vs=2, trim=0, mat=G, rivets=[(.06, .5), (.25, .5), (.75, .5), (.94, .5)], rivet_mat=BR)
@@ -332,15 +472,15 @@ def torso(b):
                 b.rivet(T(.044 * math.cos(a), .044 * math.sin(a), .012), .006, "filigree", segs=5)
     # ---- hatch with the Aether crystal
     with b.bone("hatch"):
-        armour(b, wrap(C, (-21, 21), [(0, 7.08), (.5, 7.02), (1, 7.08)], [(0, 6.42), (.25, 6.25), (.5, 5.94), (.75, 6.25), (1, 6.42)],
+        armour(b, wrap(C, (-21, 21), [(0, 7.08), (.5, 7.02), (1, 7.08)], [(0, 6.44), (.25, 6.33), (.5, 6.215), (.75, 6.33), (1, 6.44)],
                        lambda u, v: .082 + .040 * max(0, 1 - abs(u - .5) * 2)), us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.06, trim=.038,
-               rivets=[(.12, .10), (.88, .10), (.16, .86), (.84, .86)])
+               rivets=[(.12, .10), (.88, .10), (.15, .88), (.85, .88)], back=False)
         pts = lambda x, zt, zb, ys, yt, yb: [V((0, yt, zt)), V((-x, ys, 6.64)), V((0, yb, zb)), V((x, ys, 6.64))]
-        kite(b, pts(.200, 6.970, 6.310, -.915, -.850, -.880), pts(.325, 7.270, 5.960, -.870, -.540, -.670),
-             pts(.255, 7.090, 6.150, -.910, -.745, -.810), .060)
-        with b.at(T(0, -.880, 6.64) @ R("X", 87)):
-            b.gem(.39, .655, .115)
-        for x, z, y in ((0, 7.10, -.752), (0, 6.095, -.790)):
+        kite(b, pts(.200, 6.970, 6.350, -.915, -.850, -.880), pts(.325, 7.270, 6.225, -.870, -.540, -.745),
+             pts(.255, 7.090, 6.285, -.910, -.745, -.840), .060)
+        with b.at(T(0, -.880, 6.66) @ R("X", 87)):
+            b.gem(.39, .615, .115)
+        for x, z, y in ((0, 7.10, -.752),):
             with b.at(aim((0, y - .015, z), (0, y - 1, z))):
                 E.stamp(b, E.star4(.052), T(), 1, .016, mat=BR, bevel=.002)
 
@@ -348,6 +488,17 @@ def torso(b):
             b.cyl((.10, -.545, 7.105), (.27, -.520, 7.105), .042, segs=12, mat=G, bevel=.008)
             b.rivet(aim((.290, -.915, 6.64), (.32, -1.3, 6.64)), .024, BR)
         twice(b, side)
+    # ---- plackart: the free seat on the belly, carried by the chest (bone of trophy_mount_torso)
+    with b.bone("spine_upper"):
+        shield_zone(b, (0, -.80, 5.86), (0, -1, 0), .36, .30)
+        shield_zone(b, (0, -.90, 6.62), (0, -1, 0), .34, .40)
+        belly = armour(b, seat_torso(), us=[0, .25, .5, .75, 1], vs=[0, .3333, .6667, 1], t=.056, trim=.036, smooth=16, inlay=False, back=False)
+        for s in (.10, .90):
+            for v in (.30, .68):
+                bolt(b, belly(s, v), .016)["armour"] = True
+        pad(b, torso_field(), t=.040, trim=.026, back=False)
+        for s in (-1, 1):        # brackets to the ribs
+            b.cyl((s * .30, -.50, 6.16), (s * .33, -.66, 6.06), .040, segs=8, mat=GN, bevel=0)
     # ---- abdomen
     with b.bone("spine_lower"):
         with b.hidden():
@@ -356,12 +507,11 @@ def torso(b):
         def side():
             rows = [(6.125, 5.945), (5.930, 5.720), (5.705, 5.500)]
             for i, (z0, z1) in enumerate(rows):
-                b.plate(wrap(W_, (3, 32), [(0, z0 - .045), (1, z0)], [(0, z1 - .045), (.6, z1 - .01), (1, z1)], .014 + .006 * i), us=[0, .6, 1], vs=[0, .5, 1],
-                        t=.045, mat=GN, bevel=.006)
+                b.plate(wrap(W_, (22, 33), z0, z1, .012), us=2, vs=[0, .5, 1], t=.045, mat=GN, bevel=.006, back=False)
                 b.plate(wrap(W_, (36, 66), [(0, z0 - .01), (1, z0 + .03)], [(0, z1 - .01), (.5, z1 - .02), (1, z1 + .03)], .006), us=[0, .5, 1], vs=[0, .5, 1],
-                        t=.045, mat=DK, bevel=.006)
+                        t=.045, mat=DK, bevel=.006, back=False)
                 b.plate(wrap(W_, (70, 108), [(0, z0 + .03), (1, z0 + .05)], [(0, z1 + .03), (1, z1 + .05)], -.002), us=[0, .5, 1], vs=[0, .5, 1],
-                        t=.045, mat=GN if i == 1 else DK, bevel=.006)
+                        t=.045, mat=GN if i == 1 else DK, bevel=.006, back=False)
                 b.rivet(aim(W_(51, (z0 + z1) / 2, .006), W_(51, (z0 + z1) / 2, .5)), .020, BR)
             b.piston((.435, -.470, 5.50), (.545, -.520, 6.05), r=.040)
             b.tube([W_(34, s, .010) for s in (5.50, 5.66, 5.82, 5.98, 6.12)], .020, segs=6, mat=BR)
@@ -369,7 +519,9 @@ def torso(b):
             b.hose([(.50, .36, 5.40), (.64, .42, 5.72), (.56, .46, 6.06)], .046, segs=7, mat="rubber", ribs=.115, n=5)
             # kidney plate
             armour(b, wrap(W_, (112, 152), [(0, 5.94), (1, 5.98)], [(0, 5.66), (.5, 5.60), (1, 5.66)], .018), us=[0, .5, 1], vs=[0, .5, 1], t=.044, trim=.032,
-                   rivets=[(.5, .5)])
+                   rivets=[(.5, .5)], back=False)
+            duct(b, W_, [(120, 5.64), (126, 5.80), (121, 5.94)], .026, -.040, mat=BR)
+            duct(b, W_, [(136, 5.64), (142, 5.80), (138, 5.94)], .022, -.038)
         twice(b, side)
         b.loft([[Hp(a, 5.565, .005) for a in range(0, 360, 18)], [W_(a, 5.66, .050) for a in range(0, 360, 18)], [W_(a, 5.72, -.01) for a in range(0, 360, 18)]],
                mat="rubber", caps=(False, False))
@@ -384,23 +536,31 @@ def torso(b):
         with b.hidden():
             b.loft([[Hp(a, s, -.04) for a in range(0, 360, 18)] for s in (4.24, 4.45, 4.75, 5.05, 5.35, 5.62)], mat=DK)
 
+        # inner hull of the hips: one frame, pipes behind the belt and the joint plates
+        for s in (-1, 1):
+            rib(b, Hp, 5.44, s * 28, s * 174, -.034, w=.11, h=.026, n=9)
+            for a, r, m in ((36, .028, BR), (47, .022, "rubber"), (57, .022, "rubber"), (126, .028, BR), (139, .022, "rubber")):
+                duct(b, Hp, [(s * a, 4.96), (s * (a + 2), 5.12), (s * a, 5.27)], r, -.030, mat=m, n=1)
+
+        tear(b, Hp, 44, 5.14, .20, .12, 20, 3)
+
         def side():
             # belt: bolted blocks with clasps
             for j, (a0, a1, o) in enumerate(((25, 56, .055), (59, 101, .040), (104, 139, .040), (142, 177, .050))):
                 pt = armour(b, wrap(Hp, (a0, a1), 5.655, [(0, 5.295), (.5, 5.255), (1, 5.295)], o), us=[0, .5, 1], vs=[0, .5, 1], t=.060, trim=.034,
-                            rows="T3 B3")
+                            rows="T2 B2", back=False)
                 clasp(b, pt(.5, .42, .035), w=.15, h=.19, d=.085, mat=BR if j % 2 else G)
             # plates in front of the hip joint
-            armour(b, wrap(Hp, (29, 62), 5.24, [(0, 4.78), (1, 4.98)], .018), us=[0, .5, 1], vs=[0, .5, 1], t=.046, trim=.034, rivets=[(.5, .25)])
-            armour(b, wrap(Hp, (118, 150), 5.24, [(0, 4.94), (1, 4.84)], .018), us=[0, .5, 1], vs=[0, .5, 1], t=.046, trim=.034, rivets=[(.5, .5)])
+            armour(b, wrap(Hp, (29, 62), 5.24, [(0, 4.78), (1, 4.98)], .018), us=[0, .5, 1], vs=[0, .5, 1], t=.046, trim=.034, rivets=[(.5, .25)], back=False)
+            armour(b, wrap(Hp, (118, 150), 5.24, [(0, 4.94), (1, 4.84)], .018), us=[0, .5, 1], vs=[0, .5, 1], t=.046, trim=.034, rivets=[(.5, .5)], back=False)
         twice(b, side)
         # buckle, chevron and tabard
-        w, y = [(5.70, .235), (5.44, .290), (5.30, .290)], [(5.70, -.735), (5.30, -.790)]
-        armour(b, front(w, [(0, 5.69), (.5, 5.655), (1, 5.69)], [(0, 5.47), (.5, 5.345), (1, 5.47)], y, .060), us=[0, .25, .5, .75, 1], vs=[0, .5, 1],
-               trim=.034, rivets=[(.16, .30), (.84, .30)])
-        w, y = [(5.55, .49), (5.20, .47), (4.6, .47)], [(5.55, -.660), (5.20, -.745), (4.60, -.800)]
-        armour(b, front(w, [(0, 5.52), (.5, 5.40), (1, 5.52)], [(0, 5.20), (.25, 4.945), (.5, 4.66), (.75, 4.945), (1, 5.20)], y, .115),
-               us=[0, .125, .25, .375, .5, .625, .75, .875, 1], vs=[0, .33, .66, 1], trim=.048, rivets=[(.10, .24), (.90, .24), (.10, .74), (.90, .74), (.33, .80), (.67, .80)])
+        w, y = [(5.70, .235), (5.44, .290), (5.30, .290)], [(5.70, -.680), (5.30, -.735)]
+        armour(b, front(w, [(0, 5.655), (.5, 5.620), (1, 5.655)], [(0, 5.45), (.5, 5.345), (1, 5.45)], y, .034), us=[0, .25, .5, .75, 1], vs=[0, .5, 1],
+               trim=.034, rivets=[(.16, .50), (.84, .50)], back=False)
+        w, y = [(5.55, .49), (5.20, .47), (4.6, .47)], [(5.55, -.640), (5.20, -.740), (4.60, -.800)]
+        armour(b, front(w, [(0, 5.52), (.5, 5.40), (1, 5.52)], [(0, 5.20), (.25, 4.945), (.5, 4.66), (.75, 4.945), (1, 5.20)], y, .088),
+               us=[0, .125, .25, .375, .5, .625, .75, .875, 1], vs=[0, .33, .66, 1], trim=.048, rivets=[(.10, .24), (.90, .24), (.10, .74), (.90, .74), (.33, .80), (.67, .80)], back=False)
         w, y = [(5.2, .36), (4.70, .440), (4.25, .415), (3.7, .36)], [(5.2, -.655), (4.70, -.735), (4.25, -.790), (3.70, -.810)]
         armour(b, front(w, 2 * [(0, 5.15)] + [(1, 5.15)], [(0, 4.26), (.5, 3.74), (1, 4.26)], y, .075), us=[0, .2, .35, .5, .65, .8, 1],
                vs=[0, .25, .47, .7, .87, 1], trim=.046, rows="L6 R6")
@@ -432,21 +592,34 @@ def pauldron_surf():
                       (1.8, 5.80, .84, .68, .66, c, y)], n=2.6)
 
 
-def shoulder(b, tuck=0.0):
+def shoulder(b, left=False):
+    """Right: crown and two lames. Left: crown with the free seat in front, open towards the arm; the mantle hangs below."""
     x, y, z = SP.shoulder
     D = pauldron_surf()
-    with b.bone("shoulder.L"), b.at(T(x, y, z), R("Y", -5), T(-x, -y, -z)):
+    with b.bone("shoulder.L"), b.at(shoulder_xf()):
         # carrier on the torso bracket
-        b.cyl((1.10, y, 7.12), (1.10, y, 7.24), .112, segs=16, mat=GN, bevel=.005)
+        b.cyl((1.10, y, 7.12), (1.10, y, 7.24), .112, segs=10, mat=GN, bevel=0)
         with b.at(T(1.24, y, 7.235)):
             b.box((.46, .22, .09), mat=DK, bevel=.007)
         with b.hidden():
-            b.plate(wrap(D, (-30, 210), .10, 1.05, -.085), us=9, vs=4, t=.02, mat=DK, bevel=0)
+            b.plate(wrap(D, (-30, 210), .10, .80 if left else 1.05, -.085), us=9, vs=4, t=.02, mat=DK, bevel=0)
+        # inner hull: two bows, a feed pipe and a cable over the liner
+        rib(b, D, .62, -12, 192, -.082, w=.085, h=.030, n=8)
+        duct(b, D, [(-6, .30), (14, .48), (20, .76)], .026, -.066, mat=BR, segs=5)
+        duct(b, D, [(40, .34), (62, .52), (76, .78)], .020, -.062, segs=5)
+        duct(b, D, [(140, .34), (118, .52), (104, .78)], .020, -.062, segs=5)
+        if not left:
+            duct(b, D, [(186, .30), (168, .48), (160, .76)], .026, -.066, mat=BR, segs=5)
+            rib(b, D, 1.08, 2, 178, -.150, w=.075, h=.026, n=7)
         # crown: a heavy dome whose rim flares out
 
         def flare(u, v):
+            if left:
+                return .026 + (.030 + .090 * math.exp(-((u - .5) / .20) ** 2)) * v * v
             return .030 + (.050 + .170 * math.exp(-((u - .5) / .17) ** 2)) * v * v
-        crown = wrap(D, ((-64, -28), (244, 208)), .09, [(0, .62), (.18, .84), (.36, .95), (.5, 1.10), (.64, .95), (.82, .84), (1, .62)], flare)
+        rim = [(0, .62), (.18, .85), (.27, .93), (.43, .860), (.5, .850), (.57, .860), (.73, .93), (.82, .85), (1, .62)] if left else \
+            [(0, .62), (.18, .84), (.36, .95), (.5, 1.10), (.64, .95), (.82, .84), (1, .62)]
+        crown = wrap(D, ((-64, -28), (244, 208)), .09, rim, flare)
         armour(b, crown,
                us=[0, .09, .18, .27, .36, .43, .5, .57, .64, .73, .82, .91, 1], vs=[0, .2, .42, .68, 1], t=.060, trim=.050, bevel=.005, smooth=26,
                rows="B14")
@@ -458,7 +631,9 @@ def shoulder(b, tuck=0.0):
             p = crown(cu, cv)
             return p + V((p.x - (x + .1), p.y - y, .55)).normalized() * .030
         armour(b, applied, us=[0, .09, .5, .91, 1], vs=[0, .25, .5, .75, 1], t=.05,
-                     trim=.034, rivets=[(.16, .16), (.84, .16), (.5, .80)])
+                     trim=.034, rivets=[(.16, .16), (.84, .16), (.5, .80)], back=False)
+        if left:
+            pad(b, seat_shoulder(), t=.050, trim=.026, back=False)
         # raised plate towards the neck
         N_ = body_surf([(0, 7.03, .66, .64, .62, x + .07, y), (1, 7.66, .58, .50, .48, x + .07, y)], n=2.5)
         armour(b, wrap(N_, (326, 214), [(0, .36), (.25, .82), (.5, 1.0), (.75, .82), (1, .36)], .0), us=[0, .125, .25, .375, .5, .625, .75, .875, 1],
@@ -468,20 +643,21 @@ def shoulder(b, tuck=0.0):
             ridge = [crown(u, v) for v in (.05, .2, .42, .68, .93)]
             p = ridge[2]
             seam(b, ridge, .024, side=(-(p.y - y), p.x - (x + .1), 0), h=.020)
+        if left:
+            return
         # two lames
         for i, (s0, s1, o) in enumerate(((.90, 1.36, -.060), (1.24, 1.72, -.120))):
-            o -= tuck
             lame = armour(b, wrap(D, (-6 + 10 * i, 186 - 10 * i), s0, [(0, s1 - .18), (.25, s1 - .03), (.5, s1 + .07), (.75, s1 - .03), (1, s1 - .18)],
-                           lambda u, v, o=o: o + (.070 - .5 * tuck) * v),
+                           lambda u, v, o=o: o + .070 * v),
                    us=[0, .125, .25, .375, .5, .625, .75, .875, 1], vs=[0, .4, .75, 1], t=.048, trim=.044, sides="BLR",
                    rows="B10 L2 R2", smooth=26)
-            if not tuck and i == 0:                       # latches that tie the two lames together
+            if i == 0:                       # latches that tie the two lames together
                 for u in (.085, .915):
                     clasp(b, lame(u, .86, .01), w=.08, h=.17)
 
 
 def shoulder_l(b):
-    shoulder(b, tuck=.045)       # the cape lies over the left lames
+    shoulder(b, left=True)
 
 
 def boiler(b):
@@ -511,11 +687,39 @@ def boiler(b):
 
 # ------------------------------------------------------------------ arm (left)
 def forearm_surf(x, y):
-    return body_surf([(5.60, 5.60, .34, .37, .41, x, y), (5.28, 5.28, .455, .49, .52, x, y), (4.98, 4.98, .495, .53, .55, x, y), (4.68, 4.68, .43, .455, .465, x, y),
-                      (4.44, 4.44, .395, .415, .415, x, y), (4.22, 4.22, .425, .445, .445, x, y), (4.02, 4.02, .435, .455, .455, x, y)], n=3.0)
+    return body_surf([(5.60, 5.60, .34, .37, .41, x, y), (5.28, 5.28, .455, .49, .52, x, y), (4.98, 4.98, .495, .53, .55, x, y), (4.68, 4.68, .462, .465, .475, x, y),
+                      (4.44, 4.44, .400, .415, .415, x, y), (4.22, 4.22, .425, .445, .445, x, y), (4.02, 4.02, .435, .455, .455, x, y)], n=3.3)
 
 
-def arm(b):
+def knuckle_finger(b, pts, w, t, mat=DK, guard=None):
+    """Finger of round-nosed links that lap over each joint; a pin head only where the side is open."""
+    out = {-.072: (-1,), .072: (1,)}.get(round(V(pts[0]).y, 3), () if guard else (-1, 1))
+    for i, (p, q) in enumerate(zip(pts, pts[1:])):
+        p, q = V(p), V(q)
+        L, s, h = (q - p).length, 1 - .07 * i, t * .5
+        hw = w * s * (.50 if i != 1 else .44)
+        o = [(-h * .90, -h * .30), (-h * .40, -h * .90), (h * .40, -h * .90), (h * .86, -h * .30), (h * .80, L * .80), (-h * .92, L * .80)]
+        with b.at(aim(p, q, up=(0, 1, 0))):
+            with b.at(T(0, hw, 0) @ R("X", 90)):
+                b.prism(o, hw * 2, mat=mat, bevel=w * .07 if i < 2 and guard else 0)
+            for sd in out:
+                with b.at(T(0, sd * hw, 0) @ R("X", -90 * sd)):
+                    b.lathe([(h * .54, -.001), (h * .46, h * .20)], segs=6, mat=BR, caps=(False, True), smooth=20)
+            if guard and i < 2:
+                with b.at(T(-h * 1.02, 0, L * .44)):      # on the back of the hand
+                    b.box((t * .26, w * .84 * s, L * .62), mat=guard, bevel=w * .07, taper=(1, .85))
+
+
+def gauntlet(b, k, grip):
+    """The shared hand with Bastion's own finger links."""
+    shared, MK.finger = MK.finger, knuckle_finger
+    try:
+        hand(b, k, grip=grip)
+    finally:
+        MK.finger = shared
+
+
+def arm(b, left=True):
     x, y, z = SP.shoulder
     ez, wz = SP.elbow_z, SP.wrist_z
     with b.bone("upper_arm.L"):
@@ -526,11 +730,29 @@ def arm(b):
             for zz in (6.30, 6.19, 6.08):
                 with b.at(T(x, y, zz)):
                     b.lathe([(.19, -.036), (.225, -.018), (.225, .018), (.19, .036)], segs=18, mat="rubber", caps=(False, False))
-            U = body_surf([(6.46, 6.46, .31, .33, .33, x, y), (6.08, 6.08, .36, .375, .385, x, y), (5.62, 5.62, .31, .32, .34, x, y)], n=2.9)
-            sh = armour(b, wrap(U, (16, 172), [(0, 6.28), (.5, 6.44), (1, 6.28)], [(0, 5.92), (.25, 5.84), (.5, 5.66), (.75, 5.84), (1, 5.92)]),
+            U = upper_surf(x, y, left)
+            if left:       # cap on the shoulder ball: this side has no lames that hide it
+                with b.at(T(x + .345, y, z) @ R("Y", 90)):
+                    b.lathe([(.255, -.10), (.255, .010), (.235, .030), (.190, .030), (.180, .012), (.085, .012), (.075, .040), (0, .046)], segs=16,
+                            mats=[GN, GN, G, G, DK, DK, BR], caps=(False, False), smooth=25)
+                    for i in range(6):
+                        a = math.radians(60 * i)
+                        bolt(b, T(.132 * math.cos(a), .132 * math.sin(a), .012), .016, BR)
+            shield_zone(b, (x, y, ez), (1, 0, 0), .24, 1.0)
+            # inner hull: two frames, feed pipe, cables
+            for z_ in (5.98, 5.80):
+                rib(b, U, z_, 24, 336, -.088, w=.055, h=.022, n=9)
+            duct(b, U, [(44, 6.24), (40, 6.08), (46, 5.92)], .028, -.078, mat=BR)
+            duct(b, U, [(78, 6.28), (84, 6.06), (78, 5.80)], .024, -.078)
+            duct(b, U, [(132, 6.24), (128, 6.08), (134, 5.92)], .028, -.078, mat="copper")
+            duct(b, U, [(250, 6.10), (256, 5.94), (250, 5.78)], .024, -.084)
+            armour(b, wrap(U, (16, 172), [(0, 6.28), (.5, 6.44), (1, 6.28)], [(0, 5.92), (.25, 5.84), (.5, 5.66), (.75, 5.84), (1, 5.92)]),
                         us=[0, .125, .25, .375, .5, .625, .75, .875, 1], vs=[0, .5, 1], t=.048, trim=.038, rivets=[(.10, .5), (.90, .5), (.30, .76), (.70, .76)])
-            armour(b, wrap(U, (62, 118), [(0, 6.16), (.5, 6.24), (1, 6.16)], [(0, 5.98), (.5, 5.86), (1, 5.98)], .050), us=[0, .5, 1], vs=[0, .5, 1], t=.05, trim=.028,
-                   rivets=[(.5, .5)])
+            if left:
+                pad(b, seat_upper(), t=.046, trim=.026, back=False)
+            else:
+                armour(b, wrap(U, (62, 118), [(0, 6.16), (.5, 6.24), (1, 6.16)], [(0, 5.98), (.5, 5.86), (1, 5.98)], .050), us=[0, .5, 1], vs=[0, .5, 1], t=.05, trim=.028,
+                       rivets=[(.5, .5)], back=False)
             armour(b, wrap(U, (192, 344), [(0, 6.14), (.5, 6.18), (1, 6.14)], [(0, 5.80), (.5, 5.70), (1, 5.80)], -.020), us=[0, .25, .5, .75, 1], vs=[0, .5, 1], t=.044,
                    trim=.034, rivets=[(.14, .5), (.86, .5)])
 
@@ -541,24 +763,43 @@ def arm(b):
             twice(b, side, x)
             b.hose([(x - .10, y + .24, 6.02), (x - .15, y + .34, 5.72), (x - .08, y + .30, 5.34)], .040, segs=7, mat="rubber", ribs=.10, n=5)
         with b.bone("forearm.L"):
-            b.hub(T(x, y, ez) @ R("Y", 90), .205, .60, mat=DK, bolts=6, segs=20)
+            b.hub(T(x, y, ez) @ R("Y", 90), .205, .60, mat=DK, bolts=6, segs=14)
             b.cyl((x, y, ez), (x, y, wz + .05), .185, .150, segs=16, mat=DK)
             F = forearm_surf(x, y)
-            # elbow wing: rises behind and outside the joint
-            armour(b, wrap(F, (36, 206), [(0, 5.50), (.25, 5.66), (.48, 6.00), (.72, 5.70), (1, 5.50)], [(0, 5.22), (.48, 5.10), (1, 5.22)],
-                           lambda u, v: .060 + .085 * (1 - v) * math.sin(math.pi * u)), us=[0, .12, .25, .36, .48, .60, .72, .86, 1], vs=[0, .33, .66, 1], t=.050, trim=.042,
-                   rivets=[(.14, .70), (.48, .78), (.86, .70)], smooth=24)
+            shield_zone(b, (x, y, ez), (1, 0, 0), .24, 1.0)
+            # inner hull: frames under the vambrace, two rams, pipes and the cable loom to the hand
+            for z_, o in ((5.10, -.070), (4.88, -.070)):
+                rib(b, F, z_, 0, 360, o, w=.075, h=.026, n=12)
+            ram(b, F(66, 5.16, -.110), F(62, 4.82, -.105), .040)
+            ram(b, F(118, 5.16, -.110), F(122, 4.82, -.105), .040)
+            duct(b, F, [(86, 5.17), (92, 4.98), (88, 4.82)], .030, -.080, mat="copper")
+            duct(b, F, [(24, 5.17), (30, 4.98), (26, 4.80)], .028, -.078, mat=BR)
+            duct(b, F, [(158, 5.17), (152, 4.98), (158, 4.80)], .026, -.078)
+            duct(b, F, [(232, 5.14), (238, 4.98), (232, 4.80)], .028, -.078, mat=BR)
+            duct(b, F, [(300, 5.14), (306, 4.98), (300, 4.80)], .026, -.078)
+            # elbow wing: rises behind and outside the joint; the left one stays behind it, free of the seat on the upper arm
+            if left:
+                armour(b, wrap(F, (122, 240), [(0, 5.44), (.30, 5.72), (.5, 5.86), (.70, 5.72), (1, 5.44)], [(0, 5.20), (.5, 5.10), (1, 5.20)],
+                               lambda u, v: .040 + .060 * (1 - v) * math.sin(math.pi * u)), us=[0, .15, .30, .5, .70, .85, 1], vs=[0, .33, .66, 1], t=.050, trim=.042,
+                       rivets=[(.16, .66), (.5, .78), (.84, .66)], smooth=24)
+            else:
+                armour(b, wrap(F, (36, 206), [(0, 5.50), (.25, 5.66), (.48, 6.00), (.72, 5.70), (1, 5.50)], [(0, 5.26), (.16, 5.28), (.48, 5.28), (1, 5.22)],
+                               lambda u, v: .046 + (.030 + .070 * u) * (1 - v) * math.sin(math.pi * u)), us=[0, .12, .25, .36, .48, .60, .72, .86, 1], vs=[0, .33, .66, 1], t=.050, trim=.042,
+                       rivets=[(.14, .62), (.48, .70), (.86, .66)], smooth=24)
             # vambrace: outer and inner shell, pointed towards the hand
-            v1 = armour(b, wrap(F, (2, 190), [(0, 5.30), (.3, 5.24), (.5, 5.18), (.7, 5.24), (1, 5.30)], [(0, 4.76), (.25, 4.72), (.5, 4.60), (.75, 4.72), (1, 4.76)], .018),
-                        us=[0, .12, .25, .37, .5, .63, .75, .88, 1], vs=[0, .25, .5, .75, 1], trim=.042, rows="L3 R3 B6")
+            v1 = armour(b, wrap(F, (2, 190), [(0, 5.30), (.3, 5.24), (.5, 5.18), (.7, 5.24), (1, 5.30)] if left else [(0, 5.30), (.3, 5.29), (.7, 5.29), (1, 5.30)],
+                                [(0, 4.76), (.25, 4.70), (.5, 4.58), (.75, 4.70), (1, 4.76)], .018),
+                        us=[0, .12, .25, .37, .5, .63, .75, .88, 1], vs=[0, .25, .5, .75, 1], trim=.042, rows="L3 R3")
             armour(b, wrap(F, (196, 356), [(0, 5.28), (.5, 5.16), (1, 5.28)], [(0, 4.76), (.5, 4.70), (1, 4.76)], -.006), us=[0, .25, .5, .75, 1], vs=[0, .33, .66, 1],
                    t=.046, trim=.036, rivets=[(.14, .16), (.86, .16), (.5, .82)])
-            # applied outer plate
-            P = net([[F(62, 5.14, .050), F(92, 5.20, .100), F(122, 5.14, .050)], [F(56, 4.94, .050), F(92, 4.93, .110), F(128, 4.94, .050)], [F(74, 4.72, .045), F(92, 4.64, .070), F(110, 4.72, .045)]])
-            armour(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.05, trim=.030, rivets=[(.5, .22)])
+            if left:       # applied outer plate
+                P = net([[F(62, 5.14, .050), F(92, 5.20, .100), F(122, 5.14, .050)], [F(56, 4.94, .050), F(92, 4.93, .110), F(128, 4.94, .050)], [F(74, 4.72, .045), F(92, 4.64, .070), F(110, 4.72, .045)]])
+                armour(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.05, trim=.030, rivets=[(.5, .22)], back=False)
+            else:          # the free seat takes its place
+                pad(b, seat_forearm(), t=.046, trim=.026, back=False)
             clasp(b, v1(.16, .5, .02), w=.10, h=.20, d=.06)
             # cuff ring and the flared guard over the back of the hand
-            armour(b, wrap(F, (-6, 350), 4.665, [(0, 4.42), (.27, 4.37), (.5, 4.42), (.77, 4.40), (1, 4.42)], lambda u, v: .020 + .030 * v), us=linspace(0, 1, 13), vs=3, t=.046,
+            armour(b, wrap(F, (-6, 350), 4.665, [(0, 4.42), (.27, 4.37), (.5, 4.42), (.77, 4.40), (1, 4.42)], lambda u, v: -.012 + .056 * v), us=linspace(0, 1, 13), vs=3, t=.046,
                    trim=.036, sides="TB", rivets=[(.02, .5), (.14, .5), (.40, .5), (.52, .5), (.66, .5), (.90, .5)], smooth=34)
             armour(b, wrap(F, (28, 156), 4.46, [(0, 4.24), (.25, 4.10), (.5, 4.02), (.75, 4.10), (1, 4.24)], lambda u, v: .066 + .040 * v), us=[0, .125, .25, .375, .5, .625, .75, .875, 1],
                    vs=[0, .5, 1], t=.044, trim=.038, rivets=[(.14, .34), (.86, .34), (.5, .40)], smooth=30)
@@ -567,9 +808,13 @@ def arm(b):
                 b.piston((x + .25, y - .30, 5.34), (x + .22, y - .36, 5.02), r=.038, segs=10)
             twice(b, side, x)
         with b.bone("hand.L"), b.at(T(x, y, wz)):
-            hand(b, 3.20, grip=.100)
+            gauntlet(b, 3.20, .100)
             b.lathe([(.205, -.150), (.245, -.120), (.245, -.075), (.215, -.060), (.215, -.035), (.250, -.020), (.250, .030), (.215, .050), (.150, .085)], segs=16,
                     mats=[DK, GN, DK, "rubber", DK, G, DK, DK], caps=(False, False))
+
+
+def arm_r(b):
+    arm(b, left=False)
 
 
 # ------------------------------------------------------------------ leg (left)
@@ -583,6 +828,14 @@ def leg(b):
             b.cyl((hx, hy, hz - .24), (hx, hy, kz + .12), .270, .215, segs=18, mat=DK)
             Q = body_surf([(4.50, 4.50, .40, .43, .42, hx, hy), (4.15, 4.15, .485, .515, .48, hx, hy), (3.75, 3.75, .500, .530, .49, hx, hy), (3.35, 3.35, .470, .490, .46, hx, hy),
                            (3.15, 3.15, .470, .490, .45, hx, hy)], n=3.3)
+            shield_zone(b, (hx, hy, kz), (1, 0, 0), .34, 1.2)
+            # inner hull: three frames and the lines along the thigh
+            right = b.matrix.determinant() < 0
+            tear(b, Q, 30 if right else 44, 3.74 if right else 3.84, .34, .21, 60 if right else -40, 1 if right else 0)
+            for z_ in (3.98, 3.72, 3.52):
+                rib(b, Q, z_, 8, 352, -.076, w=.085, h=.030, n=10)
+            for a, r, m in ((28, .034, BR), (48, .026, "rubber"), (70, .034, "copper"), (128, .034, BR), (152, .026, "rubber"), (212, .030, "rubber"), (236, .034, BR), (292, .034, BR), (322, .026, "rubber")):
+                duct(b, Q, [(a, 4.04), (a + 5, 3.78), (a, 3.52)], r, -.074, mat=m, segs=5)
             # front cuisse: arched below, so the knee strut shows
             cu = wrap(Q, (-80, 84), [(0, 4.14), (.28, 4.34), (.5, 4.40), (.72, 4.34), (1, 4.14)],
                            [(0, 3.44), (.20, 3.26), (.36, 3.50), (.5, 3.63), (.64, 3.50), (.80, 3.26), (1, 3.44)],
@@ -597,7 +850,7 @@ def leg(b):
             def side():
                 # applied side plate on the cuisse
                 P = lambda u, v: cu(lerp(.13, .30, u), lerp(.24, pl([(0, .66), (.5, .74), (1, .62)])(u), v)) + V((-.012, -.030, 0))
-                armour(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.045, trim=.030, rivets=[(.22, .16), (.78, .16), (.22, .58), (.78, .58)], rivet_r=.014)
+                armour(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.045, trim=.030, rivets=[(.22, .16), (.78, .16), (.22, .58), (.78, .58)], rivet_r=.014, back=False)
             twice(b, side, hx)
             # rear cuisse
             armour(b, wrap(Q, (92, 268), [(0, 4.12), (.5, 4.02), (1, 4.12)], [(0, 3.46), (.25, 3.34), (.5, 3.42), (.75, 3.34), (1, 3.46)], -.010), us=[0, .125, .25, .5, .75, .875, 1],
@@ -610,7 +863,7 @@ def leg(b):
                 b.plate(wrap(J, (a0, a1), 4.84, 4.38), us=3, vs=[0, .5, 1], t=.05, mat=GN, bevel=.006, back=False)
 
             def side():
-                b.piston((hx + .225, hy - .25, 3.70), (hx + .235, hy - .235, kz + .12), r=.046)
+                b.piston((hx + .225, hy - .25, 3.70), (hx + .235, hy - .235, kz + .12), r=.046, segs=8)
                 with b.at(T(hx + .290, hy, kz + .16)):
                     b.box((.075, .34, .58), mat=GN, bevel=.007, taper=(1, .8))
             twice(b, side, hx)
@@ -627,15 +880,20 @@ def leg(b):
             for dy in (-.14, .14):
                 b.cyl((hx + .22, hy + dy, 5.02), (hx + .66, hy + dy * 1.3, 5.02), .055, segs=10, mat=GN)
         with b.bone("shin.L"):
-            b.hub(T(hx, hy, kz) @ R("Y", 90), .275, .78, mat=DK, bolts=6, segs=22)
+            b.hub(T(hx, hy, kz) @ R("Y", 90), .275, .78, mat=DK, bolts=6, segs=16)
             b.cyl((hx, hy, kz), (hx, hy, az + .06), .215, .170, segs=16, mat=DK)
             K = body_surf([(3.25, 3.25, .50, .50, .34, hx, hy), (2.90, 2.90, .560, .570, .38, hx, hy), (2.50, 2.50, .545, .560, .40, hx, hy), (2.00, 2.00, .43, .47, .40, hx, hy)], n=3.3)
 
-            def side():
-                # wing beside the knee
-                armour(b, wrap(K, (58, 118), [(0, 2.86), (.45, 3.02), (1, 2.84)], [(0, 2.34), (.45, 2.10), (1, 2.34)], lambda u, v: .012 + .030 * v), us=[0, .22, .45, .72, 1], vs=[0, .5, 1],
+            shield_zone(b, (hx, hy, kz), (1, 0, 0), .34, 1.2)
+
+            def wing(low):
+                # wing beside the knee; the outer one ends higher, above the seat
+                armour(b, wrap(K, (58, 118), [(0, 2.86), (.45, 3.02), (1, 2.84)], [(0, 2.34), (.45, 2.10), (1, 2.34)] if low else [(0, 2.52), (.45, 2.42), (1, 2.54)],
+                               lambda u, v: .012 + .030 * v), us=[0, .22, .45, .72, 1], vs=[0, .5, 1],
                        t=.050, trim=.042, rivets=[(.45, .18), (.45, .80)])
-            twice(b, side, hx)
+            wing(False)
+            with b.at(T(hx, 0, 0), MIRROR, T(-hx, 0, 0)):
+                wing(True)
             # knee plate: two horns, long point
             kp = wrap(K, ((-66, -56), (66, 56)), [(0, 3.02), (.13, 3.22), (.36, 2.94), (.5, 2.89), (.64, 2.94), (.87, 3.22), (1, 3.02)],
                                 [(0, 2.40), (.16, 2.33), (.36, 2.08), (.5, 1.96), (.64, 2.08), (.84, 2.33), (1, 2.40)],
@@ -644,19 +902,36 @@ def leg(b):
                         rivets=[(.13, .22), (.87, .22)], rows="B8")
             # applied chevron on the knee
             P = lambda u, v: kp(lerp(.34, .66, u), lerp(pl([(0, .20), (.5, .14), (1, .20)])(u), pl([(0, .50), (.5, .74), (1, .50)])(u), v)) + V((0, -.034, 0))
-            armour(b, P, us=[0, .0625, .5, .9375, 1], vs=[0, .5, 1], t=.05, trim=.036, smooth=18, rivets=[(.16, .22), (.84, .22), (.5, .78)], rivet_r=.015)
+            armour(b, P, us=[0, .0625, .5, .9375, 1], vs=[0, .5, 1], t=.05, trim=.036, smooth=18, rivets=[(.16, .22), (.84, .22), (.5, .78)], rivet_r=.015, back=False)
             for s in (.055, .945):
                 clasp(b, kn(s, .5, .01), w=.09, h=.20, d=.07)
             # shin: two side shells leave the brass strut free
-            N_ = body_surf([(2.55, 2.55, .41, .42, .46, hx, hy), (2.05, 2.05, .445, .445, .52, hx, hy), (1.60, 1.60, .39, .39, .44, hx, hy), (1.25, 1.25, .36, .37, .39, hx, hy),
-                            (.90, .90, .43, .45, .42, hx, hy), (.70, .70, .47, .50, .46, hx, hy)], n=3.0)
-
-            def side():
+            N_ = shin_surf(hx, hy)
+            # inner hull: frames, rams and lines round the shin core
+            tear(b, N_, -62 if right else 40, 1.96, .27 if right else .20, .16, 70, 0 if right else 2)
+            tear(b, N_, 170 if right else 205, 2.02, .28, .17, -50, 2 if right else 1)
+            for z_ in (2.12, 1.84, 1.58):
+                rib(b, N_, z_, 24, 336, -.066, w=.080, h=.028, n=10)
+            for s in (1, -1):
+                ram(b, N_(s * 62, 2.20, -.090), N_(s * 62, 1.58, -.085), .044)
+                duct(b, N_, [(s * 40, 2.10), (s * 44, 1.86), (s * 40, 1.66)], .030, -.072, mat=BR)
+                duct(b, N_, [(s * 84, 2.24), (s * 90, 1.92), (s * 84, 1.62)], .034, -.074, mat="copper")
+                duct(b, N_, [(s * 104, 2.28), (s * 108, 1.94), (s * 102, 1.66)], .026, -.070, n=1)
+                duct(b, N_, [(s * 138, 2.30), (s * 142, 1.96), (s * 136, 1.68)], .030, -.060, mat=BR, n=1)
+                duct(b, N_, [(s * 160, 2.32), (s * 164, 1.96), (s * 160, 1.62)], .026, -.056, n=1)
+            # inner side shell
+            with b.at(T(hx, 0, 0), MIRROR, T(-hx, 0, 0)):
                 armour(b, wrap(N_, (21, 112), [(0, 2.16), (.5, 2.36), (1, 2.44)], [(0, 1.70), (.42, 1.40), (1, 1.62)], .016), us=[0, .2, .42, .7, 1], vs=[0, .33, .66, 1], t=.050, trim=.038,
                        rivets=[(.16, .78), (.84, .80), (.84, .25)])
-                b.piston((hx + .30, hy + .06, 1.72), (hx + .30, hy + .06, 1.10), r=.046, segs=9)
+            # outer side shell with the free seat for a trophy
+            armour(b, wrap(N_, (21, 136), [(0, 2.16), (.30, 2.28), (.62, 2.36), (1, 2.40)], [(0, 1.70), (.28, 1.44), (.60, 1.34), (.90, 1.46), (1, 1.60)], .016),
+                   us=[0, .16, .31, .60, .89, 1], vs=[0, .33, .66, 1], t=.050, trim=.038, rivets=[(.12, .26), (.12, .74), (.60, .085)])
+            pad(b, seat_shin(), t=.046, trim=.026, back=False)
+
+            def side():
+                b.piston((hx + .30, hy + .06, 1.52), (hx + .30, hy + .06, 1.04), r=.046, segs=7)
             twice(b, side, hx)
-            armour(b, wrap(N_, (118, 242), [(0, 2.38), (.5, 2.50), (1, 2.38)], [(0, 1.62), (.5, 1.40), (1, 1.62)], .030), us=[0, .25, .5, .75, 1], vs=[0, .33, .66, 1], trim=.040,
+            armour(b, wrap(N_, (142, 242), [(0, 2.40), (.38, 2.50), (1, 2.38)], [(0, 1.60), (.38, 1.40), (1, 1.62)], .030), us=[0, .19, .38, .69, 1], vs=[0, .33, .66, 1], trim=.040,
                    rivets=[(.14, .2), (.86, .2), (.14, .78), (.86, .78)])
             strut(b, (hx, hy - .325, 2.20), (hx, hy - .290, 1.20), .088)
             # ankle: broad faceted greave foot and its rear half
@@ -693,7 +968,6 @@ def foot(b):
             b.box((.84, .46, .62), mat=DK, bevel=.013, taper=(.66, .62))
 
         def side():
-            b.piston((.30, .26, .22), (.25, .08, z - .02), r=.040, segs=8)
             # side block
             P = net([[(.52, -.56, .40), (.60, -.20, .50), (.52, .16, .44)], [(.545, -.56, .13), (.655, -.20, .13), (.545, .16, .13)]])
             armour(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.05, trim=.036, rivets=[(.22, .5), (.78, .5)])
@@ -701,7 +975,7 @@ def foot(b):
         # instep lames
         for y0, y1, w0, h0, h1, o_ in ((.02, -.30, .44, .80, .67, .030), (-.24, -.585, .475, .655, .52, .0)):
             armour(b, arch(y0, y1, w0 + o_, w0 + .025 + o_, h0 + o_, h1 + o_, .13, dip=.05), us=U, vs=[0, .5, 1], t=.046, trim=.042, sides="B", smooth=20,
-                   rivets=[(.13, .45), (.87, .45), (.36, .45), (.64, .45)])
+                   rivets=[(.13, .45), (.87, .45), (.36, .45), (.64, .45)], back=y0 > 0)
         # heel cup
         hs = body_surf([(0, .11, .50, .2, .48), (1, .46, .46, .2, .45), (2, .78, .36, .2, .36)], n=3.0)
         armour(b, wrap(hs, (98, 262), [(0, 1.15), (.3, 1.9), (.5, 2.1), (.7, 1.9), (1, 1.15)], 0), us=[0, .15, .3, .5, .7, .85, 1], vs=[0, .5, 1], t=.046, trim=.040, sides="TLR",
@@ -709,7 +983,6 @@ def foot(b):
     with b.bone("toe.L"):
         o = [(W, hinge - .012), (W * .98, lerp(hinge, toe, .55)), (W * .74, toe), (-W * .74, toe), (-W * .98, lerp(hinge, toe, .55)), (-W, hinge - .012)]
         b.prism(o, sh, mat=DK, bevel=.006, side_mat="rubber")
-        b.cyl((-W * .90, hinge, .16), (W * .90, hinge, .16), .060, segs=12, mat=GN)
         with b.hidden():
             b.prism([(x * .9, lerp(hinge, y, .9)) for x, y in o], .26, mat=DK, bevel=0, taper=.9)
         # toe cap with a steep faceted front
@@ -722,7 +995,7 @@ def foot(b):
             s, c = math.sin(a), math.cos(a)
             q = (abs(s) ** 4 + abs(c) ** 4) ** -.25
             return V((fw(v) * s * q, fy(v), .080 + (fh(v) - .080) * c * q))
-        armour(b, cap, us=U, vs=[0, .30, .60, .78, 1], t=.046, trim=.040, sides="TB", smooth=18, rivets=[(.12, .28), (.88, .28), (.36, .50), (.64, .50)])
+        armour(b, cap, us=U, vs=[0, .30, .60, .78, 1], t=.046, trim=.040, sides="TB", smooth=18, rivets=[(.12, .28), (.88, .28), (.36, .50), (.64, .50)], back=False)
         seam(b, [V((0, fy(v), fh(v))) for v in (.12, .3, .6, .77)], .018, h=.016)
 
 
@@ -747,26 +1020,33 @@ def cape(b):
         return p + out * (ridge - .6) * amp + V((0, 0, -.04 * ridge * v))
     cape_mesh(b, SP, P, nu=linspace(0, 1, 34), nv=[0, .06, .14, .24, .36, .50, .64, .78, .9, 1], t=.018, hem_w=.070, flip=True)
 
-    # mantle: u from the clasp in front round the shoulder to the yoke on the back
-    mt = smooth_fn([(0, .80, -.66, 7.06), (.14, 1.16, -.72, 7.03), (.32, 1.76, -.70, 6.96), (.50, 2.37, .04, 6.86), (.68, 1.84, .86, 6.97), (.86, .98, .80, 7.09), (1, .26, .665, 7.085)])
-    mh = smooth_fn([(0, .84, -.84, 6.86), (.14, 1.16, -1.00, 6.46), (.30, 1.72, -1.02, 5.95), (.40, 2.22, -.80, 6.06), (.52, 2.64, .06, 6.16), (.68, 2.00, 1.02, 6.12), (.86, 1.02, .96, 6.66), (1, .26, .715, 6.955)])
+    # mantle in two panels: in front from the clasp to the edge of the shoulder, behind from there to the yoke.
+    # The outer side stays open, so the arm with its trophy can rise.
+    def panel(top, hem, bulge, quiet, sd):
+        mt, mh = smooth_fn(top), smooth_fn(hem)
 
-    def M(u, v):
-        p = V(mt(u)).lerp(V(mh(u)), v)
-        e = .01
-        t = V(mh(min(u + e, 1))) - V(mh(max(u - e, 0)))
-        out = V((t.y, -t.x, 0)).normalized()
-        edge = math.sin(math.pi * min(1, max(0, u))) ** .5
-        fold = math.sin(u * 36 + 1.2 * math.sin(u * 9)) * .060 * v ** 1.1
-        quiet = .35 if .20 < u < .40 else 1.0          # calm field for the embroidery
-        return p + out * ((.045 if u < .45 else .10) * math.sin(math.pi * v) * edge + fold * edge * quiet)
-    cape_mesh(b, SP, M, nu=linspace(0, 1, 37), nv=[0, .25, .5, .75, 1], t=.018, hem_w=.10)
+        def M(u, v):
+            p = V(mt(u)).lerp(V(mh(u)), v)
+            e = .01
+            t = V(mh(min(u + e, 1))) - V(mh(max(u - e, 0)))
+            out = V((t.y, -t.x, 0)).normalized()
+            edge = math.sin(math.pi * min(1, max(0, u))) ** .5
+            fold = math.sin(u * 17 + 1.2 * math.sin(u * 5) + sd) * .055 * v ** 1.1
+            return p + out * (bulge * math.sin(math.pi * v) * edge + fold * edge * quiet(u))
+        return M
+    fr = panel([(0, .80, -.66, 7.06), (.35, 1.16, -.69, 7.02), (.72, 1.60, -.67, 6.98), (1, 1.95, -.52, 6.97)],
+               [(0, .84, -.84, 6.86), (.28, 1.12, -.95, 6.42), (.64, 1.58, -.93, 5.90), (.84, 1.86, -.84, 6.02), (1, 2.06, -.62, 6.34)],
+               .030, lambda u: .30 if .38 < u < .84 else 1.0, 0)          # calm field for the embroidery
+    cape_mesh(b, SP, fr, nu=linspace(0, 1, 18), nv=[0, .25, .5, .75, 1], t=.018, hem_w=.10)
+    bk = panel([(0, 2.05, .62, 6.94), (.30, 1.76, .84, 6.99), (.66, .98, .80, 7.09), (1, .26, .665, 7.085)],
+               [(0, 2.16, .74, 6.42), (.28, 1.88, 1.00, 6.10), (.66, 1.02, .96, 6.62), (1, .26, .715, 6.955)], .09, lambda u: 1.0, 2)
+    cape_mesh(b, SP, bk, nu=linspace(0, 1, 16), nv=[0, .25, .5, .75, 1], t=.018, hem_w=.10)
 
     def sprig(px, py):
-        u, v = .295 + px * .155, .56 - py * .95
+        u, v = .60 + px * .36, .56 - py * .95
         e = .004
-        p = M(u, v)
-        n = (M(u, v + e) - M(u, v - e)).cross(M(u + e, v) - M(u - e, v)).normalized()
+        p = fr(u, v)
+        n = (fr(u, v + e) - fr(u, v - e)).cross(fr(u + e, v) - fr(u - e, v)).normalized()
         return p + n * .004, n
     E.relief(b, E.sprig(), sprig, .66, .007)
 
@@ -862,7 +1142,7 @@ def shield_upright(b):
         z = pl([(0, ft(u)), (.10, -.22), (.72, -3.02), (1, -4.26)])(v)
         return V(((2 * u - 1) * fw(z), Y - ridge * (1 - abs(2 * u - 1)), z))
     armour(b, face, us=[0, .15, .30, .44, .5, .56, .70, .85, 1], vs=[0, .10, .30, .51, .72, .86, 1], t=.09, trim=.060, smooth=14,
-           rows="L9 R9 B2", rivet_r=.022)
+           rows="L9 R9 B2", rivet_r=.022, back=False)
     seam(b, [V((0, Y - ridge, z)) for z in (-2.95, -3.5, -4.16)], .012, h=.010)
 
     def proj(z0):
@@ -930,5 +1210,109 @@ def shield_upright(b):
         b.box((.34, .16, .30), mat=BR, bevel=.009)
 
 
+# ------------------------------------------------------------------ loose armour plates (model list 12.6)
+def shard(b, edge, bend, t=.050, seed=1, trim=.034, bolts=(), mid=None):
+    """Torn piece of 40 mm armour, centred on the origin, its outside towards -Y.
+
+    edge: [(x, z, kind)], convex, counter-clockwise seen from outside; kind of the side that starts there: "t" keeps
+    the gold border, "j" is torn (bare, bent lip). bend(x, z) -> depth of the buckled sheet, positive = pushed in.
+    """
+    import random
+    rng = random.Random(seed)
+    K = len(edge)
+    P = [V((x, z)) for x, z, _ in edge]
+    kinds = [k for _, _, k in edge]
+    nr = [V(((q - p).y, -(q - p).x)).normalized() for p, q in zip(P, P[1:] + P[:1])]     # outward normal of every side
+
+    def corner(i, d0, d1):
+        """Corner i with the side before it moved in by d0 and the side after it by d1."""
+        m, n = nr[i - 1], nr[i]
+        det = m.x * n.y - m.y * n.x
+        return P[i] - V((d0 * n.y - d1 * m.y, d1 * m.x - d0 * n.x)) / det
+    wide = {"t": trim, "j": trim * 1.5}
+    inner = [corner(i, wide[kinds[i - 1]], wide[kinds[i]]) for i in range(K)]
+    out_, in_, torn, side = [], [], [], []
+    for i in range(K):
+        j, k = (i + 1) % K, kinds[i]
+        L = (P[j] - P[i]).length
+        n = max(1, round(L / (.060 if k == "j" else .30)))
+        for q in range(n):
+            f = q / n + (rng.uniform(-.28, .28) / n if q and k == "j" else 0)
+            o, c = P[i].lerp(P[j], f), inner[i].lerp(inner[j], f)
+            if k == "j" and q:
+                o = o + nr[i] * (rng.choice((-1, 1, 1)) * rng.uniform(.004, .046))
+                c = c + nr[i] * rng.uniform(-.016, .012)
+            out_.append(o)
+            in_.append(c)
+            torn.append(k == "j" and (q > 0 or kinds[i - 1] == "j"))
+            side.append(k)
+    N = len(out_)
+    c = V(mid) if mid else sum(inner, V((0, 0))) / K
+    drift = [.050 * math.sin(i * .9 + seed) + rng.uniform(-.018, .018) if w else 0 for i, w in enumerate(torn)]     # the lip rolls in and out
+
+    def at(p, y=0.0):
+        return V((p.x, bend(p.x, p.y) + y, p.y))
+    rise = [0 if w else -.013 for w in torn]
+    loops = [[at(p, drift[i] + rise[i]) for i, p in enumerate(out_)], [at(p, rise[i]) for i, p in enumerate(in_)],
+             [at(p) for p in in_], [at(p.lerp(c, .52)) for p in in_],
+             [at(p.lerp(c, .05 if torn[i] else 0), drift[i] + t * (.8 if torn[i] else 1)) for i, p in enumerate(out_)], [at(p.lerp(c, .30), t) for p in in_]]
+    verts = [p for r in loops for p in r] + [at(c), at(c, t)]
+    faces, mats, flat = [], [], []
+
+    def add(f, m, fl=True):
+        faces.append(f)
+        mats.append(m)
+        flat.append(fl)
+    for i in range(N):
+        j, gilt = (i + 1) % N, side[i] == "t"
+        add([i, j, N + j, N + i], G if gilt else "steel")
+        add([N + i, N + j, 2 * N + j, 2 * N + i], G if gilt else "steel")
+        add([2 * N + i, 2 * N + j, 3 * N + j, 3 * N + i], IV)
+        add([3 * N + i, 3 * N + j, 6 * N], IV)
+        add([4 * N + i, 4 * N + j, j, i], G if gilt else "steel", False)
+        add([5 * N + i, 5 * N + j, 4 * N + j, 4 * N + i], DK, False)
+        add([6 * N + 1, 5 * N + j, 5 * N + i], DK, False)
+    mid3 = V([(max(p[a] for p in verts) + min(p[a] for p in verts)) * .5 for a in range(3)])
+    verts = [p - mid3 for p in verts]
+    with b.expose(0):
+        b.add(verts, faces, mats, smooth=38, puv=[(p.x + 1, 1 - p.z) for p in verts], psize=[None] * len(faces), flat=flat)
+        for x, z in bolts:
+            e = .01
+            p = V((x, bend(x, z), z)) - mid3
+            n = V((bend(x + e, z) - bend(x - e, z), -2 * e, bend(x, z + e) - bend(x, z - e))).normalized()
+            bolt(b, aim(p, p + n, up=(0, 0, 1)), RV)
+
+
+def plate_cuisse(b):
+    """Large corner of a thigh plate, folded across the middle."""
+    shard(b, [(-.52, -.30, "t"), (.30, -.44, "t"), (.50, -.05, "j"), (.22, .40, "j"), (-.34, .46, "j"), (-.58, .12, "t")],
+          lambda x, z: .42 * x * x + .22 * max(0, z - .02) + .10 * max(0, x - .1), seed=3, bolts=((-.38, -.20), (.18, -.30), (-.44, .06)))
+
+
+def plate_rim(b):
+    """Long strip from the rim of a pauldron, twisted by the blow."""
+    shard(b, [(-.56, -.13, "t"), (.02, -.20, "t"), (.52, -.10, "j"), (.46, .14, "j"), (-.02, .11, "j"), (-.50, .17, "j")],
+          lambda x, z: .50 * x * x - .55 * x * z + .10 * math.sin(4 * x), seed=8, bolts=((-.36, -.06), (.04, -.10), (.34, -.03)))
+
+
+def plate_point(b):
+    """Point of the knee plate with both borders."""
+    shard(b, [(0, -.42, "t"), (.30, -.02, "t"), (.33, .22, "j"), (-.02, .32, "j"), (-.34, .20, "t"), (-.28, -.04, "t")],
+          lambda x, z: .55 * abs(x) + .12 * z + .35 * max(0, z) ** 2, seed=5, bolts=((.03, -.27), (.20, .04), (-.20, .04)), mid=(0, -.02))
+
+
+def plate_corner(b):
+    """Small corner with two borders."""
+    shard(b, [(-.20, -.18, "t"), (.17, -.20, "j"), (.10, .12, "j"), (-.18, .21, "t")],
+          lambda x, z: .9 * x * z + .5 * x * x, seed=11, bolts=((-.10, -.10),))
+
+
+def plate_middle(b):
+    """Piece out of the middle of a breastplate, torn all round and dished by the hit."""
+    shard(b, [(-.30, -.26, "j"), (.24, -.30, "j"), (.36, .10, "j"), (.02, .33, "j"), (-.36, .14, "j")],
+          lambda x, z: .16 * math.exp(-((x - .05) ** 2 + (z + .02) ** 2) / .035) + .25 * x * x, seed=14)
+
+
+PLATES = [plate_cuisse, plate_rim, plate_point, plate_corner, plate_middle]
 ATTACHMENTS = {"hammer": hammer, "shield": shield}
 EXTRAS = {"l_shoulder/default_boiler": (boiler, False), "r_shoulder/default_boiler": (boiler, True)}
