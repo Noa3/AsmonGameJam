@@ -5,6 +5,8 @@ extends Node3D
 ## crane towers (traverse, Falke hook), foundry hall (Zone B), boss arena where the
 ## Foundry Colossus (12 m) rises out of the hall floor.
 
+const M2 := "res://assets/models/mission2/"
+const ENV := "res://assets/models/env/"
 const LENGTH := 1000.0
 const WIDTH := 300.0
 const LANDING := Vector3(0, 0, -20)
@@ -22,11 +24,12 @@ func build() -> void:
 	var g := Node3D.new()
 	g.name = "Ground"
 	nav_region.add_child(g)
-	_box(g, "Yard", Vector3(0, -1, (60 + CRANES_Z + 60) * 0.5), Vector3(WIDTH, 2, absf(60 - (CRANES_Z + 60))), Color(0.3, 0.28, 0.27))
-	_box(g, "Hall", Vector3(0, -1, (CRANES_Z - 60 + BOSS_Z - 100) * 0.5), Vector3(WIDTH, 2, absf(CRANES_Z - 60 - (BOSS_Z - 100))), Color(0.33, 0.3, 0.27))
+	_box(g, "Yard", Vector3(0, -1, (60 + CRANES_Z + 60) * 0.5), Vector3(WIDTH, 2, absf(60 - (CRANES_Z + 60))), Color(0.2, 0.2, 0.22))
+	_box(g, "Hall", Vector3(0, -1, (CRANES_Z - 60 + BOSS_Z - 100) * 0.5), Vector3(WIDTH, 2, absf(CRANES_Z - 60 - (BOSS_Z - 100))), Color(0.22, 0.21, 0.22))
 	_slag_river(Vector3(0, -3, CRANES_Z), 120.0)   # the gap to glide over, crane towers line it
 	_slag_river(Vector3(0, -3, -120), 0.0)         # decorative trickle next to the landing, no hazard
 	_walls()
+	_dress_gorge()
 	_rail_yard(nav_region)
 	_cranes()
 	_hall(nav_region)
@@ -93,31 +96,60 @@ func _walls() -> void:
 	_box(self, "WallBack", Vector3(0, 50, BOSS_Z - 120), Vector3(WIDTH + 100, 110, 40), Color(0.22, 0.2, 0.2))
 	_box(self, "WallFront", Vector3(0, 50, 90), Vector3(WIDTH + 100, 110, 40), Color(0.22, 0.2, 0.2))
 
+func _dress_gorge() -> void:
+	var names := ["gorge_cliff_a", "gorge_cliff_b", "gorge_cliff_c", "gorge_cliff_d"]
+	var z := 60.0
+	var i := 0
+	while z > BOSS_Z - 120.0:
+		for side in [-1, 1]:
+			PropKit.place(self, ENV + names[(i + (2 if side > 0 else 0)) % names.size()] + ".glb", Vector3(side * (WIDTH * 0.5 - 6.0), -1.0, z), PI * 0.5 * side * -1.0 + PI, 3.0)
+		z -= 60.0
+		i += 1
+
 func _rail_yard(parent: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	for i in 2:   # rails
 		_box(self, "Rail%d" % i, Vector3(-12 + i * 24, 0.15, YARD_Z), Vector3(1.0, 0.3, 260), Color(0.4, 0.4, 0.42), false)
+		for k in 26:
+			PropKit.place(self, M2 + "rail_straight.glb", Vector3(-12 + i * 24, 0, YARD_Z + 125 - k * 10.0), 0.0, 1.0, false)
 	for i in 6:   # train cars as cover (moving platforms come with the models)
-		_box(parent, "TrainCar%d" % i, Vector3(-12 if i % 2 == 0 else 12, 2.5, YARD_Z + 70 - i * 28), Vector3(5, 5, 14), Color(0.35, 0.22, 0.15))
+		var cars := ["locomotive", "wagon_ore", "wagon_flat", "tender", "wagon_ore", "wagon_flat"]
+		var cpos := Vector3(-12 if i % 2 == 0 else 12, 0.3, YARD_Z + 70 - i * 28)
+		if PropKit.place(parent, M2 + cars[i] + ".glb", cpos, 0.0, 1.4, true) == null:
+			_box(parent, "TrainCar%d" % i, cpos + Vector3(0, 2.2, 0), Vector3(5, 5, 14), Color(0.35, 0.22, 0.15))
 	for i in 14:   # crates and pipes
 		var sz := Vector3(rng.randf_range(2, 6), rng.randf_range(2, 5), rng.randf_range(2, 6))
-		_box(parent, "Crate%d" % i, Vector3(rng.randf_range(-100, 100), sz.y * 0.5, YARD_Z + rng.randf_range(-100, 100)), sz, Color(0.4, 0.33, 0.2))
+		var cp := Vector3(rng.randf_range(-100, 100), 0, YARD_Z + rng.randf_range(-100, 100))
+		if absf(cp.x) < 20:   # keep the rails clear
+			cp.x += 40.0 * signf(cp.x + 0.01)
+		if PropKit.place(parent, ENV + ("crate.glb" if i % 3 != 0 else "barrel.glb"), cp, rng.randf() * TAU, rng.randf_range(2.0, 3.0), true) == null:
+			_box(parent, "Crate%d" % i, cp + Vector3(0, sz.y * 0.5, 0), sz, Color(0.4, 0.33, 0.2))
 
 func _cranes() -> void:
 	for i in 6:   # crane towers along the slag river: hook anchors for Falke
 		var x := -110.0 + i * 44.0
-		_box(self, "CraneTower%d" % i, Vector3(x, 30, CRANES_Z + (28 if i % 2 == 0 else -28)), Vector3(4, 60, 4), Color(0.5, 0.38, 0.12))
-		_box(self, "CraneArm%d" % i, Vector3(x + 8, 58, CRANES_Z + (28 if i % 2 == 0 else -28)), Vector3(20, 2, 2), Color(0.5, 0.38, 0.12), false)
+		var cz := CRANES_Z + (28 if i % 2 == 0 else -28)
+		if PropKit.place(self, M2 + "foundry_crane.glb", Vector3(x, 0, cz), 0.0, 1.5, true) == null:
+			_box(self, "CraneTower%d" % i, Vector3(x, 30, cz), Vector3(4, 60, 4), Color(0.5, 0.38, 0.12))
+			_box(self, "CraneArm%d" % i, Vector3(x + 8, 58, cz), Vector3(20, 2, 2), Color(0.5, 0.38, 0.12), false)
 
 func _hall(parent: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 33
 	for i in 10:   # catwalks (turret positions later)
-		_box(parent, "Catwalk%d" % i, Vector3(rng.randf_range(-110, 110), rng.randf_range(8, 16), HALL_Z + rng.randf_range(-100, 100)), Vector3(rng.randf_range(16, 34), 1, 4), Color(0.3, 0.3, 0.32))
+		var wp := Vector3(rng.randf_range(-110, 110), rng.randf_range(8, 16), HALL_Z + rng.randf_range(-100, 100))
+		var wl := rng.randf_range(16, 34)
+		_box(parent, "Catwalk%d" % i, wp, Vector3(wl, 1, 4), Color(0.3, 0.3, 0.32))
+		for k in int(wl / 4.0):   # straight catwalk pieces along the walkway
+			PropKit.place(parent, M2 + "foundry_catwalk_straight.glb", wp + Vector3(-wl * 0.5 + 2.0 + k * 4.0, 0.5, 0), PI * 0.5, 1.0, false)
 	for i in 12:   # furnaces and pipe stacks
 		var h := rng.randf_range(10, 26)
-		_box(parent, "Furnace%d" % i, Vector3(rng.randf_range(-120, 120), h * 0.5, HALL_Z + rng.randf_range(-110, 110)), Vector3(rng.randf_range(5, 10), h, rng.randf_range(5, 10)), Color(0.2, 0.17, 0.16))
+		var fp := Vector3(rng.randf_range(-120, 120), 0, HALL_Z + rng.randf_range(-110, 110))
+		var fsz := Vector3(rng.randf_range(5, 10), h, rng.randf_range(5, 10))
+		var fmodel: String = ["furnace", "smelter_furnaces", "stove_20", "water_tower_12"][i % 4]
+		if PropKit.place(parent, M2 + fmodel + ".glb", fp, rng.randf() * TAU, 0.8, true) == null:
+			_box(parent, "Furnace%d" % i, fp + Vector3(0, h * 0.5, 0), fsz, Color(0.2, 0.17, 0.16))
 	for i in 5:
 		_box(self, "FurnaceGlow%d" % i, Vector3(-100 + i * 50, 2, HALL_Z - 120), Vector3(10, 4, 1), Color(1.0, 0.5, 0.1), false, true)
 
@@ -126,7 +158,9 @@ func _arena() -> void:
 	_box(self, "BossHatch", Vector3(0, 0.05, BOSS_Z - 10), Vector3(40, 0.2, 40), Color(0.15, 0.12, 0.1), false)   # the Colossus rises from here
 	for i in 8:
 		var a := float(i) / 8.0 * TAU
-		_box(self, "ArenaStack%d" % i, Vector3(cos(a) * 62, 12, BOSS_Z + sin(a) * 62), Vector3(5, 24, 5), Color(0.22, 0.2, 0.2))
+		var ap := Vector3(cos(a) * 62, 0, BOSS_Z + sin(a) * 62)
+		if PropKit.place(self, M2 + ["stack_40", "stack_26", "stack_twin_12", "stack_iron_18"][i % 4] + ".glb", ap, 0.0, 1.0, true) == null:
+			_box(self, "ArenaStack%d" % i, ap + Vector3(0, 12, 0), Vector3(5, 24, 5), Color(0.22, 0.2, 0.2))
 
 func _sky() -> void:
 	var sun := DirectionalLight3D.new()
@@ -139,12 +173,12 @@ func _sky() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.16, 0.12, 0.1)   # smoke-dark
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.4, 0.3, 0.26)
+	e.ambient_light_color = Color(0.55, 0.5, 0.48)
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.32, 0.22, 0.17)
-	e.fog_density = 0.004
+	e.fog_light_color = Color(0.36, 0.27, 0.22)
+	e.fog_density = 0.0025
 	var we := WorldEnvironment.new()
 	we.environment = e
 	add_child(we)

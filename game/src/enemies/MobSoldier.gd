@@ -41,16 +41,17 @@ func _ready() -> void:
 	col.shape = shape
 	col.position.y = HEIGHT * 0.5
 	add_child(col)
-	var mi := MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.35
-	cm.height = HEIGHT
-	mi.mesh = cm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.5, 0.15, 0.15)
-	mi.material_override = mat
-	mi.position.y = HEIGHT * 0.5
-	add_child(mi)
+	if not EnemyModels.attach(self, max_ap > 100, get_instance_id()):
+		var mi := MeshInstance3D.new()
+		var cm := CapsuleMesh.new()
+		cm.radius = 0.35
+		cm.height = HEIGHT
+		mi.mesh = cm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.5, 0.15, 0.15)
+		mi.material_override = mat
+		mi.position.y = HEIGHT * 0.5
+		add_child(mi)
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
