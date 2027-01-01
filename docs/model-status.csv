@@ -54,7 +54,7 @@ ENM-PALADIN,Gegner,Tier 3 Boss: Eisen-Paladin (2 Phasen),P0,6 m,90000,– (kein 
 ENM-CLAW,Gegner,Elite: Crimson Claw,P0,Annahme 5 m,80000,art/mechs/enemy-elite-crimson-claw.png,"Schwanz = Bone-Kette (8), zerfetztes Cape, Klingenklauen. Höhe offen (GDD Q7)",fertig,v1.2,"GEÄNDERT v1.2: Jetzt Boss Mission 3 (Duell, Nahaufnahme), Hero-Qualität"
 ENM-RAPIER,Gegner,Elite: Blue Rapier,P0,Annahme 4 m,80000,art/mechs/enemy-elite-blue-rapier.png,"Schlank, Schnabelmaske, Rapier, Mantelschöße als Bone-Ketten. Bild nur Figur verwenden, nicht den Hintergrund",fertig,v1.2,"GEÄNDERT v1.2: Jetzt Boss Mission 3 (Duell, Nahaufnahme), Hero-Qualität"
 ENM-CANNON,Gegner,Kanonen-Geschütz / Belagerungsstellung,P0,ca. 4 m,8000,art/concept/scale-reference-airship.png (Stil),Schießt beim Absprung auf den Spieler; auch Belagerungsziel für Bastion. Drehbarer Turm als eigener Bone,fertig,v1.0,
-ENM-HULK,Gegner,Zerstörte Mech-Wracks (3 Posen),P1,5–9 m,15000,art/mechs/mech-comparison-chart.png,Aus den Spieler-Teilen zusammengesetzt und beschädigt; Umgebungs-Story in Zone B,offen,v1.0,
+ENM-HULK,Gegner,Zerstörte Mech-Wracks (3 Posen),P1,5–9 m,15000,art/mechs/mech-comparison-chart.png,Aus den Spieler-Teilen zusammengesetzt und beschädigt; Umgebungs-Story in Zone B,fertig,v1.0,
 CRT-A,Kreatur,Kreatur A: Wolf-/Bestien-Typ (realistisch),P1,"ca. 1,2 m Schulterhöhe",15000,–,Design offen (GDD 7.7). Erst 2–3 Skizzen zur Wahl,fertig,v1.0,
 CRT-B,Kreatur,Kreatur B: große Bestie,P2,ca. 4 m,35000,–,wie oben,offen,v1.0,
 SHP-EXT,Luftschiff,Schwerlastluftschiff außen (90 × 30 m),P0,90 × 30 m,150000,art/concept/scale-reference-airship.png,"Ballonhülle, Gondel, 3 Propeller (drehbar, eigene Objekte), Bugspitze, Flossen, Landebeine, Hangartor (8 m hoch), Laderampe. Mit LODs",fertig,v1.0,
@@ -74,7 +74,7 @@ ENV-CASTLE,Umgebung,Burgruine auf dem Hügel (Blickfang),P0,ca. 60 m,60000,art/c
 ENV-BRIDGE,Umgebung,Steinbogenbrücke (Fluss),P1,ca. 30 m,10000,–,Optionaler Weg beim Übergang,fertig,v1.0,
 ENV-WINDMILL,Umgebung,Kriegsbeschädigte Windmühle,P0,ca. 14 m,12000,–,Umgebungs-Story Zone A; Flügel drehbar/zerbrochen,fertig,v1.0,
 ENV-CAMP,Umgebung,"Verlassenes Lager am Fluss (Zelte, Kisten, Fässer, Feuerstelle, Wagen)",P1,div.,15000,–,Optionaler Fund mit Truhe,fertig,v1.0,
-ENV-FENCE,Umgebung,"Zäune, Pfosten, Karren (je 3)",P2,1–3 m,1500,–,,teilweise,v1.0,"STAND: 4 Zaunteile, 3 Karren, Wegweiser, Meilenstein fertig; offen: 1 Pfosten"
+ENV-FENCE,Umgebung,"Zäune, Pfosten, Karren (je 3)",P2,1–3 m,1500,–,,fertig,v1.0,
 ITM-CHEST,Items,Beute-Truhe (blaue Stufe),P0,1 m,4000,–,Rarität per Shader (Grau/Blau/Gold); Öffnen-Animation als Bone,fertig,v1.0,
 ITM-PICKUP,Items,Teile-Drop (Bergungskiste/Ätherkugel),P0,"0,6 m",1500,–,"Leuchtet, gut sichtbar aus der Luft",fertig,v1.0,
 ITM-MATS,Items,"Materialien: Stahlplatte, Ätherkristall, Arkanmessing",P0,"0,3–0,5 m",800,–,"Je 1 Mesh, deutlich unterscheidbare Silhouetten, überhöhte Größe",fertig,v1.0,

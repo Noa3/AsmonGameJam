@@ -1,0 +1,164 @@
+[
+ {
+  "file": "game/assets/models/enemies/hulk_klinge.glb",
+  "bytes": 1785476,
+  "tris": 13504,
+  "verts": 26603,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.105,
+   3.484,
+   3.643
+  ],
+  "min": [
+   -1.27,
+   -0.862,
+   -1.619
+  ],
+  "max": [
+   1.835,
+   2.623,
+   2.024
+  ],
+  "used_bones": [],
+  "budget": 15000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/hulk_klinge_lod1.glb",
+  "bytes": 402780,
+  "tris": 2939,
+  "verts": 5989,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.754,
+   3.484,
+   3.649
+  ],
+  "min": [
+   -1.007,
+   -0.862,
+   -1.624
+  ],
+  "max": [
+   1.747,
+   2.623,
+   2.024
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/hulk_falke.glb",
+  "bytes": 1953112,
+  "tris": 14884,
+  "verts": 29093,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.884,
+   3.973,
+   6.331
+  ],
+  "min": [
+   -3.698,
+   -0.603,
+   -2.727
+  ],
+  "max": [
+   5.186,
+   3.37,
+   3.605
+  ],
+  "used_bones": [],
+  "budget": 15000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/hulk_falke_lod1.glb",
+  "bytes": 397360,
+  "tris": 2932,
+  "verts": 5905,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.873,
+   3.973,
+   6.331
+  ],
+  "min": [
+   -3.687,
+   -0.603,
+   -2.727
+  ],
+  "max": [
+   5.186,
+   3.37,
+   3.605
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/hulk_bastion.glb",
+  "bytes": 1938156,
+  "tris": 14897,
+  "verts": 28858,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.213,
+   6.07,
+   8.016
+  ],
+  "min": [
+   -4.012,
+   -0.801,
+   -1.929
+  ],
+  "max": [
+   4.201,
+   5.269,
+   6.087
+  ],
+  "used_bones": [],
+  "budget": 15000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/enemies/hulk_bastion_lod1.glb",
+  "bytes": 385720,
+  "tris": 2933,
+  "verts": 5723,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   8.244,
+   5.988,
+   8.016
+  ],
+  "min": [
+   -4.012,
+   -0.719,
+   -1.929
+  ],
+  "max": [
+   4.232,
+   5.269,
+   6.087
+  ],
+  "used_bones": [],
+  "budget": 3000,
+  "flags": []
+ }
+]

@@ -3,7 +3,7 @@ extends "res://scenes/test/ModelReview.gd"
 ##
 ## tools/review_hangar.sh out=/abs/dir shots=wide,gate   (names of SHOTS, or name:x;y;z:tx;ty;tz in metres)
 ## Options: doors=0..1 (leaves open), ramp=0..1 (ramp down), mechs=klinge,falke,bastion or none, clamps=degrees,
-##          bridge=degrees, props=0, station=0, size=1600x900, fov=70
+##          bridge=degrees, props=0, station=0, size=1600x900, fov=70, bench=frames (GPU time)
 ##          room=cargo shows the stern bay with Bastion instead (shots as name:camera:target, ramp=0..1)
 ##          fit=1 prints where a mech cuts through its stand, leak=1 counts pixels that show the outside (doors closed)
 ## Placement and lamp positions are the ones the hub scene can copy (LAMPS, CRADLES).
@@ -125,6 +125,8 @@ func _take(cam: Camera3D) -> void:
 			cam.look_at(SHOTS[s][1])
 		for i in 12:
 			await get_tree().process_frame
+		if opt.has("bench"):
+			await _bench(int(opt["bench"]), bits[0])
 		await RenderingServer.frame_post_draw
 		var path := "%s/%s_%s.png" % [opt.get("out", "user://"), opt.get("name", "hangar"), bits[0]]
 		stage.get_texture().get_image().save_png(path)

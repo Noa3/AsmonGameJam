@@ -460,6 +460,35 @@ def fence_gate(b):
         stone(b, T(rng.uniform(.1, 2.8), rng.uniform(-.35, .35), .05) @ R("Z", rng.uniform(0, 360)), (.26, .2, .16), "scree", rng, chip=1, bevel=0)
 
 
+def post_tether(b):
+    """Old tethering post: split, leaning oak with a rope groove, iron band and ring, packed with stones at the foot."""
+    rng = RNG(109)
+    top = V((.07, -.05, 1.46))
+    beam(b, (0, 0, -.5), top, .19, .18, "deadwood", rng=rng, taper=.86, ch=.022, segs=3, broken=(0, .10))
+    axis = (top - V((0, 0, -.5))).normalized()
+    at = lambda z: V((0, 0, -.5)) + axis * (z + .5)
+    for z, h in ((.98, .050), (.30, .040)):                       # iron bands hold the split wood together
+        c = at(z)
+        for sx, sy, lx, ly in ((0, -1, .105, .012), (0, 1, .105, .012), (-1, 0, .012, .105), (1, 0, .012, .105)):
+            p = c + V((sx * .094, sy * .090, 0))
+            with b.at(T(p.x, p.y, p.z)):
+                b.box((lx * 2, ly * 2, h), mat="iron", bevel=.003)
+    c = at(.98) + V((0, -.118, 0))                                # eye and ring, hanging
+    b.cyl(c + V((0, .02, 0)), c + V((0, -.045, 0)), .016, None, 8, "iron", .0)
+    ring = [c + V((.085 * math.sin(a), -.040 + .010 * math.cos(a), -.085 + .085 * math.cos(a))) for a in np.linspace(0, TAU, 19)]
+    b.tube(ring, .0115, 7, "iron", caps=(False, False))
+    for k in range(3):                                            # rope remains: three turns and a frayed end
+        z = .66 + .034 * k
+        q = at(z)
+        b.tube([q + V((.108 * math.cos(a), .104 * math.sin(a), .010 * math.sin(a + k))) for a in np.linspace(0, TAU, 15)], .016, 6, "canvas", caps=(False, False))
+    q = at(.66)
+    b.tube([q + V((.10, -.05, 0)), q + V((.135, -.09, -.10)), q + V((.12, -.12, -.27)), q + V((.15, -.13, -.42))], [.016, .016, .014, .006], 6, "canvas")
+    heap(b, rng, .46, .40, .08, "soil", res=.15, seed=9, flat=.2)
+    for k in range(5):
+        a = k * TAU / 5 + rng.uniform(-.3, .3)
+        stone(b, T(.24 * math.cos(a), .22 * math.sin(a), .05) @ R("Z", rng.uniform(0, 360)), (rng.uniform(.16, .26), .15, .13), "limestone", rng, chip=1, bevel=0)
+
+
 def milestone(b):
     """Wayside milestone: a rounded limestone slab, weathered and leaning, with a cut band under the head."""
     rng = RNG(105)
@@ -526,5 +555,5 @@ ASSETS = {
     "campfire": E(campfire, 2500, .4), "wagon": E(wagon, 6000),
     "fence_a": E(fence, 1500), "fence_b": E(lambda b: fence(b, 92, 1), 1500), "signpost": E(post, 1500), "handcart": E(handcart, 2500),
     "fence_wattle": E(fence_wattle, 1500, .5), "fence_gate": E(fence_gate, 1500, .5),
-    "milestone": E(milestone, 1500, .5), "haycart": E(haycart, 1500, .7),
+    "milestone": E(milestone, 1500, .5), "post_tether": E(post_tether, 1500, .5), "haycart": E(haycart, 1500, .7),
 }

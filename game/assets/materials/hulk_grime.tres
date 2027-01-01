@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/hulk_grime.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/moss_amount = 0.42
+shader_parameter/moss_height = 1.1
+shader_parameter/soil_height = 0.45
+shader_parameter/rust_amount = 0.7
+shader_parameter/film = 0.9

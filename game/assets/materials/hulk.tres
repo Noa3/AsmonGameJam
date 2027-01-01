@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/mech_part.gdshader" id="1"]
+[ext_resource type="Material" path="res://assets/materials/hulk_grime.tres" id="2"]
+
+[resource]
+next_pass = ExtResource("2")
+shader = ExtResource("1")
+shader_parameter/machine_scale = 1.4
+shader_parameter/recolor = true
+shader_parameter/primary_color = Color(0.55, 0.49, 0.40, 1)
+shader_parameter/secondary_color = Color(0.42, 0.32, 0.19, 1)
+shader_parameter/tertiary_color = Color(0.27, 0.14, 0.115, 1)
+shader_parameter/rarity = 0.0
+shader_parameter/wear_ratio = 0.6
+shader_parameter/glow_floor = 0.0
+shader_parameter/thrust_level = 0.0

@@ -163,6 +163,13 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 
 ## Wrecks of player mechs
 
+`blender/enemies/hulks.py` (ENM-HULK) poses the part functions of a mech module into one static mesh of 15,000 triangles.
+The tools are in `blender/enemies/hulkkit.py`: `Lean` records the same plates with only the rows and columns that carry a
+crease (no chamfers, rivets), `Pose` sets limbs by target points, `hole` cuts real holes with bent tongues, `drape` lets cloth
+fall on the posed body, `slim` leaves out every face that no ray from outside reaches. `*_lod1` uses single sheets.
+Material `hulk`: `mech_part.gdshader` in fixed colours plus a second pass `hulk_grime.gdshader` (film, soot, rust, moss by height above
+the origin). There COLOR.g is the burn around a hole, not a chamfer. Look at them with `hulks=1` in `ValleyReview`.
+
 ## Axes and rules
 
 - Metres, Z up, the figure faces **-Y**, its left hand is **+X**. Origin on the ground between the feet.

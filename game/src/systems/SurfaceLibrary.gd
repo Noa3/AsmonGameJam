@@ -18,6 +18,7 @@ const DETAIL_LAYERS: Array[String] = ["detail_enamel", "detail_metal", "detail_s
 const DETAIL_MATERIALS: Array[String] = [
 	"res://assets/materials/mech_part.tres",   # player mechs: recolourable
 	"res://assets/materials/machine.tres",     # enemies, airship, items: fixed colours
+	"res://assets/materials/hulk.tres",        # wrecks of player mechs: fixed colours, full wear
 	"res://assets/materials/toon_cloth.tres",  # characters (toon_part.gdshader, same parameters)
 	"res://assets/materials/toon_leather.tres",
 	"res://assets/materials/toon_metal.tres",
@@ -26,7 +27,8 @@ const DETAIL_MATERIALS: Array[String] = [
 const ENV_LAYERS: Array[String] = ["env_cliff", "env_limestone", "env_ashlar", "env_rooftile", "env_plaster",
 		"env_planks", "env_bark", "env_moss", "env_soil", "env_rubble", "env_marble"]
 ## Every material that uses env_part.gdshader and lives in a file.
-const ENV_MATERIALS: Array[String] = ["res://assets/materials/env.tres"]
+const ENV_MATERIALS: Array[String] = ["res://assets/materials/env.tres",
+		"res://assets/materials/hulk_grime.tres"]   # rust, soil and moss on the wrecks: hulk_grime.gdshader, same parameters
 const FOLIAGE_MATERIALS: Array[String] = ["res://assets/materials/foliage.tres"]
 const FOLIAGE_ATLAS := "res://assets/textures/foliage/foliage_%s.webp"
 

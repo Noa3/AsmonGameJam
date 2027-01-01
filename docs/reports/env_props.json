@@ -538,5 +538,32 @@
   "used_bones": [],
   "budget": 1500,
   "flags": []
+ },
+ {
+  "file": "game/assets/models/env/post_tether.glb",
+  "bytes": 119208,
+  "tris": 1418,
+  "verts": 1701,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.918,
+   1.951,
+   0.765
+  ],
+  "min": [
+   -0.453,
+   -0.504,
+   -0.382
+  ],
+  "max": [
+   0.465,
+   1.447,
+   0.383
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
  }
 ]

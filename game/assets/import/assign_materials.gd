@@ -9,6 +9,7 @@ const MATERIALS := {
 	"mech_part": "res://assets/materials/mech_part.tres",
 	"machine": "res://assets/materials/machine.tres",
 	"env": "res://assets/materials/env.tres",
+	"hulk": "res://assets/materials/hulk.tres",
 	"foliage": "res://assets/materials/foliage.tres",
 	"repair_gel": "res://assets/materials/repair_gel.tres",
 	"repair_gel_empty": "res://assets/materials/repair_gel_empty.tres",

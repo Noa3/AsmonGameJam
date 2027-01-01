@@ -3,6 +3,7 @@ extends Node3D
 ##
 ## SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir [views=mech,castle,...]
 ## Options: soot=0..1 moss=0..1 wet=0..1 size=1600x900
+## hulks=1 (or lod1) adds the wrecks of ENM-HULK with living mechs for scale, views=hulks,hulk_klinge,hulk_falke,hulk_bastion
 
 const ENV := "res://assets/models/env/%s.glb"
 ## name: [camera position, target, field of view]. 5 m mech: the camera floats at 6 m behind it.
@@ -14,6 +15,11 @@ const VIEWS := {
 	"cliffs": [Vector3(-4, 7, 22), Vector3(-40, 10, -14), 60.0],
 	"ruins": [Vector3(20, 5, 20), Vector3(26, 3.5, -4), 60.0],
 	"air": [Vector3(20, 70, 110), Vector3(4, 4, -30), 55.0],
+	# with hulks=1: the three wrecks of ENM-HULK beside living mechs
+	"hulks": [Vector3(17.5, 7.5, 30), Vector3(18.5, 1.6, 2), 74.0],
+	"hulk_klinge": [Vector3(22.8, 3.4, 17.5), Vector3(26.3, 1.9, 9), 48.0],
+	"hulk_falke": [Vector3(14.0, 4.6, 24.5), Vector3(12.8, 1.2, 13), 55.0],
+	"hulk_bastion": [Vector3(11.5, 4.6, 9.5), Vector3(14.2, 2.9, -3.0), 62.0],
 }
 const WATER := -1.1
 
@@ -48,6 +54,8 @@ func _ready() -> void:
 	_light()
 	_ground(env)
 	_fill()
+	if opt.has("hulks"):
+		_hulks("_lod1" if opt["hulks"] == "lod1" else "")
 	# props: draw distance by size, shadows only where they can be seen (see ViewBudget.gd)
 	ViewBudget.apply(stage, {
 		"castle": [700.0, true], "windmill": [380.0, true], "cliff_": [700.0, true],
@@ -217,6 +225,22 @@ func _put(n: String, x: float, z: float, yaw := 0.0, y := INF, scale_by := 1.0) 
 	o.position = Vector3(x, height(x, z) if y == INF else y, z)
 	o.rotation_degrees.y = yaw
 	o.scale = Vector3.ONE * scale_by
+
+
+## Wrecks in the small ruin, Bastion against the wall, each with a living mech of its class beside it.
+func _hulks(lod: String) -> void:
+	var builder: Node3D = load("res://scenes/test/ModelReview.gd").new()
+	builder.opt = {}
+	builder.material = load("res://assets/materials/mech_part.tres")
+	for row in [["klinge", 25, 9, 12, 29.0, 8.0], ["falke", 13, 14, -10, 6.5, 10.0], ["bastion", 15.5, -3.2, -6, 8.5, -1.0]]:
+		var o: Node3D = (load("res://assets/models/enemies/hulk_%s%s.glb" % [row[0], lod]) as PackedScene).instantiate()
+		stage.add_child(o)
+		o.position = Vector3(row[1], height(row[1], row[2]), row[2])
+		o.rotation_degrees.y = row[3]
+		var alive: Node3D = builder.build_mech(row[0], "default")
+		stage.add_child(alive)
+		alive.position = Vector3(row[4], height(row[4], row[5]), row[5])
+	builder.free()
 
 
 func _mesh(n: String) -> Mesh:
