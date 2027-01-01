@@ -6,7 +6,7 @@ render_mode specular_disabled, cull_back;
 //
 // Inputs (modelling list v1.6):
 //   albedo_tex  flat painted colour, no baked light
-//   light_map   R = specular mask   G = shadow bias (0.5 neutral)   B = material id (ramp row)
+//   light_map   R = specular mask   G = shadow bias (0.5 neutral)   B = material id / 3 (grey 0, 85, 170, 255)
 //   face_sdf    face shadow threshold map (light from the character's right; mirrored for left)
 //   vertex COLOR.r = outline width (used by anime_outline.gdshader, closed mesh)
 
@@ -62,7 +62,7 @@ void vertex() {
 
 vec3 ramp_color(float x, float row_id) {
 	float rows = float(max(ramp_rows, 1));
-	float v = (clamp(floor(row_id * 255.0 + 0.5), 0.0, rows - 1.0) + 0.5) / rows;
+	float v = (clamp(floor(row_id * max(rows - 1.0, 1.0) + 0.5), 0.0, rows - 1.0) + 0.5) / rows;
 	return texture(ramp_tex, vec2(clamp(x, 0.0, 1.0), v)).rgb;
 }
 
@@ -73,7 +73,7 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	float spec_mask = 0.0;
 	float bias = 0.5;
-	float row = material_id / 255.0;
+	float row = material_id / max(float(ramp_rows - 1), 1.0);   // B channel = id / 3
 	if (has_light_map) {
 		vec3 lm = texture(light_map, UV).rgb;
 		spec_mask = lm.r;

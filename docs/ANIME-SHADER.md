@@ -19,7 +19,7 @@ helpers `src/intro/AnimeToon.gd` (materials) and `src/intro/AnimeFaceDriver.gd` 
 | Closed mesh, vertex COLOR.r = line width (1 = full, 0 = none) | inverted-hull outline pass |
 | Soft normals on face and hair | clean shading and outline |
 | `albedo_tex` flat painted, no baked light | base colour |
-| `light_map` R = specular mask, G = shadow bias (0.5 neutral), B = material id (0 skin, 1 cloth, 2 hair, 3 metal) | detail and ramp row |
+| `light_map` R = specular mask, G = shadow bias (0.5 neutral), B = material id / 3, i.e. grey 0, 85, 170, 255 (0 skin, 1 cloth, 2 hair, 3 metal) | detail and ramp row |
 | `face_sdf` face shadow map, authored for light from the character's right, shader mirrors it for the left | clean nose/cheek shadow |
 | Eye layers (white, iris, highlight) as separate materials via `AnimeToon.eye_layer` | unlit, never greyed |
 | Shape keys `blink, smile, angry, surprised, sad, mouth_open` | `AnimeFaceDriver.set_expression()` |
