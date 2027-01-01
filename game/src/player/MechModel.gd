@@ -81,6 +81,7 @@ func build(class_id: String, variant: String = "default", parts: Dictionary = {}
 			part.skeleton = part.get_path_to(skeleton)
 			meshes[slot] = part
 		src.free()
+	_fit_inner(base, String(files["torso"]))
 	var weapons: Dictionary = WEAPONS[class_id]
 	for w: String in weapons:
 		var f := base + "weapon/%s.glb" % w
@@ -91,6 +92,23 @@ func build(class_id: String, variant: String = "default", parts: Dictionary = {}
 			at.add_child((load(f) as PackedScene).instantiate())
 	_pose_stand()
 	return true
+
+## The inside of the suit belongs to the torso it was built for: torso/<set>_inner.glb.
+func _fit_inner(_base: String, torso: String) -> void:
+	var f := torso.trim_suffix(".glb") + "_inner.glb"
+	if not ResourceLoader.exists(f):
+		return
+	var src: Node = (load(f) as PackedScene).instantiate()
+	var mi := src.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	inner = MeshInstance3D.new()
+	inner.name = "suit_inner"
+	inner.mesh = mi.mesh
+	inner.skin = mi.skin
+	inner.material_override = material
+	inner.visible = false
+	skeleton.add_child(inner)
+	inner.skeleton = inner.get_path_to(skeleton)
+	src.free()
 
 static func _first_existing(dir: String, names: Array) -> String:
 	for n: String in names:
@@ -160,6 +178,9 @@ var _pelvis_idx: int = -1
 var _atk_kind: int = 0              ## MechCombat.Kind
 var _atk_t: float = 0.0             ## 0..1 progress of the running attack
 var _shield_up: bool = false
+## All three mechs are worn like suits: the pilot stands in the trunk, so it cannot bend. The forward lean
+## of the spine goes into the pelvis and the twist into the slewing ring below the trunk (see trunk_turns).
+var lean_in_hips: bool = true
 
 func _stand() -> Dictionary:
 	var t := {"upper_arm.L": Vector3(0, 0, -26), "upper_arm.R": Vector3(0, 0, 26),
@@ -296,7 +317,40 @@ func _add_attack(t: Dictionary) -> void:
 	var sp: Vector3 = t.get("spine_upper", Vector3.ZERO)
 	t["spine_upper"] = Vector3(sp.x + (10.0 if heavy else 4.0) * strike, twist, 0)
 
-func _apply(t: Dictionary, pelvis_drop: float) -> void:
+## Same pose with a stiff trunk. The poses above keep their old meaning (spine +x = lean forward, thigh = angle of the
+## leg in the world); here the pelvis takes the whole lean, both thighs turn back by it, so the legs stay where they were,
+## and the twist becomes the turn of the slewing ring at spine_lower. Plates that hang on a hinge in front of and behind
+## the legs (bones skirt_front, skirt_back) hang down and give way to the thighs.
+static func trunk_turns(t: Dictionary) -> Dictionary:
+	var lo: Vector3 = t.get("spine_lower", Vector3.ZERO)
+	var up: Vector3 = t.get("spine_upper", Vector3.ZERO)
+	var lean := lo.x + up.x
+	var out := t.duplicate()
+	out.erase("spine_upper")
+	out["spine_lower"] = Vector3(0, lo.y + up.y, lo.z + up.z)
+	out["pelvis"] = (t.get("pelvis", Vector3.ZERO) as Vector3) + Vector3(lean, 0, 0)
+	var fore := 0.0
+	var back := 0.0
+	for side: String in ["thigh.L", "thigh.R"]:
+		var leg: Vector3 = t.get(side, Vector3.ZERO)
+		fore = minf(fore, leg.x)
+		back = maxf(back, leg.x)
+		out[side] = leg - Vector3(lean, 0, 0)
+	out["skirt_front"] = Vector3(fore * 0.9 + minf(back * 0.5, 8.0) * float(fore == 0.0) - lean, 0, 0)
+	out["skirt_back"] = Vector3(back * 0.9 - lean, 0, 0)
+	return out
+
+## Way of the pelvis that keeps both hip joints in place while it leans.
+func _hip_shift(lean_deg: float) -> Vector3:
+	var hip := skeleton.find_bone("thigh.L")
+	if hip < 0 or _pelvis_idx < 0:
+		return Vector3.ZERO
+	var arm := skeleton.get_bone_global_rest(hip).origin - skeleton.get_bone_global_rest(_pelvis_idx).origin
+	arm.x = 0.0
+	return arm - Basis(Vector3.RIGHT, deg_to_rad(lean_deg)) * arm
+
+func _apply(turns: Dictionary, pelvis_drop: float) -> void:
+	var t := trunk_turns(turns) if lean_in_hips else turns
 	for bone: String in t:
 		var i := skeleton.find_bone(bone)
 		if i < 0:
@@ -311,4 +365,48 @@ func _apply(t: Dictionary, pelvis_drop: float) -> void:
 		if not t.has(n) and skeleton.get_bone_pose_rotation(i) != _rest_q[i]:
 			skeleton.set_bone_pose_rotation(i, _rest_q[i])
 	if _pelvis_idx >= 0:
-		skeleton.set_bone_pose_position(_pelvis_idx, _pelvis_rest + Vector3(0, pelvis_drop, 0))
+		var way := _hip_shift((t["pelvis"] as Vector3).x) if t.has("pelvis") else Vector3.ZERO
+		skeleton.set_bone_pose_position(_pelvis_idx, _pelvis_rest + way + Vector3(0, pelvis_drop, 0))
+	aim_rams(skeleton)
+	if _suit_open > 0.0:
+		_suit().call("apply_open", skeleton, _suit_open, suit_worn)
+
+## A ram has one bone per end: ram_<joint> carries the barrel, rod_<joint> the rod. Both look at each other in every pose.
+static func aim_rams(sk: Skeleton3D) -> void:
+	for joint: String in ["elbow", "knee"]:
+		for side: String in [".L", ".R"]:
+			var a := sk.find_bone("ram_" + joint + side)
+			var b := sk.find_bone("rod_" + joint + side)
+			if a < 0 or b < 0:
+				continue
+			for i: int in [a, b]:
+				sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion())
+			var pa := sk.get_bone_global_pose(a)
+			var pb := sk.get_bone_global_pose(b)
+			_look(sk, a, pa, (pb.origin - pa.origin).normalized())
+			_look(sk, b, pb, (pa.origin - pb.origin).normalized())
+
+static func _look(sk: Skeleton3D, i: int, now: Transform3D, to: Vector3) -> void:
+	var turn := Quaternion(now.basis.y.normalized(), to)
+	var up := sk.get_bone_global_pose(sk.get_bone_parent(i)).basis.get_rotation_quaternion()
+	sk.set_bone_pose_rotation(i, up.inverse() * turn * now.basis.get_rotation_quaternion())
+
+## ---------------------------------------------------------------- the worn suit
+## Klinge opens like a suit: visor, chest doors, belly door. 0 = closed, 1 = open; the inside (mesh suit_inner) is only
+## drawn while it is open. Poses, places and the moves of the doors are data in KlingeSuit.gd.
+var inner: MeshInstance3D
+var _suit_open: float = 0.0
+var suit_worn: bool = false      ## the pilot is inside: the shoulder bars stay closed over her
+
+func _suit() -> GDScript:
+	return load("res://src/player/KlingeSuit.gd")
+
+func has_suit() -> bool:
+	return inner != null
+
+func set_suit_open(k: float) -> void:
+	if not has_suit():
+		return
+	_suit_open = clampf(k, 0.0, 1.0)
+	inner.visible = _suit_open > 0.0
+	_apply(_cur, 0.0)

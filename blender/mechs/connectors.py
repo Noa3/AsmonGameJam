@@ -39,7 +39,7 @@ for cls, sp in RIG.SPECS.items():
             slots = [f"{side.lower()}_{part}" if side else part, "torso"]
             for slot in slots:
                 for f in sorted(glob.glob(f"{SH.GAME}/parts/{cls}/{slot}/*.glb")):
-                    if "cape" in f or "boiler" in f or "_lod" in f:
+                    if "cape" in f or "boiler" in f or "_lod" in f or "_inner" in f:
                         continue
                     g = SH.read_glb(f)
                     x = np.concatenate([SH.accessor(g, p["attributes"]["POSITION"]) for m in g["meshes"] for p in m["primitives"]])

@@ -1,5 +1,7 @@
 # Real mechs: Klinge, Falke and Bastion as machines with Kite inside
 
+**Decision (Noa, 2027-01-01): variant B is dropped.** The mechs keep today's design and are worn like suits; Kite stands in the trunk. Klinge is built that way, see "Mechs worn as suits" in `docs/MODELING_GUIDE.md`. The study below stays as a source for construction rules.
+
 Design study, nothing here is in the game. Two blockouts per class: **A** keeps today's outline, **B** starts from the machine.
 
 | Picture | Shows |

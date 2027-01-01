@@ -222,6 +222,7 @@ func _pose(sk: Skeleton3D, pose: String) -> void:
 		var q := Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
 		var g := sk.get_bone_global_rest(i).basis.get_rotation_quaternion()
 		sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i) * (g.inverse() * q * g))
+	MechModel.aim_rams(sk)
 
 
 ## Per-slot wear and gel for mixed damage (wear_slots=torso:0.2,helm:0.8 repair_slots=torso:0.4).

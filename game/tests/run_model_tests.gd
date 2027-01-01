@@ -139,6 +139,30 @@ func _run() -> void:
 			var r := plain.skeleton.get_bone_global_pose(plain.skeleton.find_bone("hand.R")).origin
 			span[state] = l.x - r.x
 		_check(span[MechBody.State.GLIDE] > span[MechBody.State.GROUND] * 1.15 and span[MechBody.State.HOVER] > span[MechBody.State.GROUND], "%s: arms spread in flight (stand %.1f m, glide %.1f m, hover %.1f m)" % [cls, span[MechBody.State.GROUND], span[MechBody.State.GLIDE], span[MechBody.State.HOVER]])
+		# worn as suits: the trunk stays stiff, the lean is in the hips and the feet do not notice it
+		var foot := {}
+		for hips: bool in [false, true]:
+			plain.lean_in_hips = hips
+			for i in 90:
+				plain.animate(0.016, MechBody.State.BOOST, 0.0, 0.0)
+			foot[hips] = plain.skeleton.get_bone_global_pose(plain.skeleton.find_bone("foot.L")).origin
+		var bent := (plain.skeleton.get_bone_global_pose(plain.skeleton.find_bone("spine_upper")).basis.get_rotation_quaternion() * plain.skeleton.get_bone_global_rest(plain.skeleton.find_bone("spine_upper")).basis.get_rotation_quaternion().inverse()).angle_to(
+				plain.skeleton.get_bone_global_pose(plain.skeleton.find_bone("pelvis")).basis.get_rotation_quaternion() * plain.skeleton.get_bone_global_rest(plain.skeleton.find_bone("pelvis")).basis.get_rotation_quaternion().inverse())
+		_check((foot[true] as Vector3).distance_to(foot[false]) < 0.002 and bent < 0.01, "%s: lean in the hips, feet stay (%.4f m), trunk stiff (%.4f rad)" % [cls, (foot[true] as Vector3).distance_to(foot[false]), bent])
+		_check(plain.has_suit() == (cls == "klinge"), "%s: inside of the suit %s" % [cls, "fitted" if cls == "klinge" else "not built yet"])
+		if plain.has_suit():
+			_check(not plain.inner.visible, "the inside is hidden while the suit is closed")
+			plain.set_suit_open(1.0)
+			var leaf := plain.skeleton.find_bone("chest_door_L")
+			_check(plain.inner.visible and plain.skeleton.get_bone_pose_rotation(leaf).angle_to(plain.skeleton.get_bone_rest(leaf).basis.get_rotation_quaternion()) > 1.5, "the suit opens: inside visible, chest door turned")
+			var pilot := KiteModel.create()
+			root.add_child(pilot)
+			KlingeSuit.place_kite(pilot, plain)
+			_check(pilot.position.y > 2.5 and pilot.position.y < 2.9, "Kite stands in the hips of the suit (%.2f m)" % pilot.position.y)
+			pilot.queue_free()
+			plain.set_suit_open(0.0)
+			_check(not plain.inner.visible and plain.skeleton.get_bone_pose_rotation(leaf).angle_to(plain.skeleton.get_bone_rest(leaf).basis.get_rotation_quaternion()) < 0.001, "the suit closes again")
+			_check(not odd.meshes.has("suit_inner") and MechModel.SLOTS.size() == 8, "eight slots stay eight")
 		owner_body.queue_free()
 		plain.queue_free()
 		odd.queue_free()

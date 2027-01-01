@@ -552,10 +552,10 @@ func _run() -> void:
 			mdl.animate(0.02, MechBody.State.GROUND, 12.0, 0.0)
 		_check(sk2.get_bone_pose_rotation(ti).angle_to(idle_q) > 0.05, "run cycle swings the legs")
 		var sp := sk2.find_bone("spine_upper")
-		var spine_run := sk2.get_bone_pose_rotation(sp)
+		var spine_run := sk2.get_bone_global_pose(sp).basis.get_rotation_quaternion()   # the lean comes from the hips: look at the chest in the model
 		for i in 60:
 			mdl.animate(0.02, MechBody.State.BOOST, 30.0, 0.0)
-		_check(sk2.get_bone_pose_rotation(sp).angle_to(spine_run) > 0.4, "boost leans the body forward")
+		_check(sk2.get_bone_global_pose(sp).basis.get_rotation_quaternion().angle_to(spine_run) > 0.4, "boost leans the body forward")
 		for i in 3:
 			mdl.animate(0.02, MechBody.State.LAND, 0.0, -10.0)
 		for i in 120:

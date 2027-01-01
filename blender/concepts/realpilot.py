@@ -43,6 +43,10 @@ HAIR = {k: v for k, v in PILOT.items() if k.startswith("hair")}
 FINGERS = {k: v for k, v in PILOT.items() if any(f in k for f in ("Thumb", "Index", "Middle", "Ring", "Little"))}
 
 
+SUIT_SINK = .016                                           # soft knees: her hips are this much lower than in the A-pose
+SUIT_HAIR = {"hair_sweep_1": (34, -100, 88), "hair_sweep_2": (-3, -77, 0), "hair_sweep_3": (-1, -2, 1)}   # tail pinned up behind her head
+
+
 def solver(shift=(0, 0, 0), **trunk):
     """Pose object on Kite's own skeleton; trunk: turns of hips, spine, neck, head in degrees."""
     fig = SimpleNamespace(bones=RG.BONES, b=SimpleNamespace(hand=1.0))
@@ -110,6 +114,27 @@ def pose(name):
         leg(p, "Left", (.150, .50, .400), (.15, .6, 1), pitch=12, yaw=6)
         leg(p, "Right", (-.130, .40, .330), (-.15, .6, 1), pitch=18, yaw=6)
         return grips(p, (.385, 1.30, .165), fingers=(.25, .1, 1), thumb=(-.2, 1, .0), elbow=(.6, -1, -.5))
+    if name == "suit":                                     # Klinge worn as a suit: upright, knees soft, forearms down in the follower sleeves
+        p = solver((0, 0, 0), Hips=(2, 0, 0), Spine=(0, 0, 0), Chest=(-1, 0, 0), Neck=(1, 0, 0), Head=(1, 0, 0),
+                   LeftShoulder=(0, 0, -5), RightShoulder=(0, 0, 5))
+        p.turn(**SUIT_HAIR)
+        for side, m in (("Left", 1), ("Right", -1)):
+            leg(p, side, (m * .060, .092 + SUIT_SINK, -.020), (m * .05, .0, 1), pitch=0, yaw=1)
+        return grips(p, (.238, .868, .180), fingers=(-.16, -.62, 1), thumb=(-.45, .9, .55), elbow=(.55, -1, -.55))
+    if name == "suit_climb":                               # Klinge: steps at 1.59 and 1.96 m beside the tabard, both hands on the rails at the sill; origin KlingeSuit.CLIMB
+        p = solver((.0, -.10, -.103), Hips=(13.8, 0, 4), Spine=(2, 0, -2), Neck=(-8, 0, 0), Head=(-16, 0, 0))
+        leg(p, "Right", (-.112, .096, .300), (-.40, .07, 1), pitch=4, yaw=4)
+        leg(p, "Left", (-.088, .092 + .382, .377), (-.55, .51, 1), pitch=0, yaw=2)
+        p.arm("Left", (.320, 1.345, .377), (.5, -1, -.1), (-.1, .2, 1), (-.2, 1, .1), curl="grip")
+        p.arm("Right", (-.060, 1.345, .377), (-.6, -1, -.3), (.1, .2, 1), (.2, 1, .1), curl="grip")
+        return p
+    if name == "suit_step":                                # right foot on the hip step, left foot on the sill, hands on the fixed collar; origin KlingeSuit.STEP
+        p = solver((.058, -.055, -.008), Hips=(17.8, 0, 0), Spine=(5, 0, 0), Chest=(3, 0, 0), Neck=(-6, 0, 0), Head=(-10, 0, 0))
+        leg(p, "Right", (-.120, .095, .202), (-1.31, .16, 1), pitch=6, yaw=4)
+        leg(p, "Left", (.040, .092 + .294, .187), (-.58, .25, 1), pitch=0, yaw=4)
+        p.arm("Left", (.315, 1.375, .307), (.7, -1, 0), (-.1, .35, 1), (-1, .1, .2), curl="relax")
+        p.arm("Right", (-.155, 1.375, .307), (-.7, -1, 0), (.1, .35, 1), (1, .1, .2), curl="relax")
+        return p
     raise KeyError(name)
 
 

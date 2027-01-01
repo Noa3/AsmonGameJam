@@ -283,6 +283,15 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
     `weld()`, `seam()` (riveted lap), `poly()` + `cols()` (faceted sleeve from any body surface), `filed()` (ground-off mark), `tally()`.
   - Use `boiler()` for metal plates: it marks every metal as `armour`, otherwise only painted plates tear. Write Roman numbers of mirrored parts with `face=-1`.
 
+## Mechs worn as suits (Klinge finished, `blender/mechs/klinge.py`, parts in `aegis/suitkit.py`)
+
+- Kite stands in the trunk: pose `suit` (`blender/concepts/realpilot.py`), soles 2.69 m, eyes 4.255 m behind the visor slit. Checks: `blender/mechs/suit_fit.py -- klinge need space inner doors board lean` (docstring).
+- **Lean is in the hips** for all three classes: `MechModel.trunk_turns` turns the spine lean into `pelvis`, both thighs back by the same angle and the twist into `spine_lower` (slewing ring). Poses keep their old meaning. No part may bridge belly and chest with a soft waist again.
+- New bones (Klinge, closed in rest): `visor`, `chest_door_L` / `_R` (`hatch` with the crystal hangs on the left one), `belly_door` (carries `trophy_mount_torso`), `harness`, hinges `skirt_front` / `skirt_back`, rams `ram_` / `rod_` + `elbow` / `knee` + `.L` / `.R` (`MechModel.aim_rams`). `neck` ring r .230 at 4.150 m, `hip` ring r .125 at x .31: every Klinge set must be rebuilt together.
+- Inside: `torso/default_inner.glb` (`suit_inner`, own 8,000 triangles), drawn only while open. Game: `set_suit_open(0..1)`, `suit_worn`, `KlingeSuit.place_kite(kite, mech, "in" | "step" | "climb")`. Only the standard torso opens; `alt1` and `alt2` fit at the loops but have no room inside.
+- Review: `SCENE=res://scenes/test/SuitReview.tscn tools/review_surfaces.sh out=<dir> cls=klinge states=stand,run,boost open=1 kite=in views=-30` (options in the script; `lean=spine` shows the old way).
+- **Recipe for the next suit:** 1. `suit_fit.py -- <class> probe`, then choose the floor so that her eyes meet the slit. 2. Put `need` (body + 4 cm) + 4.5 cm wall over today's sections, widen only what is short. 3. Free the feet: smaller hip ring or hips further out. 4. Empty the trunk; liner, ribs and lines go between plate and wall. 5. Cut doors along existing plate edges, hinge outside the plate, one bone per leaf. 6. Hang skirt plates on `skirt_front` / `skirt_back`. 7. Lining as an own mesh, `space` and `doors` until nothing is below 4 cm.
+
 ## Siege cannon and catwalk turret (`blender/enemies/guns.py`, `siegegun.py`, `vulture.py`, helpers in `gunkit.py`)
 
 - Hide every `*_broken` mesh after loading. Cannon: `gun` + `maw` break together, `tyre_l` alone (tip the model about 5 degrees to its left then). Turret: `hood`, `gun_r`. Bones, limits of movement: docstring of `guns.py`.

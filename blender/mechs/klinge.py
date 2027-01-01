@@ -1,7 +1,14 @@
-"""Klinge, the 5 m duellist: default parts, cape, sword and scabbard.
+"""Klinge, the 5 m duellist, worn like a suit: default parts, inside of the suit, cape, sword and scabbard.
 
 Reference: art/mechs/mech-comparison-chart.png. Every function fills a Build with one slot.
 Right-hand parts are mirrored from the left where the design is symmetric.
+
+Kite stands in the trunk (pose "suit" in blender/concepts/realpilot.py): soles at 2.69 m between the hip bearings, eyes at
+4.255 m behind the slit of the visor. From the slewing ring at 2.98 m to the helm the trunk is one stiff shell; the lean is
+in the hips (MechModel.trunk_turns). She gets in from the front: `visor` swings up, `chest_door_L` takes the crystal plate
+and half the collar along, `chest_door_R` the other half, `belly_door` turns to her right. Moves: game/src/player/KlingeSuit.gd.
+`suit_inner` (lining, harness, follower sleeves, foot plates) is a mesh of its own, drawn only while the suit is open.
+Brass is a seal, a wear strip or a badge; edges of plates are turned in their own ivory. Free space: suit_fit.py.
 """
 import math
 
@@ -13,7 +20,9 @@ from aegis.geo import (MIRROR, R, S, T, Build, aim, bezier, body_surf, lerp, lin
                        smooth_fn, wrap)
 from aegis.hull import pad, pad_frame, mirror_mount
 from aegis.mech import (ball_joint, cape_mesh, feather, hand, nozzle, pipe, sabaton, tank)
-from aegis.rig import KLINGE as SP, connector
+from aegis import suitkit as SK
+from aegis.rig import KLINGE as SP, connector, ring_frames, ring_loop
+from aegis.suitkit import bearing, sheet
 
 G, IV, DK = "gold", "ivory", "dark"
 
@@ -81,12 +90,37 @@ def mounts():
     return out
 
 
-def both(fn):
-    """Run fn(side, suffix) for the character's left and mirrored for the right."""
-    return fn
+def ap(b, P, **kw):
+    """b.plate with the turned edge in the plate's own ivory; gold only where a call asks for it (seal, wear strip, badge)."""
+    gold = kw.get("tmat") in (G, "brass")
+    kw.setdefault("tmat", IV)
+    kw.setdefault("inlay", gold)
+    kw.setdefault("rivet_mat", "gun")
+    if not gold and kw.get("trim"):
+        kw["trim"] = min(kw["trim"], .014)
+        kw.setdefault("rise", .0045)
+    kw["rivet_r"] = min(kw.get("rivet_r", .0095), .0095)
+    return b.plate(P, **kw)
 
 
-# ------------------------------------------------------------------ helm
+def ang_at(surf, x, z, off=0.0):
+    """Front angle at which a body surface reaches the half width x."""
+    lo, hi = 0.0, 90.0
+    for _ in range(26):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if surf(m, z, off).x < x else (lo, m)
+    return lo
+
+
+def loop_arc(b, name, scales, k0, k1, mat="dark"):
+    """Piece of a connector band: rings (scale, height) of the shared loop from point k0 to point k1 (15 degrees each, 18 = front)."""
+    n = SP.rings[name][2]
+    with b.expose(0), b.at(ring_frames(SP)[name]):
+        rows = [[ring_loop(SP, name, s, z)[k % n] for s, z in scales] for k in range(k0, k1 + 1)]
+        b.loft(rows[::-1], mat=mat, caps=(False, False), closed=False)
+
+
+# ------------------------------------------------------------------ surfaces shared with the other armour sets
 def head_surf():
     return body_surf([
         (4.02, 4.02, .105, .190, .110, 0, -.01), (4.10, 4.10, .160, .228, .170, 0, -.01),
@@ -95,98 +129,6 @@ def head_surf():
         (4.525, 4.525, .092, .090, .115, 0, 0), (4.545, 4.545, .012, .012, .012, 0, .01)], n=2.3)
 
 
-def helm(b):
-    H = head_surf()
-    with b.bone("neck"):
-        connector(b, SP, "neck", "part")
-        b.lathe([(.143, 3.935), (.118, 3.965), (.112, 4.12)], segs=20, mat=DK, caps=(False, False))
-        for i in range(4):
-            z = 3.975 + i * .033
-            with b.at(T(0, .018, 0)):
-                b.lathe([(.116, z), (.134, z + .007), (.134, z + .017), (.116, z + .024)], segs=20,
-                        mat="rubber", caps=(False, False))
-        for s in (-1, 1):
-            b.hose([(s * .125, -.03, 3.95), (s * .145, -.055, 4.02), (s * .115, -.10, 4.10)], .016,
-                   segs=6, mat="brass", n=4)
-            b.piston((s * .09, .135, 3.94), (s * .10, .12, 4.13), r=.017, segs=8)
-    with b.bone("head"):
-        # inner head and the mechanisms under the brow and cheek plates (seen through tears)
-        with b.hidden():
-            rows = [[H(a, s, -.030) for a in range(0, 360, 20)] for s in (4.05, 4.12, 4.22, 4.32, 4.42, 4.50)]
-            b.loft(rows, mat=DK)
-        with b.expose(.1):
-            HL.rib(b, H, 4.14, 60, 300, -.036, w=.042, h=.011, n=8, mat="gun")
-            HL.rib(b, H, 4.30, 70, 290, -.034, w=.036, h=.009, n=8, mat="gun")
-            HL.cable(b, H, [(124, 4.02), (134, 4.10), (128, 4.20)], .010, -.012)
-            HL.cable(b, H, [(236, 4.02), (226, 4.10), (232, 4.20)], .010, -.012)
-            HL.pipe(b, H, [(168, 4.03), (174, 4.13), (168, 4.25)], .009, -.010, mat="brass")
-            HL.cable(b, H, [(200, 4.06), (210, 4.18), (200, 4.30)], .008, -.008, mat="rubber")
-        hit(b, H, -58, 4.40, .135, .070, 24)
-        hit(b, H, 128, 4.33, .125, .075, -40)
-        # skull shell
-        b.plate(wrap(H, (58, 302), 4.535, [(0, 4.30), (.10, 4.28), (.16, 4.17), (.5, 4.09), (.84, 4.17), (.90, 4.28), (1, 4.30)]),
-                us=[0, .10, .16, .28, .40, .5, .60, .72, .84, .90, 1], vs=[0, .18, .4, .65, 1],
-                t=.022, trim=.016, sides="B", bevel=.003, rise=.005,
-                rivets=[(.20, .86), (.80, .86), (.38, .90), (.62, .90)], rivet_r=.008)
-        # brow visor, drawn down to the nose ridge
-        def brow_off(u, v):
-            return .014 + .020 * max(0, 1 - abs(u - .5) * 3.2) + .012 * v
-        b.plate(wrap(H, (-84, 84), [(0, 4.47), (.5, 4.525), (1, 4.47)],
-                     [(0, 4.305), (.16, 4.292), (.40, 4.300), (.5, 4.235), (.60, 4.300), (.84, 4.292), (1, 4.305)],
-                     brow_off),
-                us=[0, .16, .28, .40, .5, .60, .72, .84, 1], vs=[0, .35, .7, 1], t=.024, trim=.014,
-                bevel=.003, rise=.005, sides="LRB", smooth=32,
-                rivets=[(.09, .55), (.91, .55), (.22, .78), (.78, .78)], rivet_r=.008)
-        # centre comb
-        comb = [(0, -.262, 4.315), (0, -.258, 4.40), (0, -.205, 4.485), (0, -.10, 4.545),
-                (0, .05, 4.566), (0, .16, 4.53)]
-        line = bezier(comb, 4)
-        b.loft([[p + V((-.016, 0, 0)), p + V((0, -.014 if i < 10 else 0, .018)), p + V((.016, 0, 0)),
-                 p + V((0, .01, -.02))] for i, p in enumerate(line)], mat=G, smooth=20)
-        # eyes
-        for s in (-1, 1):
-            P = wrap(H, (s * 9, s * 52), [(0, 4.262), (1, 4.290)], [(0, 4.240), (.3, 4.236), (1, 4.262)], -.004)
-            b.plate(P, us=5, vs=2, t=.01, mat="glow", bevel=0, back=False, flip=s < 0)
-        with b.hidden():
-            b.plate(wrap(H, (-70, 70), 4.31, 4.21, -.016), us=9, vs=2, t=.008, mat="rubber", bevel=0,
-                    back=False)
-        # face guard with beak ridge
-        def face_off(u, v):
-            k = max(0, 1 - abs(u - .5) * 3.0)
-            return .010 + .040 * k * (1 - .35 * v) + .006 * math.sin(math.pi * v)
-        b.plate(wrap(H, (-60, 60), [(0, 4.262), (.20, 4.240), (.40, 4.224), (.5, 4.196), (.60, 4.224), (.80, 4.240), (1, 4.262)],
-                     [(0, 4.150), (.22, 4.070), (.40, 4.030), (.5, 4.000), (.60, 4.030), (.78, 4.070), (1, 4.150)], face_off),
-                us=[0, .20, .32, .40, .5, .60, .68, .80, 1], vs=[0, .3, .65, 1], t=.020, trim=.012,
-                bevel=.003, rise=.004, sides="TB", smooth=28)
-        for s in (-1, 1):
-            for i in range(3):
-                a = s * (26 + i * 8)
-                p, q = H(a, 4.155 - .006 * i, .030 - .006 * i), H(a, 4.095 - .002 * i, .026 - .006 * i)
-                with b.at(aim(p, q, up=p - V((0, 0, p.z)))):
-                    b.box((.010, .012, (q - p).length), mat="rubber", bevel=.002, center=False)
-        # cheek guards
-        for s in (-1, 1):
-            P = wrap(H, ((s * 50, s * 40), (s * 118, s * 96)), [(0, 4.285), (.5, 4.300), (1, 4.285)],
-                     [(0, 4.085), (.35, 4.050), (1, 4.140)], .034)
-            b.plate(P, us=[0, .35, .7, 1], vs=[0, .5, 1], t=.018, trim=.013, bevel=.003, rise=.005,
-                    flip=s < 0, rivets=[(.80, .34), (.30, .72)], rivet_r=.008)
-            b.hub(T(s * .238, .035, 4.265) @ R("Y", 90), .050, .05, mat="gun", bolts=5, segs=16)
-        # crest socket and plumes
-        with b.at(T(0, -.085, 4.545) @ R("X", 20)):
-            b.box((.058, .15, .052), mat=G, bevel=.008, taper=(.62, .74))
-            b.lathe([(.030, .01), (.034, .03), (.034, .052), (.026, .062)], segs=10, mat="brass")
-        root = V((0, -.10, 4.575))
-        plumes = [
-            (0.0, [(0, -.085, 4.70), (0, -.01, 4.86), (0, .155, 4.998)], .060, (0, 1, 0)),
-            (.018, [(.024, -.03, 4.68), (.055, .09, 4.80), (.100, .28, 4.900)], .056, (.55, .8, 0)),
-            (-.018, [(-.024, -.03, 4.68), (-.055, .09, 4.80), (-.100, .28, 4.900)], .056, (-.55, .8, 0)),
-            (.030, [(.040, .00, 4.645), (.090, .14, 4.705), (.160, .36, 4.740)], .050, (.9, .5, 0)),
-            (-.030, [(-.040, .00, 4.645), (-.090, .14, 4.705), (-.160, .36, 4.740)], .050, (-.9, .5, 0))]
-        for x, pts, w, sd in plumes:
-            feather(b, [root + V((x * .5, 0, 0))] + pts, w, thick=.012, notches=6, n=6, side=sd)
-
-
-# ------------------------------------------------------------------ torso
 def chest_surf():
     return body_surf([
         (3.24, 3.24, .235, .200, .190), (3.34, 3.34, .320, .262, .235), (3.48, 3.48, .402, .330, .280),
@@ -214,195 +156,419 @@ def crystal_mount(b, c, w, h, d=.07, k=1.0):
             b.rivet(T(sx * (w / 2 + .030 * k), sy * (h / 2 + .042 * k), .034 * k), .010 * k, "brass")
 
 
-def torso(b):
-    C, W_, Hp = chest_surf(), waist_surf(), hip_surf()
-    # ---- chest
-    with b.bone("spine_upper"):
-        connector(b, SP, "neck", "torso")
-        with b.hidden():
-            b.loft([[C(a, s, -.045) if not (-40 < ((a + 180) % 360 - 180) < 40 and s > 3.3)
-                     else C(a, s, -.15) for a in range(0, 360, 15)]
-                    for s in (3.26, 3.36, 3.48, 3.62, 3.76, 3.86, 3.91)], mat=DK)
-            # cockpit pad behind the hatch
-            b.plate(wrap(C, (-34, 34), 3.82, 3.38, -.135), us=5, vs=[0, .33, .36, .66, .69, 1], t=.02,
-                    mat="leather", bevel=.004, back=False)
-        hit(b, C, -44, 3.60, .200, .120, 28)
-        hit(b, C, 58, 3.47, .155, .085, -35)
-        hit(b, C, 152, 3.63, .160, .100, 50)
-        # inner hull under the chest plates: ribs, pipes and cables seen through torn armour
-        with b.expose(.1):
-            for z_, a_ in ((3.38, 64), (3.53, 72), (3.68, 68), (3.82, 60)):
-                HL.rib(b, C, z_, -a_, a_, -.036, w=.046, h=.015, n=8, mat="gun")
-            for s in (-1, 1):
-                HL.pipe(b, C, [(s * 29, 3.34), (s * 32, 3.56), (s * 27, 3.78)], .012, -.038, mat="brass")
-                HL.cable(b, C, [(s * 56, 3.34), (s * 63, 3.52), (s * 54, 3.76)], .011, -.036)
-                HL.pipe(b, C, [(s * 100, 3.36), (s * 104, 3.48), (s * 102, 3.62)], .016, -.030, mat="gun")
-            HL.rib(b, C, 3.48, 132, 228, -.038, w=.048, h=.013, n=8, mat="gun")
-            HL.rib(b, C, 3.68, 138, 222, -.038, w=.048, h=.013, n=8, mat="gun")
-            HL.cable(b, C, [(164, 3.34), (172, 3.50), (166, 3.74)], .010, -.036)
-            HL.cable(b, C, [(196, 3.34), (188, 3.50), (194, 3.74)], .010, -.036)
-        # shoulder yoke
-        for s in (-1, 1):
-            b.cyl((s * .22, .02, 3.72), (s * .50, .02, 3.72), .105, segs=18, mat=DK)
-            b.cyl((s * .36, .02, 3.72), (s * .41, .02, 3.72), .128, segs=18, mat="gun", bevel=.008)
-            b.piston((s * .20, -.16, 3.58), (s * .45, -.10, 3.67), r=.026)
-            b.piston((s * .20, .20, 3.58), (s * .45, .12, 3.67), r=.026)
-            # pauldron bracket
-            b.cyl((s * .44, .02, 3.80), (s * .44, .02, 3.875), .070, segs=14, mat="gun", bevel=.006)
-        # throat ring
-        with b.at(T(0, .02, 0)):
-            b.lathe([(.245, 3.84), (.215, 3.88), (.196, 3.915)], segs=24, mat="gun", caps=(False, False))
+# ------------------------------------------------------------------ helm
+def helm_surf():
+    """Helm with room for a head with headset: 2 cm wider than head_surf, same crown."""
+    return body_surf([
+        (4.02, 4.02, .150, .205, .170, 0, -.01), (4.10, 4.10, .212, .238, .232, 0, -.01),
+        (4.20, 4.20, .232, .252, .274, 0, -.01), (4.30, 4.30, .234, .252, .275, 0, -.01),
+        (4.40, 4.40, .222, .230, .252, 0, -.01), (4.48, 4.48, .174, .174, .203, 0, -.005),
+        (4.535, 4.535, .100, .098, .122, 0, 0), (4.556, 4.556, .012, .012, .012, 0, .01)], n=2.45)
 
-        def left(s):
+
+def helm(b):
+    H = helm_surf()
+    r = SP.rings["neck"][0]
+    part = [(1 - .004 / r, -.004), (1, 0), (.985, .06 * r), (.965, .12 * r)]
+    with b.bone("neck"):
+        loop_arc(b, "neck", part, 21, 39)
+        # bayonet ring under the skull: the helm turns on it
+        with b.expose(0), b.at(T(0, .02, 0) @ R("Z", -45)):
+            b.lathe([(.226, 4.160), (.241, 4.160), (.245, 4.165), (.245, 4.178), (.240, 4.183), (.226, 4.183)], segs=30, mats=[DK, "steel", "steel", "steel", DK], arc=270, caps=(False, False))
+    with b.bone("head"):
+        SK.liner(b, wrap(H, (60, 300), 4.50, [(0, 4.28), (.16, 4.21), (.5, 4.185), (.84, 4.21), (1, 4.28)], -.0165), us=13, vs=[0, .12, .28, .5, .75, 1])
+        with b.expose(.1):
+            HL.rib(b, H, 4.235, 74, 286, -.0095, w=.036, h=.003, n=8, mat="gun")
+            HL.rib(b, H, 4.37, 74, 286, -.0095, w=.034, h=.003, n=8, mat="gun")
+            HL.cable(b, H, [(200, 4.20), (208, 4.30), (200, 4.42)], .005, -.010, mat="brass")
+            HL.cable(b, H, [(152, 4.20), (146, 4.30), (154, 4.42)], .005, -.010, mat="rubber")
+        hit(b, H, 128, 4.33, .125, .075, -40)
+        # skull shell
+        sheet(b, wrap(H, (60, 300), 4.535, [(0, 4.30), (.10, 4.27), (.17, 4.205), (.5, 4.186), (.83, 4.205), (.90, 4.27), (1, 4.30)]),
+              us=[0, .10, .17, .28, .40, .5, .60, .72, .83, .90, 1], vs=[0, .18, .4, .65, 1], t=.014, hem=.016, sides="B", rows="B", pitch=.085, r=.0065, bevel=.0025)
+        # nape lame over the bayonet ring
+        N_ = body_surf([(4.08, 4.08, .256, .25, .276, 0, .0), (4.24, 4.24, .242, .25, .262, 0, -.005)], n=2.3)
+        sheet(b, wrap(N_, (104, 256), [(0, 4.215), (.5, 4.232), (1, 4.215)], [(0, 4.158), (.5, 4.126), (1, 4.158)], .006), us=7, vs=3, t=.014, hem=.014, strip="B", rows="T", pitch=.12, r=.006, bevel=.0025)
+        for s in (-1, 1):       # pivot pins of the visor, carried by the skull
+            b.cyl((s * .214, .035, 4.265), (s * .268, .035, 4.265), .020, segs=10, mat="steel", bevel=0)
+    with b.bone("visor"):
+        loop_arc(b, "neck", part, 15, 21)
+        hit(b, H, -58, 4.40, .135, .070, 24)
+        with b.expose(0), b.at(T(0, .02, 0) @ R("Z", 225)):
+            b.lathe([(.226, 4.160), (.241, 4.160), (.245, 4.165), (.245, 4.178), (.240, 4.183), (.226, 4.183)], segs=10, mats=[DK, "steel", "steel", "steel", DK], arc=90, caps=(False, False))
+
+        # brow visor, drawn down to the nose ridge
+        def brow_off(u, v):
+            return .024 + .018 * max(0, 1 - abs(u - .5) * 3.2) + .010 * v
+        b.plate(wrap(H, (-84, 84), [(0, 4.475), (.5, 4.530), (1, 4.475)],
+                     [(0, 4.305), (.16, 4.292), (.40, 4.300), (.5, 4.235), (.60, 4.300), (.84, 4.292), (1, 4.305)], brow_off),
+                us=[0, .16, .28, .40, .5, .60, .72, .84, 1], vs=[0, .35, .7, 1], t=.016, trim=.013, bevel=.003, rise=.005, sides="B", smooth=32, inlay=False,
+                rivets=[(.10, .30), (.90, .30), (.22, .74), (.78, .74)], rivet_r=.0075, rivet_mat="gun")
+        SK.liner(b, wrap(H, (-80, 80), 4.50, 4.305, -.002), us=7, vs=3)
+        # centre comb
+        comb = [(0, -.268, 4.318), (0, -.264, 4.405), (0, -.212, 4.492), (0, -.10, 4.556), (0, .05, 4.580), (0, .165, 4.552)]
+        line = bezier(comb, 4)
+        b.loft([[p + V((-.015, 0, 0)), p + V((0, -.014 if i < 10 else 0, .018)), p + V((.015, 0, 0)), p + V((0, .01, -.02))] for i, p in enumerate(line)], mat=G, smooth=20)
+        # eyes: two glass slits in a brass bezel, her own eyes behind them
+        for s in (-1, 1):
+            P = wrap(H, (s * 9, s * 52), [(0, 4.266), (1, 4.294)], [(0, 4.234), (.3, 4.230), (1, 4.258)], .002)
+            b.plate(P, us=5, vs=2, t=.008, mat="glow", bevel=0, back=False, flip=s < 0)
+        with b.hidden():
+            b.plate(wrap(H, (-70, 70), 4.312, 4.205, -.008), us=9, vs=2, t=.006, mat="rubber", bevel=0)
+
+        # face guard with beak ridge
+        def face_off(u, v):
+            k = max(0, 1 - abs(u - .5) * 3.0)
+            return .014 + .040 * k * (1 - .35 * v) + .006 * math.sin(math.pi * v)
+        b.plate(wrap(H, (-60, 60), [(0, 4.258), (.20, 4.236), (.40, 4.220), (.5, 4.192), (.60, 4.220), (.80, 4.236), (1, 4.258)],
+                     [(0, 4.155), (.22, 4.085), (.40, 4.040), (.5, 4.010), (.60, 4.040), (.78, 4.085), (1, 4.155)], face_off),
+                us=[0, .20, .32, .40, .5, .60, .68, .80, 1], vs=[0, .3, .65, 1], t=.016, trim=.011, bevel=.003, rise=.004, sides="T", smooth=28, inlay=False)
+        for s in (-1, 1):
+            for i in range(4):                   # breathing slots
+                a = s * (22 + i * 7.5)
+                p, q = H(a, 4.160 - .005 * i, .036 - .005 * i), H(a, 4.100 - .001 * i, .032 - .005 * i)
+                with b.at(aim(p, q, up=p - V((0, 0, p.z)))):
+                    b.box((.008, .012, (q - p).length), mat="rubber", bevel=0, center=False)
+        # cheek guards on the pivots
+        for s in (-1, 1):
+            P = wrap(H, ((s * 50, s * 42), (s * 116, s * 98)), [(0, 4.285), (.5, 4.302), (1, 4.285)], [(0, 4.110), (.35, 4.085), (1, 4.150)], .030)
+            sheet(b, P, us=[0, .35, .7, 1], vs=[0, .5, 1], t=.013, hem=.012, flip=s < 0, rows="B", pitch=.07, r=.0065, bevel=.0025)
+            bearing(b, (s * .262, .035, 4.265), (s, 0, 0), .042, .024, bolts=5, nip=False, segs=16, ends=(0, 1))
+            # finger tab: this is where she pushes the visor up
+            with b.at(aim(H(s * 64, 4.318, .034), H(s * 64, 4.318, .2), up=(0, 0, 1))):
+                b.box((.050, .012, .020), mat="steel", bevel=.002)
+        # crest socket and plumes
+        with b.at(T(0, -.085, 4.556) @ R("X", 20)):
+            b.box((.058, .15, .052), mat="gun", bevel=.008, taper=(.62, .74))
+            b.lathe([(.030, .01), (.034, .03), (.034, .052), (.026, .062)], segs=10, mat="brass")
+        root = V((0, -.10, 4.585))
+        plumes = [
+            (0.0, [(0, -.085, 4.705), (0, -.01, 4.862), (0, .155, 4.998)], .060, (0, 1, 0)),
+            (.018, [(.024, -.03, 4.685), (.055, .09, 4.80), (.100, .28, 4.900)], .056, (.55, .8, 0)),
+            (-.018, [(-.024, -.03, 4.685), (-.055, .09, 4.80), (-.100, .28, 4.900)], .056, (-.55, .8, 0)),
+            (.030, [(.040, .00, 4.650), (.090, .14, 4.708), (.160, .36, 4.740)], .050, (.9, .5, 0)),
+            (-.030, [(-.040, .00, 4.650), (-.090, .14, 4.708), (-.160, .36, 4.740)], .050, (-.9, .5, 0))]
+        for x, pts, w, sd in plumes:
+            feather(b, [root + V((x * .5, 0, 0))] + pts, w, thick=.012, notches=6, n=6, side=sd)
+
+
+# ------------------------------------------------------------------ torso
+DOOR_A = 50.0                                   # angle of the split between chest doors and flanks
+HINGE = V((.372, -.268, 0))                     # pin of the left chest door (bone chest_door_L)
+BELLY = V((-.214, -.128, 0))                    # pin of the belly door
+
+
+def suit_chest():
+    """chest_surf with a fuller top: shoulders of a person fit below the collar."""
+    return body_surf([
+        (3.24, 3.24, .238, .200, .186), (3.34, 3.34, .322, .262, .235), (3.48, 3.48, .402, .330, .280),
+        (3.62, 3.62, .436, .352, .300), (3.74, 3.74, .426, .318, .300), (3.84, 3.84, .385, .258, .276),
+        (3.92, 3.92, .348, .225, .255)], n=2.9)
+
+
+def collar_surf():
+    return body_surf([(3.82, 3.82, .352, .268, .250, 0, .02), (3.92, 3.92, .340, .252, .240, 0, .02), (4.00, 4.00, .324, .240, .230, 0, .02),
+                      (4.06, 4.06, .306, .232, .228, 0, .02), (4.14, 4.14, .276, .226, .226, 0, .02)], n=2.5)
+
+
+def crystal_mount(b, c, w, h, d=.07, k=1.0):
+    """Diamond Aether crystal in its gold frame, c = centre of the frame, facing -Y."""
+    with b.at(T(*c) @ R("X", 90)):
+        b.gem(w, h, d, frame=G, fw=.050 * k, fd=.050 * k)
+        for sx, sy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            b.rivet(T(sx * (w / 2 + .030 * k), sy * (h / 2 + .042 * k), .034 * k), .010 * k, "brass")
+
+
+def neck_band(b, door=True):
+    """Torso side of the neck connector with a narrow flange; its front quarter opens with the chest doors."""
+    r = SP.rings["neck"][0]
+    rows = [(1.085, -.030), (1.05, -.010), (1, 0), (1 + .004 / r, .004)]
+    for bone, k0, k1 in (("chest_door_R", 15, 18), ("chest_door_L", 18, 21), ("spine_upper", 21, 39)) if door else ((None, 0, 24),):
+        if bone:
+            with b.bone(bone):
+                loop_arc(b, "neck", rows, k0, k1)
+        else:
+            loop_arc(b, "neck", rows, k0, k1)
+
+
+def throat(b):
+    """Torso side of the neck for the other armour sets: bellows from their collar up to the shared ring."""
+    neck_band(b, door=False)
+    with b.expose(0), b.at(T(0, .02, 0)):
+        b.lathe([(.196, 3.940), (.206, 3.985), (.200, 4.000), (.214, 4.030), (.207, 4.046), (.226, 4.078), (.243, 4.116), (.249, 4.122)], segs=26, mats=[DK, DK, "rubber", "rubber", "rubber", "rubber", "steel"], caps=(False, False), smooth=45)
+
+
+def hang_skirts(b):
+    """Front and rear skirt plates of the other armour sets go onto the hinge bones, so they give way to the legs when the hips lean."""
+    for p in b.pieces:
+        if p["bone"] != "pelvis":
+            continue
+        lo, hi = p["v"].min(0), p["v"].max(0)
+        x, y, z = (lo + hi) / 2
+        if abs(x) < .26 and lo[2] < 2.66 and z < 2.70 and abs(y) > .20 and max(abs(lo[0]), abs(hi[0])) < .36:
+            p["bone"] = "skirt_front" if y < 0 else "skirt_back"
+
+
+def neck_part(b):
+    """Helm side of the neck for the other armour sets: bayonet ring and a leather seal that ends inside the skull."""
+    r = SP.rings["neck"][0]
+    with b.bone("neck"):
+        loop_arc(b, "neck", [(1 - .004 / r, -.004), (1, 0), (.985, .06 * r), (.965, .12 * r)], 0, 24)
+        with b.expose(0), b.at(T(0, .02, 0)):
+            b.lathe([(.226, 4.160), (.241, 4.160), (.245, 4.165), (.245, 4.178), (.240, 4.183), (.208, 4.190), (.196, 4.206), (.180, 4.212), (.150, 4.250)], segs=26, mats=[DK, "steel", "steel", "steel", DK, "rubber", "rubber", "rubber"], caps=(False, False), smooth=40)
+
+
+def bulge(a, v):
+    """Pectoral plates swell like a breastplate; the same curve on both sides of the door gap."""
+    u = min(1, max(0, (abs(a) - 17) / 63))
+    return .006 + .034 * math.sin(math.pi * min(1, v * 1.1)) * math.sin(math.pi * u) ** .6
+
+
+def span(a0, a1, f):
+    """Edge function over the angle -> [(u, z)] for wrap."""
+    g = pl(f)
+    return [(i / 6, g(lerp(a0, a1, i / 6))) for i in range(7)]
+
+
+PEC_T = [(0, 3.800), (17, 3.800), (45, 3.845), (80, 3.765)]
+PEC_B = [(0, 3.425), (17, 3.420), (36, 3.395), (56, 3.470), (80, 3.560)]
+RIB_T = [(0, 3.425), (24, 3.415), (47, 3.392), (69, 3.462), (92, 3.545)]
+RIB_B = [(0, 3.335), (24, 3.330), (51, 3.288), (72, 3.330), (92, 3.420)]
+
+
+def chest_door(b, s):
+    """One leaf of the breast: pectoral, lower rib, front of the collar, frame with its seal, hinges."""
+    C, K, f = suit_chest(), collar_surf(), s < 0
+    a0, a1 = 1.2, DOOR_A
+    with b.bone("chest_door_L" if s > 0 else "chest_door_R"):
+        sheet(b, wrap(C, (s * a0, s * a1), span(a0, a1, PEC_T), span(a0, a1, PEC_B), lambda u, v: bulge(lerp(a0, a1, u), v)),
+              us=[0, .2, .4, .6, .8, 1], vs=[0, .22, .5, .78, 1], t=.026, hem=.014, flip=f, rows="R", pitch=.085)
+        sheet(b, wrap(C, (s * a0, s * a1), span(a0, a1, RIB_T), span(a0, a1, RIB_B), -.006), us=[0, .33, .66, 1], vs=3, t=.022, hem=.014, flip=f, rows="R", pitch=.07)
+        # inner pan with pressed ribs and lines, 46 mm behind the plates
+        with b.expose(.1):
+            b.plate(wrap(C, (s * .6, s * a1), 3.835, 3.300, -.045), us=5, vs=[0, .25, .5, .75, 1], t=.006, mat="gun", back_mat="gun", bevel=0, flip=f, smooth=50, inlay=False)
+            for z_ in (3.40, 3.56, 3.72):
+                HL.rib(b, C, z_, s * 4, s * 46, -.046, w=.044, h=.014, n=5, mat="gun")
+            HL.pipe(b, C, [(s * 30, 3.34), (s * 33, 3.56), (s * 28, 3.78)], .011, -.036, mat="brass")
+            HL.cable(b, C, [(s * 40, 3.34), (s * 44, 3.52), (s * 39, 3.76)], .010, -.038)
+            # close-outs: folded flanges between plate and pan at the free edges
+            zs = linspace(3.318, 3.818, 6)
+            lo, hi = [C(s * 1.4, z_, -.012) for z_ in zs], [C(s * .8, z_, -.046) for z_ in zs]
+            b.loft([[a_, b_, b_ + V((s * .004, 0, 0)), a_ + V((s * .004, 0, 0))] for a_, b_ in zip(lo, hi)], mat="steel", smooth=30)
+            for z_, e_ in ((3.316, .004), (3.822, -.004)):
+                b.loft([[C(s * a_, z_, -.014), C(s * a_, z_, -.046), C(s * a_, z_ + e_, -.046), C(s * a_, z_ + e_, -.014)] for a_ in linspace(1.4, 49, 5)], mat="gun", smooth=30)
+        # seal: a brass strip all along the free edge of the leaf
+        SK.ribbon(b, [C(s * (a1 - .6), z_, -.028) for z_ in linspace(3.315, 3.825, 7)], lambda p, i: (s, -.3, 0), .016, .006, "brass")
+        # front of the collar
+        k0, k1 = .8, 49.0
+        sheet(b, wrap(K, (s * k0, s * k1), [(0, 4.040), (.5, 4.048), (1, 4.088)], [(0, 3.806), (.5, 3.830), (1, 3.862)], .004), us=[0, .33, .66, 1], vs=[0, .5, 1], t=.020, hem=.014,
+              strip="T", flip=f, rows="B", pitch=.085)
+        # two hinges on one pin line, their straps reach under the pauldron
+        for z_ in (3.515, 3.755):
+            c = V((s * HINGE.x, HINGE.y, z_))
+            d = C(s * 38, z_, .030) - C(s * 46, z_, .030)
+            SK.hinge(b, c - V((0, 0, .040)), c + V((0, 0, .040)), (s * .55, -1, 0), side=d, strap=.085)
+
+
+def torso(b):
+    C, K, W_, Hp = suit_chest(), collar_surf(), waist_surf(), hip_surf()
+    neck_band(b)
+    for s in (1, -1):
+        chest_door(b, s)
+    # ---- chest, fixed part
+    with b.bone("spine_upper"):
+        hit(b, C, 152, 3.63, .160, .100, 50)
+        for s in (-1, 1):
             f = s < 0
-            # pectoral plate
-            b.plate(wrap(C, (s * 17, s * 80), [(0, 3.800), (.45, 3.845), (1, 3.760)],
-                         [(0, 3.420), (.30, 3.395), (.62, 3.470), (1, 3.560)],
-                         lambda u, v: .006 + .034 * math.sin(math.pi * min(1, v * 1.1)) * math.sin(math.pi * u) ** .6),
-                    us=[0, .15, .30, .46, .62, .8, 1], vs=[0, .22, .5, .78, 1], t=.030, trim=.022, bevel=.004,
-                    flip=f, rivets=[(.16, .18), (.84, .24), (.26, .84), (.86, .78)], rivet_r=.011)
-            # lower rib plate
-            b.plate(wrap(C, (s * 24, s * 92), [(0, 3.415), (.34, 3.392), (.66, 3.462), (1, 3.545)],
-                         [(0, 3.330), (.40, 3.285), (.70, 3.330), (1, 3.420)], -.004),
-                    us=[0, .34, .66, 1], vs=[0, .5, 1], t=.026, trim=.018, bevel=.004, flip=f,
-                    rivets=[(.15, .5), (.85, .5)], rivet_r=.010)
-            # flank plate
-            b.plate(wrap(C, (s * 92, s * 128), [(0, 3.60), (1, 3.66)], [(0, 3.44), (.5, 3.39), (1, 3.42)], -.004),
-                    us=4, vs=3, t=.024, trim=.018, bevel=.004, flip=f)
-            # trapezius plate between collar and shoulder
-            P = net([[(s * .205, .10, 3.925), (s * .225, -.02, 3.925), (s * .19, -.125, 3.905)],
-                     [(s * .315, .125, 3.895), (s * .335, -.01, 3.900), (s * .300, -.165, 3.870)],
-                     [(s * .405, .125, 3.845), (s * .425, -.01, 3.850), (s * .395, -.165, 3.820)]])
-            b.plate(P, us=[0, .5, 1], vs=[0, .5, 1], t=.022, trim=.018, bevel=.004, flip=not f)
-            # collar
-            K = body_surf([(3.86, 3.86, .262, .225, .235, 0, .02), (4.05, 4.05, .238, .215, .225, 0, .02)], n=2.4)
-            b.plate(wrap(K, (s * 32, s * 172), [(0, 3.965), (.22, 4.005), (.55, 4.062), (1, 4.045)], 3.87),
-                    us=[0, .22, .4, .55, .78, 1], vs=3, t=.024, trim=.018, bevel=.004, sides="TLR", flip=f,
-                    rivets=[(.10, .62), (.48, .62), (.88, .62)], rivet_r=.010)
-            # back plates
-            b.plate(wrap(C, (s * 130, s * 177), [(0, 3.79), (1, 3.865)], [(0, 3.50), (.55, 3.44), (1, 3.40)], .004),
-                    us=[0, .28, .55, .8, 1], vs=[0, .33, .66, 1], t=.030, trim=.022, bevel=.004, flip=f,
-                    rivets=[(.16, .2), (.84, .2), (.84, .8)], rivet_r=.011)
-        for s in (1, -1):
-            left(s)
-        # gorget
-        K = body_surf([(3.80, 3.80, .28, .275, .2), (3.90, 3.90, .25, .232, .2), (4.00, 4.00, .235, .205, .2)], n=2.3)
-        b.plate(wrap(K, (-37, 37), [(0, 3.955), (.5, 3.925), (1, 3.955)], [(0, 3.865), (.5, 3.795), (1, 3.865)], .012),
-                us=[0, .25, .5, .75, 1], vs=[0, .5, 1], t=.024, trim=.018, bevel=.004, smooth=25)
-        # spine ridge, cape yoke and the two main thrusters; no tanks or pipe bundles on the back
-        spine = net([[(.060, .262, 3.88), (0, .300, 3.89), (-.060, .262, 3.88)],
-                     [(.085, .318, 3.70), (0, .362, 3.70), (-.085, .318, 3.70)],
-                     [(.060, .300, 3.48), (0, .345, 3.47), (-.060, .300, 3.48)],
-                     [(.030, .262, 3.33), (0, .290, 3.28), (-.030, .262, 3.33)]])
-        b.plate(spine, us=[0, .5, 1], vs=[0, .17, .3333, .5, .6667, .85, 1], t=.030, trim=.018, bevel=.004, smooth=20,
-                rivets=[(.5, .12)], rivet_r=.011)
+            a0 = DOOR_A + 1.4
+            # wall behind the plates, its door jamb with the counter seal
+            SK.liner(b, wrap(C, (s * (a0 + .6), s * 181), 3.880, 3.270, -.042), us=[0, .12, .3, .5, .7, .85, 1], vs=5, flip=f)
+            SK.ribbon(b, [C(s * (a0 + .8), z_, -.040) for z_ in linspace(3.300, 3.835, 7)], lambda p, i: (-s * .8, -.6, 0), .018, .007, "gun")
+            with b.expose(.1):
+                for z_, e_ in ((3.38, 96), (3.53, 88), (3.68, 84)):
+                    HL.rib(b, C, z_, s * 54, s * e_, -.038, w=.046, h=.014, n=4, mat="gun")
+                HL.pipe(b, C, [(s * 100, 3.34), (s * 106, 3.44), (s * 104, 3.56)], .014, -.030, mat="gun")
+            # outer part of the pectoral, flank plate, lower rib
+            sheet(b, wrap(C, (s * a0, s * 80), span(a0, 80, PEC_T), span(a0, 80, PEC_B), lambda u, v: bulge(lerp(a0, 80, u), v)), us=[0, .35, .7, 1], vs=[0, .22, .5, .78, 1], t=.026, hem=.014,
+                  flip=f, rows="L", pitch=.085)
+            sheet(b, wrap(C, (s * a0, s * 92), span(a0, 92, RIB_T), span(a0, 92, RIB_B), -.006), us=[0, .5, 1], vs=3, t=.022, hem=.014, flip=f, rows="L", pitch=.07)
+            sheet(b, wrap(C, (s * 92.5, s * 129), [(0, 3.545), (1, 3.66)], [(0, 3.425), (.5, 3.39), (1, 3.42)], -.004), us=4, vs=3, t=.022, hem=.014, flip=f, rows="B", pitch=.08)
+            # hinge leaves on the flank
+            for z_ in (3.515, 3.755):
+                c = V((s * HINGE.x, HINGE.y, z_))
+                d = C(s * 62, z_, .030) - C(s * 53, z_, .030)
+                SK.hinge(b, c - V((0, 0, .012)), c + V((0, 0, .012)), (s * .55, -1, 0), side=d, strap=.070, n=1, r=.0125)
+            # shoulder roof between collar and arm, with the two bolted lugs of the pauldron
+            P = net([[(s * .322, .135, 3.945), (s * .334, 0, 3.945), (s * .306, -.120, 3.930)],
+                     [(s * .374, .140, 3.896), (s * .388, 0, 3.900), (s * .356, -.158, 3.880)],
+                     [(s * .414, .135, 3.836), (s * .430, -.01, 3.842), (s * .394, -.170, 3.816)]])
+            sheet(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.020, hem=.014, flip=not f, rows="LR", pitch=.08)
+            b.cyl((s * .44, .02, 3.80), (s * .44, .02, 3.875), .070, segs=14, mat="gun", bevel=.006)
+            SK.circle(b, T(s * .44, .02, 3.846) @ T(0, 0, 0), .060, 6, SK.B2, a0=30)
+            # collar, side and back
+            sheet(b, wrap(K, (s * 51, s * 178), [(0, 4.090), (.35, 4.124), (.7, 4.130), (1, 4.118)], [(0, 3.876), (.3, 3.908), (1, 3.885)], .004), us=[0, .18, .36, .55, .78, 1], vs=3, t=.020, hem=.014,
+                  strip="T", flip=f, rows="B", pitch=.10)
+            # back plates: calm and large
+            sheet(b, wrap(C, (s * 130, s * 177), [(0, 3.79), (1, 3.865)], [(0, 3.50), (.55, 3.44), (1, 3.40)], .004), us=[0, .28, .55, .8, 1], vs=[0, .33, .66, 1], t=.028, hem=.014, flip=f,
+                  rows="L", pitch=.085)
+            with b.expose(.1):
+                HL.rib(b, C, 3.48, s * 132, s * 178, -.036, w=.046, h=.012, n=5, mat="gun")
+                HL.rib(b, C, 3.68, s * 138, s * 178, -.036, w=.046, h=.012, n=5, mat="gun")
+                HL.cable(b, C, [(s * 164, 3.34), (s * 172, 3.50), (s * 166, 3.74)], .010, -.034)
+        with b.expose(0):
+            for s in (-1, 1):                    # slewing bearing of the arm: cast housing in the flank, machined race, bolts
+                with b.at(T(0, .02, 3.72) @ R("Y", 90 * s)):
+                    b.lathe([(0, .388), (.206, .388), (.210, .396), (.210, .418), (.198, .424), (.190, .424), (.190, .446), (.184, .452), (.177, .452), (.172, .470)], segs=24,
+                            mats=[DK, "gun", "gun", "gun", "steel", "brass", "steel", "steel", "gun"], caps=(False, False), smooth=30)
+                    SK.circle(b, T(0, 0, .424), .199, 10, SK.B2)
+        # spine ridge, cape rail and the two main thrusters; no tanks or pipe bundles on the back
+        spine = net([[(.060, .262, 3.88), (0, .300, 3.89), (-.060, .262, 3.88)], [(.085, .318, 3.70), (0, .362, 3.70), (-.085, .318, 3.70)],
+                     [(.060, .300, 3.48), (0, .345, 3.47), (-.060, .300, 3.48)], [(.030, .262, 3.33), (0, .290, 3.28), (-.030, .262, 3.33)]])
+        sheet(b, spine, us=[0, .5, 1], vs=[0, .17, .3333, .5, .6667, .85, 1], t=.028, hem=.014, smooth=20, rows="LR", pitch=.11)
         yoke = net([[(.250, .262, 3.865), (.12, .318, 3.872), (0, .338, 3.875), (-.12, .318, 3.872), (-.250, .262, 3.865)],
                     [(.240, .285, 3.795), (.12, .342, 3.790), (0, .362, 3.775), (-.12, .342, 3.790), (-.240, .285, 3.795)]])
         b.plate(yoke, us=[0, .25, .5, .75, 1], vs=2, t=.026, mat=G, tmat=G, bevel=.005, smooth=20,
-                rivets=[(.06, .5), (.25, .5), (.75, .5), (.94, .5)], rivet_r=.012, rivet_mat="brass")
+                rivets=[(.06, .5), (.25, .5), (.75, .5), (.94, .5)], rivet_r=.012, rivet_mat="steel")
         for s in (-1, 1):
+            SK.eye(b, (s * .205, .292, 3.872), (0, .25, 1), r=.026)
             p, d = V(SP.thrusters["thruster_back_L"][0]), V(SP.thrusters["thruster_back_L"][1]).normalized()
             p, d = V((p.x * s, p.y, p.z)), V((d.x * s, d.y, d.z))
             nozzle(b, aim(p - d * .13, p), .112, .235)
             with b.at(aim(p - d * .32, p)):
-                b.lathe([(.060, -.03), (.104, .02), (.110, .05), (.110, .12), (.086, .15)], segs=18, mat=IV,
-                        mats=[G, G, IV, G], bevel=.004)
+                b.lathe([(.060, -.03), (.104, .02), (.110, .05), (.110, .12), (.086, .15)], segs=18, mat=IV, mats=["gun", "gun", IV, "brass"], bevel=.004)
+                SK.circle(b, T(0, 0, .02) @ R("X", 180), .096, 8, SK.B1)
             # housing that grows out of the back plate
-            H = net([[(s * .19, .270, 3.72), (s * .29, .285, 3.74), (s * .39, .200, 3.71)],
-                     [(s * .20, .350, 3.61), (s * .31, .385, 3.63), (s * .41, .290, 3.60)],
+            H = net([[(s * .19, .270, 3.72), (s * .29, .285, 3.74), (s * .39, .200, 3.71)], [(s * .20, .350, 3.61), (s * .31, .385, 3.63), (s * .41, .290, 3.60)],
                      [(s * .235, .405, 3.525), (s * .33, .430, 3.515), (s * .415, .350, 3.515)]])
-            b.plate(H, us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.026, trim=.016, bevel=.004, flip=s > 0, smooth=24)
-        # cape clasp on the left collarbone
-        with b.at(aim((.300, -.285, 3.805), (.330, -.45, 3.90))):
-            b.lathe([(.070, -.03), (.078, 0), (.078, .012), (.066, .022), (.058, .012), (.030, .012), (.022, .030), (0, .034)],
-                    segs=20, mat=G)
-            for o in E.star4(.085):
+            sheet(b, H, us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.024, hem=.014, flip=s > 0, smooth=24, rows="T", pitch=.07)
+        # cape clasp on the left shoulder, outside the door
+        with b.at(aim((.404, -.212, 3.826), (.470, -.36, 3.92))):
+            b.lathe([(.060, -.03), (.066, 0), (.066, .012), (.056, .022), (.049, .012), (.026, .012), (.019, .030), (0, .034)], segs=18, mat=G)
+            for o in E.star4(.072):
                 with b.at(T(0, 0, .012)):
                     b.prism(o, .008, mat="brass", bevel=.0015, back=False)
-    # ---- hatch
+    # ---- plate with the crystal: closes the gap of the two leaves; fire wall and crystal stay in front of the door pan
     with b.bone("hatch"):
-        b.plate(wrap(C, (-25, 25), [(0, 3.800), (.5, 3.775), (1, 3.800)], [(0, 3.470), (.25, 3.385), (.5, 3.290), (.75, 3.385), (1, 3.470)],
-                     lambda u, v: .034 + .030 * max(0, 1 - abs(u - .5) * 2)),
-                us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.034, trim=.020, bevel=.004, smooth=24,
-                rivets=[(.10, .12), (.90, .12), (.22, .80), (.78, .80)], rivet_r=.011)
+        sheet(b, wrap(C, (-25, 25), [(0, 3.800), (.5, 3.775), (1, 3.800)], [(0, 3.470), (.25, 3.385), (.5, 3.290), (.75, 3.385), (1, 3.470)], lambda u, v: .034 + .030 * max(0, 1 - abs(u - .5) * 2)),
+              us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.030, hem=.016, rim=G, smooth=24)
         crystal_mount(b, (0, -.425, 3.615), .150, .285)
         for s in (-1, 1):
-            b.cyl((s * .06, -.275, 3.845), (s * .15, -.265, 3.845), .022, segs=10, mat=G)
-    # ---- abdomen
+            SK.hinge(b, (s * .050, -.283, 3.842), (s * .135, -.272, 3.842), (0, -.5, 1), side=(0, -.35, -1), strap=.060)
+        SK.rail(b, (-.030, -.372, 3.392), (.030, -.372, 3.392), (0, -1, -.2), stand=.028, r=.007)
+    with b.bone("chest_door_R"):                 # latches: the lever holds the edge of the crystal plate
+        for z_ in (3.52, 3.72):
+            SK.dog(b, C(-28.5, z_, .040), C(-28.5, z_, .2) - C(-28.5, z_), C(-20, z_) - C(-30, z_), L=.070)
+    with b.bone("chest_door_L"):                 # gorget: lap over the gap of the collar, with the lifting lug of the leaf
+        sheet(b, wrap(K, (-31, 31), [(0, 4.018), (.5, 3.990), (1, 4.018)], [(0, 3.872), (.5, 3.780), (1, 3.872)], lambda u, v: .025 + .012 * max(0, 1 - abs(u - .5) * 2.6)), us=[0, .25, .5, .75, 1], vs=3, t=.018, hem=.014, smooth=22, rows="R", pitch=.07)
+    # wounds of the breast lie on the leaves (wear .56 and later)
+    hit(b, C, -40, 3.60, .190, .115, 28)
+    hit(b, C, 62, 3.47, .150, .085, -35)
+    # ---- waist: a riveted tube of three lapped strakes, dark as the soft waist was, but stiff
     with b.bone("spine_lower"):
-        with b.hidden():
-            b.loft([[W_(a, s, -.022) for a in range(0, 360, 18)] for s in (2.93, 3.02, 3.12, 3.24, 3.34)], mat="rubber")
+        for s in (-1, 1):
+            for i, (z0, z1) in enumerate(((3.345, 3.225), (3.238, 3.118), (3.131, 3.010))):
+                b.plate(wrap(W_, (s * 56, s * 181), [(0, z0), (1, z0)], [(0, z1), (1, z1)], .002 + .004 * i), us=[0, .2, .4, .7, 1], vs=[0, .5, 1], t=.013, mat="gun" if i == 1 else DK, bevel=.004, flip=s < 0, inlay=False)
+                SK.heads(b, [aim(W_(s * a, z1 + .018, .003 + .004 * i), W_(s * a, z1 + .018, .2)) for a in range(66, 175, 18)], .0075, "steel", True)
+            # stanchion beside the belly door: the load path from the ring to the chest
+            b.loft([[W_(s * a, z_, o) for a, o in ((54.5, .003), (54.5, .022), (66, .024), (66, .003))] for z_ in linspace(3.010, 3.345, 5)], mat="gun", bevel=.003, smooth=30)
+        with b.expose(0):
+            b.lathe([(.182, 2.981), (.198, 2.981), (.198, 2.990), (.194, 2.992), (.194, 2.997), (.198, 2.999), (.198, 3.012), (.182, 3.012)], segs=36,
+                    mats=["gun", "steel", "gun", "brass", "gun", "steel", "gun"], caps=(False, False), smooth=30)
+            SK.circle(b, T(0, 0, 3.012), .190, 16, .0065, a0=11)
+        # flare of the tube onto the ring
+        b.loft([[W_(a, 3.018, -.001), W_(a, 3.008, .002), V((.201 * math.sin(math.radians(a)), -.201 * math.cos(math.radians(a)), 3.003)), V((.190 * math.sin(math.radians(a)), -.190 * math.cos(math.radians(a)), 3.016))]
+                for a in linspace(55, 305, 21)], mat=DK, smooth=50)
+        for i in range(4):
+            with b.at(T(0, .168 + .012 * abs(i - 1.2), 3.045 + i * .082)):
+                b.box((.10, .07, .060), mat="gun", bevel=.010, taper=(.8, .7))
+        for z_ in (3.085, 3.215):                # two latches on her left side of the belly door
+            p = W_(57.5, z_, .026)
+            SK.dog(b, p, p - V((0, 0, z_)), W_(40, z_) - W_(58, z_), L=.060)
+    with b.bone("belly_door"):
         # free mounting patch on the belly below the crystal diamond
         a, top, bot, off = PAD_TORSO
-        b.plate(wrap(W_, (-54, 54), [(0, 3.235), (.16, 3.265), (.5, 3.275), (.84, 3.265), (1, 3.235)], [(0, 3.045), (.5, 3.00), (1, 3.045)], .004),
-                us=[0, .16, .33, .5, .67, .84, 1], vs=[0, .5, 1], t=.022, trim=.016, bevel=.004, smooth=26)
-        pad(b, wrap(W_, a, top, bot, off), t=.016, trim=.018, smooth=26, back=False)
-        for s in (-1, 1):
-            rows = [(3.325, 3.235), (3.228, 3.135), (3.128, 3.035)]
-            for i, (z0, z1) in enumerate(rows):
-                b.plate(wrap(W_, (s * 51, s * 100), [(0, z0), (1, z0 + .035)], [(0, z1), (1, z1 + .035)], .002),
-                        us=[0, .5, 1], vs=[0, .5, 1], t=.022, mat=DK, bevel=.007, flip=s < 0)
-            b.piston((s * .195, -.120, 3.00), (s * .262, -.125, 3.32), r=.022)
-            b.hose([(s * .16, .15, 2.99), (s * .215, .17, 3.13), (s * .19, .19, 3.32)], .022, segs=7, mat="rubber", ribs=.034)
-        for i in range(4):
-            with b.at(T(0, .168 + .012 * abs(i - 1.2), 3.005 + i * .088)):
-                b.box((.10, .07, .066), mat="gun", bevel=.010, taper=(.8, .7))
-    # ---- hips
+        sheet(b, wrap(W_, (-53, 53), [(0, 3.235), (.16, 3.265), (.5, 3.275), (.84, 3.265), (1, 3.235)], [(0, 3.030), (.5, 3.018), (1, 3.030)], .008), us=[0, .16, .33, .5, .67, .84, 1], vs=[0, .5, 1], t=.018,
+              hem=.013, smooth=26)
+        pad(b, wrap(W_, a, top, bot, off), t=.012, trim=.018, smooth=26, back=False)
+        for z_ in (3.075, 3.205):
+            SK.hinge(b, (BELLY.x, BELLY.y, z_ - .030), (BELLY.x, BELLY.y, z_ + .030), (-1, -1, 0), side=W_(-43, z_, .02) - W_(-53, z_, .02), strap=.045)
+    hips(b)
+
+
+def hips(b):
+    """Hip casting: her feet stand on its floor between the two hip bearings; race of the slewing ring, belt, hinged skirt plates."""
+    Hp = hip_surf()
+    hx, hy, hz = SP.hip
     with b.bone("pelvis"):
         connector_sides(b)
-        with b.hidden():
-            b.loft([[Hp(a, s, -.02) for a in range(0, 360, 18)] for s in (2.46, 2.58, 2.72, 2.86, 3.0, 3.04)], mat=DK)
-        # belt
-        with b.expose(.1):
-            HL.rib(b, Hp, 2.78, 34, 146, -.018, w=.034, h=.008, n=6, mat="rubber")
-            HL.rib(b, Hp, 2.78, 214, 326, -.018, w=.034, h=.008, n=6, mat="rubber")
+        core = body_surf([(2.46, 2.46, .070, .090, .090), (2.55, 2.55, .118, .145, .140), (2.63, 2.63, .146, .182, .160), (2.668, 2.668, .156, .200, .170)], n=5.0)
+        with b.expose(0):                        # the casting carries everything: it stays when the plates are gone
+            b.loft([[core(a, s) for a in range(0, 360, 20)] for s in (2.46, 2.55, 2.63, 2.668)], mat="gun", bevel=.005)
+            walls = body_surf([(2.66, 2.66, .160, .200, .174), (2.80, 2.80, .180, .206, .180), (2.935, 2.935, .188, .208, .186)], n=4.4)
+            b.loft([[walls(a, s) for a in range(0, 360, 18)] for s in (2.665, 2.80, 2.935)], mat=DK, caps=(False, False), smooth=50)
+            for s in (-1, 1):                    # bearing housings on both sides of the floor, tied to the casting by a web
+                with b.at(T(s * hx, hy, 0)):
+                    b.lathe([(.137, 2.758), (.147, 2.762), (.147, 2.790), (.138, 2.797), (.124, 2.836), (.050, 2.858), (0, 2.858)], segs=22, mats=["gun", "steel", "gun", "gun", "gun", "gun"], caps=(False, False), smooth=35)
+                with b.at(T(s * .232, 0, 2.825)):
+                    b.box((.12, .20, .090), mat="gun", bevel=.014)
+                HL.rib(b, Hp, 2.80, s * 40, s * 140, -.012, w=.030, h=.008, n=6, mat="gun")
+        with b.expose(0):                        # lower race of the slewing ring
+            b.lathe([(.184, 2.926), (.262, 2.912), (.262, 2.920), (.200, 2.932), (.200, 2.978), (.182, 2.978)], segs=36, mats=[DK, DK, DK, "steel", "steel"], caps=(False, False), smooth=30)
         for s in (-1, 1):
-            for a0, a1 in ((27, 66), (69, 112), (115, 172)):
-                b.plate(wrap(Hp, (s * a0, s * a1), 3.045, [(0, 2.915), (.5, 2.900), (1, 2.915)], .022), us=[0, .5, 1], vs=[0, .5, 1],
-                        t=.030, trim=.018, sides="TB", bevel=.004, flip=s < 0, rivets=[(.16, .5), (.84, .5)], rivet_r=.012)
+            for a0, a1, o in ((27, 66, .022), (69, 112, .022), (115, 172, .034)):
+                sheet(b, wrap(Hp, (s * a0, s * a1), 2.984, [(0, 2.872), (.5, 2.858), (1, 2.872)], o), us=[0, .5, 1], vs=[0, .5, 1], t=.024, hem=.014, flip=s < 0, rows="LR", pitch=.06, r=.0095)
             # groin plates
-            b.plate(wrap(Hp, (s * 30, s * 62), 2.89, [(0, 2.66), (1, 2.76)], .010), us=3, vs=3, t=.024, trim=.018, bevel=.004, flip=s < 0)
+            sheet(b, wrap(Hp, (s * 30, s * 62), 2.865, [(0, 2.66), (1, 2.76)], .026), us=3, vs=3, t=.018, hem=.014, flip=s < 0)
             p, d = V(SP.thrusters["thruster_hip_L"][0]), V(SP.thrusters["thruster_hip_L"][1]).normalized()
             p, d = V((p.x * s, p.y, p.z)), V((d.x * s, d.y, d.z))
             nozzle(b, aim(p - d * .07, p), .058, .13, segs=14)
-            b.cyl((s * .22, .12, 2.90), p - d * .09, .036, segs=10, mat="gun")
-        # buckle
-        buckle = net([[(-.135, -.262, 3.065), (0, -.300, 3.050), (.135, -.262, 3.065)],
-                      [(-.155, -.272, 2.930), (0, -.325, 2.930), (.155, -.272, 2.930)],
+            b.cyl((s * .24, .12, 2.90), p - d * .09, .036, segs=10, mat="gun")
+        # buckle with the sill of the belly door: a tread, rubbed bright
+        buckle = net([[(-.135, -.262, 2.990), (0, -.300, 2.984), (.135, -.262, 2.990)], [(-.155, -.272, 2.915), (0, -.325, 2.915), (.155, -.272, 2.915)],
                       [(-.085, -.272, 2.800), (0, -.315, 2.690), (.085, -.272, 2.800)]])
-        b.plate(buckle, us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.030, trim=.020, bevel=.004, smooth=20,
-                rivets=[(.14, .14), (.86, .14)], rivet_r=.011)
+        sheet(b, buckle, us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.014, hem=.018, rim=G, smooth=20)
+        b.pieces[-1]["armour"] = True
+        b.loft([[V((x_, y_, z_)) for y_, z_ in ((yf + .014, 2.984), (yf - .004, 2.984), (yf - .004, 2.994), (yf + .014, 2.994))] for x_, yf in ((-.128, -.262), (-.064, -.284), (0, -.302), (.064, -.284), (.128, -.262))], mat="steel", bevel=.002, smooth=20)
+        c = Hp(43, 2.700, .030)                  # hip step: last one before the sill, a longer bracket past the groin plate
+        SK.step(b, c, (.12, -1, 0), w=.125, deep=.125)
+        for s in (-1, 1):                        # grab rails beside the sill, step in front of the left hip
+            SK.rail(b, (s * .190, -.262, 2.965), (s * .190, -.262, 2.885), (s * .25, -1, 0), stand=.040, r=.009)
+        for s in (-1, 1):                        # hinge lugs of the skirt plates
+            with b.at(T(s * .060, -.272, 2.815)):
+                b.box((.030, .050, .034), mat="gun", bevel=.004)
+            with b.at(T(s * .070, .236, 2.885)):
+                b.box((.030, .050, .034), mat="gun", bevel=.004)
+    with b.bone("skirt_front"):
+        SK.hinge(b, (-.105, -.287, 2.815), (.105, -.287, 2.815), (0, -1, 0), n=5, r=.011)
         # tabard plate with lily
-        tab = net([[(-.120, -.255, 2.840), (0, -.285, 2.830), (.120, -.255, 2.840)],
-                   [(-.155, -.290, 2.420), (0, -.325, 2.420), (.155, -.290, 2.420)],
-                   [(-.190, -.315, 2.010), (0, -.350, 2.010), (.190, -.315, 2.010)],
-                   [(-.095, -.318, 1.895), (0, -.345, 1.800), (.095, -.318, 1.895)]])
-        b.plate(tab, us=[0, .25, .5, .75, 1], vs=[0, .18, .3333, .5, .6667, .85, 1], t=.024, trim=.024, bevel=.004, smooth=20)
+        tab = net([[(-.120, -.270, 2.812), (0, -.300, 2.806), (.120, -.270, 2.812)], [(-.155, -.292, 2.420), (0, -.327, 2.420), (.155, -.292, 2.420)],
+                   [(-.190, -.315, 2.010), (0, -.350, 2.010), (.190, -.315, 2.010)], [(-.095, -.318, 1.895), (0, -.345, 1.800), (.095, -.318, 1.895)]])
+        sheet(b, tab, us=[0, .25, .5, .75, 1], vs=[0, .18, .3333, .5, .6667, .85, 1], t=.020, hem=.020, rim=G, smooth=20, inlay=True)
 
         def proj(x, y):
             z = 2.175 + y
             hw = lerp(.155, .190, (2.42 - z) / .41)
-            yy = lerp(-.325, -.350, (2.42 - z) / .41) + .035 * min(1, abs(x) / hw)
+            yy = lerp(-.327, -.350, (2.42 - z) / .41) + .035 * min(1, abs(x) / hw)
             n = V((.18 * (1 if x > 0 else -1 if x < 0 else 0), -1, -.06)).normalized()
             return V((x, yy, z)), n
         n0 = len(b.pieces)
         E.stamp(b, E.fleur_de_lis(), None, .34, .009, project=proj)
-        E.stamp(b, E.star4(.05), None, 1.0, .008, project=lambda x, y: proj(x, y + .32))
         for p in b.pieces[n0:]:
             p["armour"] = True         # tears together with the tabard
         b.wound(aim((.115, -.318, 2.36), (.155, -.60, 2.36), up=(0, 0, 1)), .165, .090, rot=65, late=1)
-        # rear skirt
-        rear = net([[(.17, .225, 2.90), (0, .255, 2.90), (-.17, .225, 2.90)],
-                    [(.215, .285, 2.56), (0, .325, 2.56), (-.215, .285, 2.56)],
-                    [(.15, .315, 2.28), (0, .350, 2.18), (-.15, .315, 2.28)]])
-        b.plate(rear, us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.024, trim=.022, bevel=.004, smooth=20,
-                rivets=[(.12, .12), (.88, .12)], rivet_r=.011)
+    with b.bone("skirt_back"):
+        SK.hinge(b, (-.115, .252, 2.885), (.115, .252, 2.885), (0, 1, 0), n=5, r=.011)
+        rear = net([[(.17, .240, 2.878), (0, .268, 2.878), (-.17, .240, 2.878)], [(.215, .290, 2.56), (0, .328, 2.56), (-.215, .290, 2.56)], [(.15, .315, 2.28), (0, .350, 2.18), (-.15, .315, 2.28)]])
+        sheet(b, rear, us=[0, .25, .5, .75, 1], vs=[0, .25, .5, .75, 1], t=.020, hem=.016, smooth=20, strip="B", rows="LR", pitch=.14)
 
 
 def connector_sides(b):
-    connector(b, SP, "hip", "torso")
+    """Hip connectors with a narrow flange: her boots stand between them."""
+    r = SP.rings["hip"][0]
+    rows = [(1.10, -.030), (1.05, -.010), (1, 0), (1 + .004 / r, .004)]
+    loop_arc(b, "hip", rows, 0, 24)
     with b.mirrored():
-        connector(b, SP, "hip", "torso")
+        loop_arc(b, "hip", rows, 0, 24)
 
 
 def torso_arm_rings(b):
@@ -419,17 +585,18 @@ def shoulder(b):
     with b.bone("shoulder.L"), b.at(T(x, y, z), R("Y", -7), T(-x, -y, -z)):
         # bracket on the torso mount
         b.cyl((.44, y, 3.868), (.44, y, 3.93), .058, segs=14, mat="gun", bevel=.006)
+        SK.circle(b, T(.44, y, 3.930), .040, 4, SK.B2, a0=45)
         with b.at(T(.49, y, 3.925)):
             b.box((.20, .11, .045), mat=DK, bevel=.010)
         with b.hidden():
-            b.plate(wrap(D, (-22, 202), .10, 1.0, -.080), us=9, vs=4, t=.012, mat="gun", bevel=0, back=True)
+            ap(b, wrap(D, (-22, 202), .10, 1.0, -.080), us=9, vs=4, t=.012, mat="gun", bevel=0, back=True)
         with b.expose(.1):
             # frame ribs, two pipes and a cable between the shell and the plate
             for s_ in (.40, .60, .82):
-                HL.rib(b, D, s_, 14, 172, -.074, w=.040, h=.036, n=8, mat="steel")
+                HL.rib(b, D, s_, 14, 172, -.074, w=.040, h=.036, n=5, mat="steel")
             HL.pipe(b, D, [(66, .30), (70, .55), (66, .92)], .013, -.040, mat="brass")
             HL.pipe(b, D, [(112, .30), (106, .55), (110, .92)], .011, -.042, mat="copper")
-            HL.cable(b, D, [(44, .36), (86, .50), (98, .70), (140, .84)], .010, -.034, n=2)
+            HL.cable(b, D, [(44, .36), (86, .50), (98, .70), (140, .84)], .010, -.034, n=1)
         if b.matrix.determinant() > 0:
             hit(b, D, 84, .56, .215, .125, 32)
             hit(b, D, 150, 1.16, .150, .085, -15)
@@ -440,26 +607,27 @@ def shoulder(b):
         a, top, bot, off = PAD_SHOULDER
         pad(b, wrap(D, a, top, bot, off), t=.020, trim=.018, smooth=28, back=False)
         # crown dome
-        b.plate(wrap(D, ((-62, -24), (242, 204)), .09, [(0, .70), (.18, .88), (.36, .98), (.5, 1.06), (.64, .98), (.82, .88), (1, .70)]),
+        ap(b, wrap(D, ((-62, -24), (242, 204)), .09, [(0, .70), (.18, .88), (.36, .98), (.5, 1.06), (.64, .98), (.82, .88), (1, .70)]),
                 us=[0, .09, .18, .27, .36, .5, .64, .73, .82, .91, 1], vs=[0, .2, .42, .68, 1], t=.030, trim=.026, bevel=.005,
                 rivets=[(.10, .70), (.27, .82), (.42, .84), (.58, .84), (.73, .82), (.90, .70)], rivet_r=.013)
         # raised fan plate towards the neck
-        N_ = body_surf([(0, 3.86, .30, .300, .300, x + .03, y), (1, 4.135, .275, .215, .215, x + .03, y)], n=2.2)
-        b.plate(wrap(N_, (322, 218), [(0, .42), (.25, .80), (.5, 1.0), (.75, .80), (1, .42)], 0.02), us=[0, .125, .25, .375, .5, .625, .75, .875, 1],
+        N_ = body_surf([(0, 3.86, .272, .290, .290, x + .035, y), (1, 4.130, .250, .210, .210, x + .035, y)], n=2.2)
+        ap(b, wrap(N_, (322, 218), [(0, .42), (.25, .80), (.5, 1.0), (.75, .80), (1, .42)], 0.02), us=[0, .125, .25, .375, .5, .625, .75, .875, 1],
                 vs=[0, .5, 1], t=.024, trim=.022, bevel=.004, sides="TLR", flip=True, rivets=[(.25, .55), (.75, .55)], rivet_r=.011)
         # centre ridge
         ridge = [D(90, s, .012) for s in (.12, .2, .32, .45, .6, .75, .9, 1.0)]
         b.loft([[p + V((0, -.030 * w, 0)), p + V((.016, 0, .012)), p + V((0, .030 * w, 0)), p + V((-.02, 0, -.01))]
-                for p, w in zip(ridge, (.5, .8, 1, 1, 1, .9, .7, .15))], mat=G, smooth=20)
+                for p, w in zip(ridge, (.5, .8, 1, 1, 1, .9, .7, .15))], mat=IV, smooth=20)
         b.pieces[-1]["armour"] = True
+        SK.eye(b, D(64, .17, .010), D(64, .17, .2) - D(64, .17), (0, 1, 0))          # lifting eye: the shoulder comes off with the crane
         # lames
         for i, (s0, s1, o) in enumerate(((.92, 1.30, -.030), (1.20, 1.58, -.048))):
             if i and b.matrix.determinant() > 0:
                 continue               # left: one lame less, the trophy on the upper arm hangs below
-            b.plate(wrap(D, (4 + 8 * i, 176 - 8 * i), s0, [(0, s1 - .14), (.25, s1 - .03), (.5, s1 + .05), (.75, s1 - .03), (1, s1 - .14)],
+            ap(b, wrap(D, (4 + 8 * i, 176 - 8 * i), s0, [(0, s1 - .14), (.25, s1 - .03), (.5, s1 + .05), (.75, s1 - .03), (1, s1 - .14)],
                          lambda u, v, o=o: o + .034 * v),
-                    us=[0, .125, .25, .375, .5, .625, .75, .875, 1], vs=[0, .4, .75, 1], t=.024, trim=.024, sides="BLR", bevel=.004,
-                    rivets=[(.10, .62), (.37, .70), (.63, .70), (.90, .62)], rivet_r=.011)
+                    us=[0, .125, .25, .375, .5, .625, .75, .875, 1], vs=[0, .4, .75, 1], t=.024, trim=.016, tmat="brass", inlay=False, sides="B", bevel=.004,
+                    rivets=[(.10, .40), (.37, .46), (.63, .46), (.90, .40)], rivet_r=.011)
 
 
 # ------------------------------------------------------------------ arm (left)
@@ -489,7 +657,7 @@ def arm(b, open_hand=0.0):
                     ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
                     b.tube(bezier([(x + .094 * ca, y + .094 * sa, 3.52), (x + .100 * ca, y + .100 * sa, 3.34),
                                    (x + .094 * ca, y + .094 * sa, 3.16)], 2), r_, segs=6, mat=m_)
-            b.plate(wrap(U, (18, 176), [(0, 3.50), (.5, 3.56), (1, 3.50)], [(0, 3.26), (.35, 3.22), (.6, 3.17), (1, 3.27)]),
+            ap(b, wrap(U, (18, 176), [(0, 3.50), (.5, 3.56), (1, 3.50)], [(0, 3.26), (.35, 3.22), (.6, 3.17), (1, 3.27)]),
                     us=[0, .2, .4, .6, .8, 1], vs=[0, .5, 1], t=.022, trim=.018, bevel=.004, rivets=[(.10, .5), (.90, .5)], rivet_r=.010)
             if not b.matrix.determinant() < 0:   # left arm: trophy seat on a shield outside the upper arm
                 a, top, bot, off = PAD_UPPER
@@ -500,17 +668,19 @@ def arm(b, open_hand=0.0):
                         b.cyl((x + .268, y + s * .067, 3.242), (x + .296, y + s * .070, 3.234), .032, segs=8, mat="brass", bevel=0)
                     with b.at(T(x + .140, y, 3.280)):
                         b.box((.034, .175, .085), mat="gun", bevel=.008)
-            b.plate(wrap(U, (196, 340), [(0, 3.43), (1, 3.43)], [(0, 3.27), (.5, 3.24), (1, 3.27)], -.014), us=[0, .33, .66, 1], vs=3, t=.018,
+            ap(b, wrap(U, (196, 340), [(0, 3.43), (1, 3.43)], [(0, 3.27), (.5, 3.24), (1, 3.27)], -.014), us=[0, .33, .66, 1], vs=3, t=.018,
                     mat="gun", bevel=.005)
-            for s in (-1, 1):
-                b.piston((x + s * .055, y - .105, 3.40), (x + s * .055, y - .100, ez + .03), r=.024)
+            # biceps ram: barrel in a bracket of the upper arm, rod on the crank of the forearm
+            p_, q_ = V(SP.rams["elbow"][1]), V(SP.rams["elbow"][2])
+            SK.clevis(b, p_, (1, 0, 0), (x, y - .060, p_.z + .010), .026, .040)
             b.hose([(x - .05, y + .10, 3.40), (x - .09, y + .14, 3.22), (x - .04, y + .12, 3.02)], .018, segs=6, mat="rubber", ribs=.03)
             # fork
             for s in (-1, 1):
                 with b.at(T(x + s * .088, y, ez + .055)):
                     b.box((.028, .110, .19), mat="gun", bevel=.008, taper=(1, .8))
         with b.bone("forearm.L"):
-            b.hub(T(x, y, ez) @ R("Y", 90), .088, .245, mat=DK, bolts=6, segs=20)
+            bearing(b, (x, y, ez), (1, 0, 0), .088, .236, mat=DK, bolts=6, segs=20)
+            SK.clevis(b, q_, (1, 0, 0), (x, y - .050, q_.z), .024, .040)
             with b.expose(.1):
                 b.cyl((x, y, ez), (x, y, wz + .03), .074, .058, segs=14, mat=DK)
             F = forearm_surf(x, y)
@@ -525,22 +695,22 @@ def arm(b, open_hand=0.0):
                 a, top, bot, off = PAD_RFOREARM
                 pad(b, wrap(F, a, top, bot, off), t=.020, trim=.018, smooth=28, back=False)
             # elbow cop, rises behind and outside the joint
-            b.plate(wrap(F, (52, 214), [(0, 3.10), (.3, 3.20), (.55, 3.285), (.8, 3.20), (1, 3.10)], [(0, 2.99), (.55, 2.93), (1, 2.99)],
+            ap(b, wrap(F, (52, 214), [(0, 3.10), (.3, 3.20), (.55, 3.285), (.8, 3.20), (1, 3.10)], [(0, 2.99), (.55, 2.93), (1, 2.99)],
                          lambda u, v: .030 + .035 * (1 - v) * math.sin(math.pi * u)),
                     us=[0, .15, .3, .55, .8, .9, 1], vs=[0, .33, .66, 1], t=.024, trim=.020, bevel=.004, smooth=26,
                     rivets=[(.16, .72), (.55, .75), (.88, .72)], rivet_r=.011)
             # vambrace: outer shell and inner shell
             right = b.matrix.determinant() < 0
-            b.plate(wrap(F, (6, 190), [(0, 3.005), (.3, 2.985), (.55, 2.955), (.8, 2.985), (1, 3.005)], [(0, 2.66), (.3, 2.635), (.5, 2.60), (.7, 2.635), (1, 2.66)], .010),
+            ap(b, wrap(F, (6, 190), [(0, 3.005), (.3, 2.985), (.55, 2.955), (.8, 2.985), (1, 3.005)], [(0, 2.66), (.3, 2.635), (.5, 2.60), (.7, 2.635), (1, 2.66)], .010),
                     us=[0, .15, .3, .42, .55, .68, .8, 1], vs=[0, .25, .5, .75, 1], t=.026, trim=.020, bevel=.004,
                     rivets=[(.08, .2), (.08, .8), (.92, .2), (.92, .8), (.5, .84)], rivet_r=.011)
-            b.plate(wrap(F, (196, 360), [(0, 2.985), (.5, 2.94), (1, 2.985)], [(0, 2.67), (.5, 2.65), (1, 2.67)], -.006),
+            ap(b, wrap(F, (196, 360), [(0, 2.985), (.5, 2.94), (1, 2.985)], [(0, 2.67), (.5, 2.65), (1, 2.67)], -.006),
                     us=[0, .25, .5, .75, 1], vs=[0, .33, .66, 1], t=.022, trim=.018, bevel=.004)
             # raised forearm blade (the right arm carries the trophy seat there)
             P = net([[F(70, 2.93, .030), F(92, 2.95, .050), F(114, 2.93, .030)], [F(66, 2.80, .030), F(92, 2.79, .056), F(118, 2.80, .030)],
                      [F(82, 2.67, .024), F(92, 2.62, .034), F(102, 2.67, .024)]])
             if not right:
-                b.plate(P, us=[0, .5, 1], vs=[0, .5, 1], t=.020, trim=.014, bevel=.003, smooth=20, rise=.005)
+                ap(b, P, us=[0, .5, 1], vs=[0, .5, 1], t=.020, trim=.014, bevel=.003, smooth=20, rise=.005)
             if right:
                 hit(b, F, 4, 2.84, .165, .085, 62)
                 hit(b, U, 60, 3.33, .130, .080, -30)
@@ -548,8 +718,12 @@ def arm(b, open_hand=0.0):
                 hit(b, F, 48, 2.84, .175, .100, 40)
                 hit(b, F, 150, 3.10, .110, .070, -20)
             # cuff
-            b.plate(wrap(F, (-4, 352), 2.615, [(0, 2.52), (.27, 2.475), (.5, 2.52), (.77, 2.50), (1, 2.52)], lambda u, v: .004 + .022 * v), us=linspace(0, 1, 13), vs=3, t=.022,
-                    trim=.018, sides="TB", bevel=.004, rivets=[(.02, .5), (.27, .5), (.52, .5), (.77, .5)], rivet_r=.010)
+            ap(b, wrap(F, (-4, 352), 2.615, [(0, 2.52), (.27, 2.475), (.5, 2.52), (.77, 2.50), (1, 2.52)], lambda u, v: .004 + .022 * v), us=linspace(0, 1, 13), vs=3, t=.022,
+                    trim=.014, tmat="brass", inlay=False, sides="B", bevel=.004, rivets=[(.02, .4), (.27, .4), (.52, .4), (.77, .4)], rivet_r=.010)
+        with b.bone("ram_elbow.L"):
+            SK.ram_barrel(b, p_, q_, .030)
+        with b.bone("rod_elbow.L"):
+            SK.ram_rod(b, q_, p_, .030)
         with b.bone("hand.L"), b.at(T(x, y, wz)):
             hand(b, 1.22, grip=.034, open_=open_hand)
 
@@ -576,31 +750,37 @@ def leg(b):
             Q = body_surf([(2.52, 2.52, .175, .190, .185, hx, hy), (2.36, 2.36, .190, .212, .200, hx, hy), (2.10, 2.10, .180, .200, .190, hx, hy),
                            (1.90, 1.90, .172, .185, .175, hx, hy), (1.80, 1.80, .175, .185, .175, hx, hy)], n=3.0)
             # front cuisse
-            b.plate(wrap(Q, (-78, 96), [(0, 2.40), (.35, 2.50), (1, 2.42)], [(0, 1.985), (.22, 1.93), (.45, 1.90), (.72, 1.94), (1, 1.90)],
+            ap(b, wrap(Q, (-78, 96), [(0, 2.40), (.35, 2.50), (1, 2.42)], [(0, 1.985), (.22, 1.93), (.45, 1.90), (.72, 1.94), (1, 1.90)],
                          lambda u, v: .008 + .012 * max(0, 1 - abs(u - .45) * 3)),
                     us=[0, .12, .28, .45, .60, .72, .86, 1], vs=[0, .25, .5, .75, 1], t=.030, trim=.024, bevel=.005, smooth=30,
                     rivets=[(.10, .86), (.90, .86), (.90, .2), (.45, .86)], rivet_r=.013)
             # rear cuisse
-            b.plate(wrap(Q, (104, 262), [(0, 2.34), (.5, 2.30), (1, 2.34)], [(0, 1.98), (.5, 1.94), (1, 1.98)], -.012), us=[0, .2, .4, .6, .8, 1],
+            ap(b, wrap(Q, (104, 262), [(0, 2.34), (.5, 2.30), (1, 2.34)], [(0, 1.98), (.5, 1.94), (1, 1.98)], -.012), us=[0, .2, .4, .6, .8, 1],
                     vs=[0, .33, .66, 1], t=.026, trim=.020, bevel=.004, rivets=[(.12, .5), (.88, .5)], rivet_r=.012)
             for s in (-1, 1):
-                b.piston((hx + s * .078, hy - .125, 2.02), (hx + s * .078, hy - .115, kz + .05), r=.030)
                 with b.at(T(hx + s * .108, hy, kz + .07)):
                     b.box((.034, .150, .26), mat="gun", bevel=.010, taper=(1, .8))
-            b.hose([(hx, hy + .12, 2.02), (hx + .01, hy + .18, 1.86), (hx, hy + .15, 1.66)], .024, segs=7, mat="rubber", ribs=.036)
+            # knee ram behind the joint: barrel on the thigh, rod on the crank of the shin; hose with slack beside it
+            p_, q_ = V(SP.rams["knee"][1]), V(SP.rams["knee"][2])
+            SK.clevis(b, p_, (1, 0, 0), (hx, hy + .070, p_.z + .012), .032, .050)
+            b.hose([(hx - .070, hy + .085, 2.06), (hx - .085, hy + .16, 1.90), (hx - .075, hy + .15, 1.74), (hx - .060, hy + .075, 1.66)], .015, segs=6, mat="rubber", ribs=.045, n=4)
             # tassets: three overlapping hip plates at the outer front
-            TS = body_surf([(2.96, 2.96, .245, .255, .250, hx - .02, hy), (2.70, 2.70, .285, .295, .285, hx - .01, hy),
-                            (2.40, 2.40, .315, .325, .310, hx, hy), (2.04, 2.04, .325, .335, .315, hx, hy)], n=2.7)
-            b.plate(wrap(TS, (14, 78), [(0, 2.64), (1, 2.66)], [(0, 2.20), (.42, 2.10), (1, 2.24)], .0), us=[0, .2, .42, .7, 1], vs=[0, .3, .65, 1],
+            TS = body_surf([(2.96, 2.96, .245, .255, .250, hx - .062, hy), (2.70, 2.70, .285, .295, .285, hx - .052, hy),
+                            (2.40, 2.40, .315, .325, .310, hx - .038, hy), (2.04, 2.04, .325, .335, .315, hx - .026, hy)], n=2.7)
+            ap(b, wrap(TS, (14, 78), [(0, 2.64), (1, 2.66)], [(0, 2.20), (.42, 2.10), (1, 2.24)], .0), us=[0, .2, .42, .7, 1], vs=[0, .3, .65, 1],
                     t=.026, trim=.024, bevel=.005, rivets=[(.14, .84), (.86, .84)], rivet_r=.012)
-            b.plate(wrap(TS, (62, 138), [(0, 2.68), (1, 2.66)], [(0, 2.26), (.5, 2.14), (1, 2.24)], .018), us=[0, .25, .5, .75, 1], vs=[0, .3, .65, 1],
+            ap(b, wrap(TS, (62, 138), [(0, 2.68), (1, 2.66)], [(0, 2.26), (.5, 2.14), (1, 2.24)], .018), us=[0, .25, .5, .75, 1], vs=[0, .3, .65, 1],
                     t=.026, trim=.024, bevel=.005, rivets=[(.14, .84), (.86, .84)], rivet_r=.012)
-            b.plate(wrap(TS, (8, 132), 2.88, [(0, 2.58), (.25, 2.50), (.5, 2.56), (.75, 2.50), (1, 2.58)], .036), us=[0, .12, .25, .38, .5, .62, .75, .88, 1],
-                    vs=[0, .33, .66, 1], t=.028, trim=.024, bevel=.005, rivets=[(.08, .2), (.5, .2), (.92, .2), (.25, .72), (.75, .72)], rivet_r=.012)
-            b.cyl((hx + .10, hy - .05, 2.80), (hx + .24, hy - .10, 2.80), .030, segs=10, mat="gun")
-            b.cyl((hx + .10, hy + .08, 2.80), (hx + .25, hy + .10, 2.80), .030, segs=10, mat="gun")
+            ap(b, wrap(TS, (8, 132), 2.88, [(0, 2.59), (.30, 2.53), (.52, 2.75), (.64, 2.76), (.84, 2.53), (1, 2.59)], .036), us=[0, .15, .30, .42, .52, .64, .74, .84, 1],
+                    vs=[0, .33, .66, 1], t=.028, trim=.024, bevel=.005, rivets=[(.08, .2), (.30, .2), (.58, .25), (.84, .2), (.30, .74), (.84, .74)], rivet_r=.012)
+            # hip pin: runs through the ball and carries the hip plates on its outer end
+            b.cyl((hx + .10, hy, 2.66), (hx + .235, hy, 2.66), .048, segs=12, mat="steel", bevel=0)
+            bearing(b, (hx + .252, hy, 2.66), (1, 0, 0), .070, .050, bolts=6, segs=18, ends=(0, 1))
+            b.cyl((hx + .08, hy - .05, 2.56), (hx + .225, hy - .09, 2.78), .020, segs=8, mat="gun", bevel=0)
+            b.cyl((hx + .08, hy + .06, 2.56), (hx + .225, hy + .10, 2.78), .020, segs=8, mat="gun", bevel=0)
         with b.bone("shin.L"):
-            b.hub(T(hx, hy, kz) @ R("Y", 90), .118, .315, mat=DK, bolts=8, segs=24)
+            bearing(b, (hx, hy, kz), (1, 0, 0), .116, .312, mat=DK, bolts=8, segs=24)
+            SK.clevis(b, q_, (1, 0, 0), (hx, hy + .060, q_.z - .006), .030, .050)
             with b.expose(.1):
                 b.cyl((hx, hy, kz), (hx, hy, az + .04), .092, .070, segs=14, mat=DK)
             with b.expose(.1):
@@ -615,7 +795,7 @@ def leg(b):
             K = body_surf([(1.82, 1.82, .200, .210, .15, hx, hy), (1.62, 1.62, .222, .235, .16, hx, hy), (1.40, 1.40, .205, .225, .17, hx, hy),
                            (1.15, 1.15, .168, .190, .17, hx, hy)], n=3.0)
             # knee plate: notched top, long point
-            b.plate(wrap(K, ((-88, -60), (88, 60)), [(0, 1.800), (.18, 1.790), (.36, 1.660), (.5, 1.635), (.64, 1.660), (.82, 1.790), (1, 1.800)],
+            ap(b, wrap(K, ((-88, -60), (88, 60)), [(0, 1.800), (.18, 1.790), (.36, 1.660), (.5, 1.635), (.64, 1.660), (.82, 1.790), (1, 1.800)],
                          [(0, 1.36), (.18, 1.33), (.36, 1.225), (.5, 1.120), (.64, 1.225), (.82, 1.33), (1, 1.36)],
                          lambda u, v: .012 + .042 * max(0, 1 - abs(u - .5) * 2.4) + .02 * (1 - v)),
                     us=[0, .09, .18, .27, .36, .5, .64, .73, .82, .91, 1], vs=[0, .25, .5, .75, 1], t=.032, trim=.024, bevel=.005, smooth=24,
@@ -624,11 +804,11 @@ def leg(b):
             N_ = shin_surf(hx, hy)
             # front and outer side are one plate that carries the trophy seat; the calf plate closes the back
             c = 72 / 210
-            b.plate(wrap(N_, (-72, 138), [(0, 1.26), (c, 1.30), (.68, 1.275), (1, 1.25)], [(0, .68), (.17, .66), (c, .70), (.52, .66), (.80, .665), (1, .70)],
+            ap(b, wrap(N_, (-72, 138), [(0, 1.26), (c, 1.30), (.68, 1.275), (1, 1.25)], [(0, .68), (.17, .66), (c, .70), (.52, .66), (.80, .665), (1, .70)],
                          lambda u, v: .008 + .022 * max(0, 1 - abs(u - c) * 3.8)),
                     us=[0, .11, .227, c, .457, .56, .66, .77, .89, 1], vs=[0, .25, .5, .75, 1], t=.026, trim=.020, bevel=.004, smooth=24,
                     rivets=[(.07, .9), (.93, .9), (.93, .08)], rivet_r=.012)
-            b.plate(wrap(N_, (146, 274), [(0, 1.235), (.28, 1.27), (.63, 1.24), (1, 1.16)], [(0, .68), (.28, .66), (1, .74)], .004), us=[0, .14, .28, .45, .63, .82, 1],
+            ap(b, wrap(N_, (146, 274), [(0, 1.235), (.28, 1.27), (.63, 1.24), (1, 1.16)], [(0, .68), (.28, .66), (1, .74)], .004), us=[0, .14, .28, .45, .63, .82, 1],
                     vs=[0, .25, .5, .75, 1], t=.024, trim=.020, bevel=.004, rivets=[(.13, .15), (.88, .2), (.13, .88), (.88, .85)], rivet_r=.012)
             if b.matrix.determinant() > 0:
                 hit(b, N_, 8, 1.02, .200, .085, 72)
@@ -642,23 +822,181 @@ def leg(b):
             a, top, bot, off = PAD_RLEG if b.matrix.determinant() < 0 else PAD_LLEG
             pad(b, wrap(N_, a, top, bot, off), t=.020, trim=.018, smooth=26, us=4, back=False)
             for s in (-1, 1):
-                px = hx + (.116 if s > 0 else -.142)     # outer side: below the plate
-                b.piston((px, hy + .005, 1.36), (px, hy + .005, .98), r=.021)
+                z_ = 1.155 if s > 0 else .775        # calf plate: hinged on the outer side, two clasps on the inner side
+                c = N_(141.5, z_, .012)
+                SK.hinge(b, c - V((0, 0, .032)), c + V((0, 0, .032)), c - V((hx, hy, c.z)), side=N_(152, z_, .012) - c, strap=.050)
+                c = N_(-79, z_ - .02, .014)
+                SK.dog(b, c, c - V((hx, hy, c.z)), N_(-92, z_ - .02, .014) - c, L=.060)
             # flared ankle lames
             for i, (z0, z1, o) in enumerate(((.715, .555, .004), (.585, .372, .022))):
-                b.plate(wrap(N_, (-128, 128), z0, [(0, z1 + .05), (.25, z1 + .03), (.5, z1 - .035), (.75, z1 + .03), (1, z1 + .05)],
+                ap(b, wrap(N_, (-128, 128), z0, [(0, z1 + .05), (.25, z1 + .03), (.5, z1 - .035), (.75, z1 + .03), (1, z1 + .05)],
                              lambda u, v, o=o: o + .030 * v + .012 * max(0, 1 - abs(u - .5) * 4)),
-                        us=[0, .12, .25, .38, .5, .62, .75, .88, 1], vs=[0, .5, 1], t=.022, trim=.018, sides="BLR", bevel=.004, smooth=28,
-                        rivets=[(.10, .5), (.90, .5)], rivet_r=.011)
+                        us=[0, .12, .25, .38, .5, .62, .75, .88, 1], vs=[0, .5, 1], t=.022, trim=.014, tmat="brass" if i else IV, inlay=False, sides="B", bevel=.004, smooth=28,
+                        rivets=[(.10, .4), (.90, .4)], rivet_r=.011)
+            if b.matrix.determinant() > 0:       # way up: one-foot steps beside the tabard, .31 to .37 m apart, then the hip step and the sill
+                for z_ in (.640, .950, 1.260):
+                    c = N_(-17, z_, .026 if z_ > .7 else .040)
+                    SK.step(b, c, c - V((hx, hy, c.z)), w=.125, deep=.090)
+                c = K(-17, 1.580, .056)
+                SK.step(b, c, c - V((hx, hy, c.z)), w=.125, deep=.090)
+        with b.bone("thigh.L"):
+            if b.matrix.determinant() > 0:
+                c = Q(-20, 1.955, .020)
+                SK.step(b, c, c - V((hx, hy, c.z)), w=.125, deep=.090)
+                c = Q(-20, 2.325, .020)
+                SK.step(b, c, c - V((hx, hy, c.z)), w=.125, deep=.090)
+        with b.bone("ram_knee.L"):
+            SK.ram_barrel(b, p_, q_, .036)
+        with b.bone("rod_knee.L"):
+            SK.ram_rod(b, q_, p_, .036)
     with b.at(SP.foot_matrix()):
         sabaton(b, 1.0, W=.188, heel=.215, toe=-.585, top=.480, lames=3)
+
+
+# ------------------------------------------------------------------ inside of the suit
+def suit_inner(b):
+    """What is seen when the suit stands open: lining, padded back, harness, follower sleeves, foot plates, gauges, lamp.
+
+    A mesh of its own that the game hides while the suit is closed. Everything that holds her (pad, harness, cuffs, grips,
+    foot plates) is built with `touch`; only the rest has to keep its distance (suit_fit.py).
+    """
+    C, K, W_, H = suit_chest(), collar_surf(), waist_surf(), helm_surf()
+    UP = V((0, 0, 1))
+
+    def touch(n0):
+        for p in b.pieces[n0:]:
+            p["touch"] = True
+
+    def lining(P, us, vs, mat="harness", flip=False):
+        b.plate(P, us=us, vs=vs, t=.003, mat=mat, bevel=0, back=False, walls="", flip=flip, smooth=60, inlay=False)
+
+    def dial(p, n, r, needle):
+        with b.at(aim(p, V(p) + V(n), up=(0, 0, 1))):
+            b.lathe([(r * 1.16, -.012), (r * 1.16, .008), (r * .96, .012), (r * .94, .004), (0, .004)], segs=14, mats=["gun", "brass", "brass", "bone"], caps=(False, False), smooth=40)
+            with b.at(R("Z", needle), T(0, r * .30, .0062)):
+                b.box((.004, r * 1.1, .002), mat="dark", bevel=0)
+    with b.expose(0):
+        for s in (-1, 1):
+            f = s < 0
+            # ---- leaves: quilted leather between brass seals
+            with b.bone("chest_door_L" if s > 0 else "chest_door_R"):
+                P = wrap(C, (s * 3, s * 47.5), 3.815, 3.325, -.049)
+                lining(P, 5, 5, "harness", flip=not f)
+                for i in range(5):
+                    z0 = 3.515 + i * .060
+                    if i == 0:
+                        continue
+                    b.loft([[C(s * a, z0 + dz, o) for dz, o in ((-.027, -.048), (-.018, -.057), (.018, -.057), (.027, -.048))] for a in linspace(6, 44, 5)][::1 if s > 0 else -1], mat="saddle", smooth=75)
+                for z_ in (3.330, 3.810):
+                    SK.ribbon(b, [C(s * a, z_, -.050) for a in linspace(3, 47, 6)], lambda p, i: (0, 1, 0), .008, .004, "brass")
+                lining(wrap(K, (s * 2, s * 48), [(0, 4.030), (1, 4.075)], 3.835, -.019), 4, 2, "saddle", flip=not f)
+            # ---- fixed lining of the trunk with ribs
+            with b.bone("spine_upper"):
+                lining(wrap(C, (s * 53, s * 150), 3.870, 3.300, -.046), 6, 5, "harness", flip=not f)
+                for a in (57, 104):
+                    SK.ribbon(b, [C(s * a, z_, -.047) for z_ in linspace(3.32, 3.85, 6)], lambda p, i: (-p.x, -p.y * .6, 0), .014, .006, "gun")
+                lining(wrap(K, (s * 52, s * 178), [(0, 4.080), (.4, 4.118), (1, 4.110)], 3.885, -.0172), 6, 2, "saddle", flip=not f)
+            with b.bone("spine_lower"):
+                lining(wrap(W_, (s * 57, s * 180), 3.335, 3.020, -.014), 6, 3, "harness", flip=not f)
+                for z_ in (3.07, 3.28):
+                    SK.ribbon(b, [W_(s * a, z_, -.015) for a in linspace(58, 180, 7)], lambda p, i: (-p.x, -p.y, 0), .010, .004, "gun")
+            with b.bone("pelvis"):
+                S_ = body_surf([(2.66, 2.66, .158, .198, .172), (2.80, 2.80, .178, .204, .178), (2.935, 2.935, .186, .206, .184)], n=4.4)
+                lining(wrap(S_, (s * 0, s * 180), 2.934, 2.800, 0), [0, .12, .2, .26, .36, .5, .64, .74, .8, .88, 1], 2, "harness", flip=not f)
+                lining(wrap(S_, (s * 0, s * 180), 2.800, 2.672, 0), [0, .12, .2, .26, .36, .5, .64, .74, .8, .88, 1], 2, "gun", flip=not f)
+        with b.bone("head"):
+            lining(wrap(H, (63, 297), 4.50, [(0, 4.285), (.17, 4.215), (.5, 4.195), (.83, 4.215), (1, 4.285)], -.0175), 13, [0, .12, .28, .5, .75, 1], "saddle", flip=True)
+        with b.bone("visor"):
+            lining(wrap(H, (-74, 74), 4.49, 4.310, -.006), 7, 3, "harness", flip=True)
+            lining(wrap(H, (-54, 54), 4.215, [(0, 4.16), (.3, 4.09), (.5, 4.06), (.7, 4.09), (1, 4.16)], -.002), 7, 2, "harness", flip=True)
+            b.tube([H(a, 4.415, -.012) for a in linspace(-66, 66, 8)], .010, segs=6, mat="saddle")
+            b.pieces[-1]["smooth"] = 80
+        # ---- padded back: six channels that follow her spine
+        by = smooth_fn([(3.34, .098), (3.47, .128), (3.58, .157), (3.70, .136), (3.84, .164), (3.94, .163), (4.03, .158)])
+        n0 = len(b.pieces)
+        with b.bone("spine_upper"):
+            zs = linspace(3.345, 4.025, 8)
+            lining(lambda u, v: V((lerp(-.185, .185, u), by(lerp(4.035, 3.335, v)) + .030, lerp(4.035, 3.335, v))), 2, 8, "harness")
+            for i in range(6):
+                x = -.1475 + i * .059
+                o = .010 * (abs(i - 2.5) > 2)
+                b.loft([[V((x + dx, by(z) + .030 - d * (.5 if z in (zs[0], zs[-1]) else 1) - (o if d else 0), z)) for dx, d in ((-.028, 0), (-.020, .016), (0, .023), (.020, .016), (.028, 0))] for z in zs], mat="saddle", smooth=70)
+            for z in (3.36, 4.01):
+                SK.ribbon(b, [(x, by(z) + .006, z) for x in linspace(-.188, .188, 5)], lambda p, i: (0, -1, 0), .010, .004, "brass")
+        # ---- shoulder bars with buckle: swing up with the bone `harness`
+        with b.bone("harness"):
+            for s in (-1, 1):
+                line = bezier([(s * .118, .168, 4.030), (s * .138, .130, 4.128), (s * .152, .040, 4.158), (s * .146, -.050, 4.128), (s * .122, -.128, 4.020), (s * .094, -.160, 3.915), (s * .034, -.172, 3.820)], 3)
+                c = V((0, 0, 3.98))
+                SK.ribbon(b, line, lambda p, i: p - c, .017, .013, "saddle", smooth=40)
+                SK.ribbon(b, [p + (p - c).normalized() * .0135 for p in line], lambda p, i: p - c, .008, .004, "steel", smooth=40)
+            b.cyl((-.150, .168, 4.030), (.150, .168, 4.030), .010, segs=8, mat="steel", bevel=0)
+            with b.at(aim((0, -.172, 3.812), (0, -.3, 3.812), up=(0, 0, 1))):
+                b.lathe([(.040, -.006), (.040, .008), (.031, .013), (.028, .008), (0, .008)], segs=12, mats=["gun", "brass", "brass", "steel"], caps=(True, False), smooth=40)
+                with b.at(T(0, 0, .010)):
+                    b.box((.014, .050, .006), mat="crimson", bevel=0)
+        # ---- follower sleeves: light frames that take over the movement of arms and legs
+        grip, axis = V((.229, -.147, 3.579)), V((-.387, -.441, .81)).normalized()
+        elbow, wrist = V((.214, -.036, 3.829)), V((.264, -.106, 3.617))
+        knee, foot, sole = V((.078, -.050, 3.183)), V((.066, .042, 2.784)), V((.068, -.018, 2.692))
+
+        def side():
+            fore = (wrist - elbow).normalized()
+            with b.bone("spine_upper"):
+                disc = V((.352, -.045, 3.770))
+                bearing(b, (.366, .050, 3.842), (1, 0, 0), .024, .022, bolts=0, nip=False, segs=12, ends=(1, 0))
+                SK.ribbon(b, [(.354, .050, 3.842), (.354, .010, 3.800), disc], lambda p, i: (1, 0, 0), .011, .007, "steel")
+                bearing(b, disc, (1, 0, 0), .020, .020, bolts=0, nip=False, segs=12, ends=(1, 0))
+                end = V((.338, -.118, 3.640))
+                SK.ribbon(b, [disc, (.352, -.085, 3.700), end], lambda p, i: (1, 0, 0), .011, .007, "steel")
+                SK.cuff(b, elbow.lerp(wrist, .60), fore, .080, (-.2, -1, .3), w=.050)
+                SK.cuff(b, wrist - fore * .006, fore, .034, (-.2, -1, .3), w=.034, pad=.007)
+                a, e = grip - axis * .066, grip + axis * .060
+                b.tube(bezier([end, (.322, -.140, 3.560), (.285, -.132, 3.516), a], 4), .0075, segs=6, mat="steel")
+                b.pieces[-1]["smooth"] = 80
+                b.cyl(a, e, .0145, segs=8, mat="leather", bevel=0)
+                b.cyl(e, e + axis * .014, .018, segs=8, mat="brass", bevel=0)
+                b.cyl(a - axis * .006, a, .019, segs=8, mat="brass", bevel=0)
+            with b.bone("pelvis"):                # foot plate between two rails, toe strap, shin bar with a cuff round the boot
+                with b.at(T(sole.x, -.026, 2.682)):
+                    b.box((.108, .290, .012), mat="gun", bevel=.003)
+                    for i in range(6):
+                        with b.at(T(0, -.120 + i * .048, .0075)):
+                            b.box((.088, .012, .004), mat="steel", bevel=0)
+                for x in (-.056, .056):
+                    b.cyl((sole.x + x, -.168, 2.696), (sole.x + x, .112, 2.696), .006, segs=6, mat="brass", bevel=0)
+                SK.ribbon(b, [(sole.x - .056, -.085, 2.700), (sole.x - .050, -.082, 2.760), (sole.x - .018, -.078, 2.795), (sole.x + .020, -.078, 2.795), (sole.x + .052, -.082, 2.760), (sole.x + .056, -.085, 2.700)],
+                          lambda p, i: (p.x - sole.x, 0, p.z - 2.72), .016, .004, "harness")
+                bearing(b, (.140, .036, 2.800), (1, 0, 0), .017, .014, bolts=0, nip=False, segs=10, ends=(1, 0))
+                SK.ribbon(b, [(sole.x + .060, .036, 2.696), (.136, .036, 2.750), (.138, .036, 2.800), (.146, -.005, 2.960), (.152, -.045, 3.170)], lambda p, i: (1, 0, 0), .010, .006, "steel")
+                SK.cuff(b, knee.lerp(foot, .36), (foot - knee).normalized(), .066, (-.45, -1, 0), w=.056, gap=120, pad=.008)
+            with b.bone("spine_lower"):
+                bearing(b, (.158, -.045, 3.180), (1, 0, 0), .018, .016, bolts=0, nip=False, segs=10, ends=(1, 0))
+                SK.ribbon(b, [(.158, -.045, 3.180), (.172, -.020, 3.260), (.205, .010, 3.330)], lambda p, i: (1, 0, 0), .010, .006, "steel")
+        side()
+        with b.mirrored():
+            side()
+        touch(n0)
+        # ---- three gauges on the left leaf, lamp on the right one
+        with b.bone("chest_door_L"):
+            for a, r, nd in ((14, .027, 40), (26, .027, -25), (37.5, .024, 75)):
+                p = C(a, 3.452, -.052)
+                dial(p, C(a, 3.452, -.2) - p + V((0, 0, .05)), r, nd)
+        with b.bone("chest_door_R"):
+            p = C(-34, 3.415, -.052)
+            with b.at(aim(p, V((-.02, -.02, 3.60)))):
+                b.lathe([(.016, -.004), (.030, .012), (.034, .030), (.034, .036), (.028, .036)], segs=12, mats=["gun", "gun", "brass", "brass"], caps=(True, False), smooth=40)
+                b.lathe([(.028, .032), (.018, .040), (0, .043)], segs=10, mat="glass", caps=(False, False), smooth=70)
+
+
+EXTRAS = {"torso/default_inner": (suit_inner, False)}
 
 
 # ------------------------------------------------------------------ cape
 def cape(b):
     """Cape from the clasp on the left collarbone, gathered between the thrusters, wide below them."""
     top = smooth_fn([(0, -.150, .392, 3.845), (.25, -.02, .408, 3.862), (.50, .12, .400, 3.885), (.70, .250, .330, 3.945),
-                     (.85, .325, .060, 4.005), (1, .300, -.300, 3.850)])
+                     (.85, .318, .285, 3.938), (1, .376, .216, 3.908)])
     gath = smooth_fn([(0, -.165, .455, 3.50), (.25, -.06, .480, 3.50), (.50, .06, .480, 3.50), (.70, .140, .470, 3.51),
                       (.85, .190, .455, 3.53), (1, .225, .440, 3.55)])
     loose = smooth_fn([(0, -.250, .560, 3.02), (.25, -.10, .610, 3.00), (.50, .06, .620, 3.00), (.70, .190, .600, 3.01),
@@ -680,6 +1018,14 @@ def cape(b):
         out = V((-t.y, t.x, 0)).normalized()
         return p + out * (ridge - .6) * amp + V((0, 0, -.03 * ridge * v))
     cape_mesh(b, SP, P, nu=linspace(0, 1, 50), nv=[0, .045, .09, .14, .20, .28, .38, .50, .64, .78, .9, 1], t=.010, hem_w=.040, flip=True)
+    # end of the cloth over the left shoulder to the clasp: a folded band outside the shell, clear of the chest door
+    mid_ = smooth_fn([(0, .352, .262, 3.925), (.35, .378, .110, 3.945), (.7, .396, -.070, 3.912), (1, .406, -.206, 3.842)])
+
+    def S(u, v):
+        p = V(mid_(v))
+        w = lerp(.052, .030, v)
+        return p + V((lerp(-w, w, u), 0, lerp(.022, -.020, u) + .008 * math.sin(u * 9.4) * (1 - .5 * v)))
+    b.plate(S, us=7, vs=8, t=.008, trim=.010, rise=.002, mat="cloth_red", tmat=G, back_mat="cloth_red", sides="LR", bevel=0, smooth=80, flip=True)
 
 
 # ------------------------------------------------------------------ sword and scabbard

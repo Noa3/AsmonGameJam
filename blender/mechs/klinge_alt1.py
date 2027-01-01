@@ -297,16 +297,7 @@ def prow_surf():
 
 def helm(b):
     H, W = K.head_surf(), prow_surf()
-    with b.bone("neck"):
-        connector(b, SP, "neck", "part")
-        b.lathe([(.143, 3.935), (.118, 3.965), (.112, 4.12)], segs=20, mat=DK, caps=(False, False))
-        for i in range(4):
-            z = 3.975 + i * .033
-            with b.at(T(0, .018, 0)):
-                b.lathe([(.116, z), (.134, z + .007), (.134, z + .017), (.116, z + .024)], segs=20, mat="rubber", caps=(False, False))
-        for s in (-1, 1):
-            b.hose([(s * .125, -.03, 3.95), (s * .145, -.055, 4.02), (s * .115, -.10, 4.10)], .016, segs=6, mat=BR, n=4)
-            b.piston((s * .09, .135, 3.94), (s * .10, .12, 4.13), r=.017, segs=8)
+    K.neck_part(b)
     with b.bone("head"):
         with b.hidden():
             b.loft([[H(a, s, -.030) for a in range(0, 360, 20)] for s in (4.05, 4.12, 4.22, 4.32, 4.42, 4.50)], mat=DK)
@@ -440,12 +431,13 @@ def torso(b):
         waist(b)
     with b.bone("pelvis"):
         hips(b)
+    K.hang_skirts(b)
 
 
 def chest_frame(b):
     """Machine below the plates: as in the standard set, with mail instead of bare steel at the armpits."""
     C = K.chest_surf()
-    connector(b, SP, "neck", "torso")
+    K.throat(b)
     with b.hidden():
         b.loft([[C(a, s, -.045) if not (-40 < ((a + 180) % 360 - 180) < 40 and s > 3.3) else C(a, s, -.15) for a in range(0, 360, 15)]
                 for s in (3.26, 3.36, 3.48, 3.62, 3.76, 3.86, 3.91)], mat=DK)
@@ -542,7 +534,7 @@ def breast(b):
     for p, n in (((-.150, -.262, 3.832), (-.1, -1, .35)), ((.140, -.264, 3.832), (.1, -1, .35))):
         laces(b, aim(p, V(p) + V(n), up=(0, 0, 1)), 1.15)
     # cape clasp on the left collarbone
-    with b.at(aim((.300, -.285, 3.805), (.330, -.45, 3.90))):
+    with b.at(aim((.404, -.212, 3.826), (.470, -.36, 3.92))):
         b.lathe([(.070, -.03), (.078, 0), (.078, .012), (.066, .022), (.058, .012), (.030, .012), (.022, .030), (0, .034)], segs=20, mat=G)
         for o in E.star4(.085):
             with b.at(T(0, 0, .012)):

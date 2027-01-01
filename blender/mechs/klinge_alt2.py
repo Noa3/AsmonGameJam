@@ -351,16 +351,7 @@ def prow_surf():
 
 
 def neck(b):
-    with b.bone("neck"):
-        connector(b, SP, "neck", "part")
-        b.lathe([(.143, 3.935), (.118, 3.965), (.112, 4.12)], segs=20, mat=DK, caps=(False, False))
-        for i in range(4):
-            z = 3.975 + i * .033
-            with b.at(T(0, .018, 0)):
-                b.lathe([(.116, z), (.134, z + .007), (.134, z + .017), (.116, z + .024)], segs=20, mat="rubber", caps=(False, False))
-        for s in (-1, 1):
-            b.hose([(s * .125, -.03, 3.95), (s * .145, -.055, 4.02), (s * .115, -.10, 4.10)], .016, segs=6, mat=BR, n=4)
-            b.piston((s * .09, .135, 3.94), (s * .10, .12, 4.13), r=.017, segs=8)
+    K.neck_part(b)
 
 
 def helm(b):
@@ -515,6 +506,7 @@ def torso(b):
         waist(b)
     with b.bone("pelvis"):
         hips(b)
+    K.hang_skirts(b)
 
 
 def boiler_front(b):
@@ -598,7 +590,7 @@ def collar(b):
     # right: strap over the shoulder; left: clasp of the cape, made of a coupling nut
     strap(b, [(-.318, .165, 3.888), (-.326, .075, 3.916), (-.328, -.015, 3.922), (-.316, -.100, 3.907), (-.302, -.172, 3.882), (-.292, -.236, 3.842), (-.290, -.290, 3.785)],
           lambda p: (0, p.y * 1.3, .30), .024, buckle_at=4, studs=(1, 6))
-    with b.at(aim((.300, -.285, 3.805), (.330, -.45, 3.90))):
+    with b.at(aim((.404, -.212, 3.826), (.470, -.36, 3.92))):
         b.lathe([(.070, -.03), (.078, 0), (.078, .012), (.066, .022), (.056, .014)], segs=20, mat=G, caps=(False, True))
         b.lathe([(.050, .010), (.050, .036), (.042, .042), (.024, .042), (.024, .020)], segs=6, mat=GN, caps=(False, True), smooth=10)
         bolt(b, T(0, 0, .022), .018, BR, .7, 4)

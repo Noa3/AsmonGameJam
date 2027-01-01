@@ -39,6 +39,11 @@ class Spec:
     weapon: tuple         # grip centre relative to the wrist in the hanging pose
     arm_angle: float = 35.0
     rings: dict = field(default_factory=dict)   # connector -> (radius x, radius y, count)
+    neck_ring_z: float = None                   # height of the neck connector; None: at the neck bone
+    hip_socket: tuple = (-.50, -.10, 2.78)      # Klinge: where the scabbard hangs
+    extra: dict = field(default_factory=dict)   # suit bones on the trunk: name -> (head, tail, parent)
+    parents: dict = field(default_factory=dict)  # other parent for a shared bone: name -> bone of `extra`
+    rams: dict = field(default_factory=dict)    # left rams, limb hanging: name -> (limb, barrel eye, rod eye, barrel bone, rod bone)
 
     # limbs are authored in the hanging/vertical pose and moved with these matrices
     def arm_matrix(self):
@@ -56,17 +61,29 @@ class Spec:
 
 
 KLINGE = Spec(
-    "klinge", 5.0, hip=(.27, 0, 2.66), knee_z=1.62, ankle_z=.40, toe_y=-.30, stance=.36,
+    "klinge", 5.0, hip=(.31, 0, 2.66), knee_z=1.62, ankle_z=.40, toe_y=-.30, stance=.36,
     pelvis_z=2.74, waist_z=2.98, chest_z=3.28, neck_z=3.93, head_z=4.08, crown_z=4.54,
     shoulder=(.58, .02, 3.72), clav_x=.20, elbow_z=3.06, wrist_z=2.50, hand_z=2.10,
     core=(0, -.37, 3.62), hatch=(0, -.26, 3.86),
     cape=[(0, .30, 3.84), (0, .42, 3.30), (0, .50, 2.70), (0, .56, 2.10), (0, .62, 1.50),
           (0, .68, .92)],
     thrusters={"thruster_back_L": ((.345, .46, 3.40), (.34, .62, -1)),
-               "thruster_hip_L": ((.40, .20, 2.78), (.35, .45, -1))},
+               "thruster_hip_L": ((.42, .20, 2.78), (.35, .45, -1))},
     weapon=(0, 0, -.25),
-    rings={"neck": (.15, .15, 24), "arm": (.135, .135, 24), "hip": (.16, .16, 24),
-           "mount": (.10, .10, 16)})
+    rings={"neck": (.230, .230, 24), "arm": (.135, .135, 24), "hip": (.125, .125, 24),
+           "mount": (.10, .10, 16)},
+    # worn as a suit: her soles at 2.69 between the hip bearings, her eyes at 4.255 behind the slit of the visor
+    neck_ring_z=4.150, hip_socket=(-.535, -.10, 2.78),
+    extra={"visor": ((0, .035, 4.265), (0, -.065, 4.265), "head"),
+           "chest_door_L": ((.372, -.268, 3.40), (.372, -.268, 3.50), "spine_upper"),
+           "chest_door_R": ((-.372, -.268, 3.40), (-.372, -.268, 3.50), "spine_upper"),
+           "belly_door": ((-.214, -.128, 3.02), (-.214, -.128, 3.12), "spine_lower"),
+           "harness": ((0, .165, 4.03), (0, .065, 4.03), "spine_upper"),
+           "skirt_front": ((0, -.285, 2.815), (0, -.285, 2.715), "pelvis"),
+           "skirt_back": ((0, .250, 2.885), (0, .250, 2.785), "pelvis")},
+    parents={"hatch": "chest_door_L", "trophy_mount_torso": "belly_door"},
+    rams={"elbow": ("arm", (.58, -.095, 3.435), (.58, -.100, 2.925), "upper_arm.L", "forearm.L"),
+          "knee": ("leg", (.31, .118, 2.010), (.31, .128, 1.455), "thigh.L", "shin.L")})
 
 FALKE = Spec(
     "falke", 7.0, hip=(.29, 0, 4.04), knee_z=2.52, ankle_z=.62, toe_y=-.28, stance=.46,
@@ -114,8 +131,10 @@ def bone_table(sp, mounts=None):
     b["spine_upper"] = (V((0, 0, sp.chest_z)), V((0, 0, sp.neck_z)), "spine_lower", fwd)
     b["neck"] = (V((0, 0, sp.neck_z)), V((0, 0, sp.head_z)), "spine_upper", fwd)
     b["head"] = (V((0, 0, sp.head_z)), V((0, 0, sp.crown_z)), "neck", fwd)
+    for n, (h, t, p) in sp.extra.items():
+        b[n] = (V(h), V(t), p, fwd if abs(V(t).z - V(h).z) > .01 else up)
     h = V(sp.hatch)
-    b["hatch"] = (h, h + V((0, -.25 * k, 0)), "spine_upper", up)
+    b["hatch"] = (h, h + V((0, -.25 * k, 0)), sp.parents.get("hatch", "spine_upper"), up)
     c = V(sp.core)
     b["socket_core"] = (c, c + V((0, -.15 * k, 0)), "hatch", up)
     cp = [V(p) for p in sp.cape]
@@ -142,6 +161,11 @@ def bone_table(sp, mounts=None):
         parent = {"thruster_back_L": "spine_upper", "thruster_hip_L": "pelvis",
                   "thruster_shoulder_L": "spine_upper", "thruster_chest_L": "spine_upper"}[n]
         left[n] = (p, p + d * .25 * k, parent, fwd)
+    for n, (limb, p, q, pb, qb) in sp.rams.items():      # two bones per ram: barrel and rod look at each other
+        M = A if limb == "arm" else L
+        p, q = M @ V(p), M @ V(q)
+        left[f"ram_{n}.L"] = (p, p.lerp(q, .3), pb, V((1, 0, 0)))
+        left[f"rod_{n}.L"] = (q, q.lerp(p, .3), qb, V((1, 0, 0)))
 
     def mir(v):
         return V((-v.x, v.y, v.z))
@@ -161,7 +185,7 @@ def bone_table(sp, mounts=None):
     a, t = A @ g, A @ (g + V((0, -.25 * k, 0)))
     b["socket_weapon_R"] = (mir(a), mir(t), "hand.R", up)
     if sp.name == "klinge":
-        q = V((-.50, -.10, 2.78))
+        q = V(sp.hip_socket)
         b["socket_hip_R"] = (q, q + V((-.16, .50, -1)).normalized() * .25, "pelvis", fwd)
     if sp.name == "falke":
         q = V((x + .05, y - .13, (sp.elbow_z + sp.wrist_z) / 2 + .04))
@@ -175,7 +199,7 @@ def bone_table(sp, mounts=None):
         b["socket_shield_L"] = (q, q + n * .45, "forearm.L", M @ up)
     for slot, (point, normal, up) in (mounts or {}).items():
         p = V(point)
-        b[f"trophy_mount_{slot}"] = (p, p + V(up).normalized() * .10 * k, TROPHY_PARENT[slot],
+        b[f"trophy_mount_{slot}"] = (p, p + V(up).normalized() * .10 * k, sp.parents.get(f"trophy_mount_{slot}", TROPHY_PARENT[slot]),
                                      V(normal).normalized())
     return b
 
@@ -205,7 +229,7 @@ def ring_frames(sp):
     x, y, z = sp.shoulder
     rn = sp.rings
     return {
-        "neck": T(0, .02 * sp.height / 5, sp.neck_z),
+        "neck": T(0, .02 * sp.height / 5, sp.neck_ring_z or sp.neck_z),
         "arm": T(x - rn["arm"][0] * .62, y, z) @ R("Y", 90),
         "hip": T(hx, hy, hz + rn["hip"][0] * .55) @ R("X", 180),
         "mount": T(x - rn["arm"][0] * .9, y, z + rn["arm"][0] * 1.02),

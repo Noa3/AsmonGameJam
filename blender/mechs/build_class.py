@@ -129,6 +129,10 @@ def main():
         ob.modifiers.new("rig", "ARMATURE").object = rig
         ob.parent = rig
         SH.bake_ao(ob, dist=.45 * k, lift=.004 * k)
+        if name.endswith("_inner"):    # inside of a suit: the shell around it is not in the bake, so take the light down
+            ca = ob.data.color_attributes["surf"]
+            for c in ca.data:
+                c.color = (c.color[0] * .72, *c.color[1:])
         SH.single_material(ob)
         SH.export_glb(f"{base}/{path}.glb", [ob], rig)
         reports.append(SH.report(f"{base}/{path}.glb"))
