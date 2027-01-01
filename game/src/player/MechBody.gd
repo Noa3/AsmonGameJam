@@ -248,7 +248,6 @@ func _build_placeholder() -> void:
 	var nm := BoxMesh.new()
 	nm.size = Vector3(body_h * 0.12, body_h * 0.08, body_h * 0.2)
 	nose.mesh = nm
-	nmat.albedo_color = accent_color
 	nose.material_override = gmat
 	nose.position = Vector3(0, body_h * 0.82, -body_h * 0.2)
 	vis.add_child(nose)
