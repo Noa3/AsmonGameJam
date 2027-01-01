@@ -7,7 +7,7 @@ config_version=5
 
 config/name="AEGIS"
 config/description="AEGIS - The Thirteenth Strike (Game Jam)"
-run/main_scene="res://scenes/test/FlightTest.tscn"
+run/main_scene="res://scenes/intro/Title.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
 [autoload]
@@ -23,6 +23,9 @@ mm_preprocessor="*res://addons/noa_textures/engine/preprocessor.gd"
 TextureGraphs="*res://addons/noa_textures/runtime/texture_graphs.gd"
 SurfaceLibrary="*res://src/systems/SurfaceLibrary.gd"
 SaveSystem="*res://src/systems/SaveSystem.gd"
+Settings="*res://src/systems/Settings.gd"
+Objectives="*res://src/systems/Objectives.gd"
+Audio="*res://src/audio/AudioHub.gd"
 
 [display]
 

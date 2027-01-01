@@ -35,6 +35,24 @@ var _buffered: Kind = Kind.NONE
 var _buffer_timer: float = 0.0
 var _hit_this_attack: Dictionary = {}
 var external_input: bool = false   ## tests drive press() and tick() directly
+var _attack_mult: float = 1.0
+var _haste_timer: float = 0.0
+var _haste_mult: float = 1.0
+
+## Boss part "Klingentanz": faster attacks for a few seconds (shorter durations).
+func haste(seconds: float, speed: float) -> void:
+	_haste_timer = seconds
+	_haste_mult = speed
+var _riposte_mult: float = 1.0
+var _riposte_timer: float = 0.0
+
+## Klinge parry success: next light attack starts now with a damage multiplier.
+func queue_riposte(mult: float) -> void:
+	_riposte_mult = mult
+	_riposte_timer = 1.0
+	attack = Kind.NONE   # interrupts whatever was running
+	chain_timer = 0.0
+	press(Kind.LIGHT)
 
 func _ready() -> void:
 	if body == null:
@@ -47,7 +65,10 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_just_pressed(&"attack_heavy"):
 			press(Kind.HEAVY)
 		elif Input.is_action_just_pressed(&"special"):
-			press(Kind.SPECIAL)
+			if body != null and body.has_method(&"on_special"):
+				body.on_special()
+			elif body == null or not (body is Bastion):
+				press(Kind.SPECIAL)
 	tick(delta)
 
 func is_attacking() -> bool:
@@ -55,6 +76,8 @@ func is_attacking() -> bool:
 
 ## Button pressed. Starts the attack now or buffers it.
 func press(kind: Kind) -> void:
+	if body != null and body.action_locked:
+		return
 	if attack == Kind.NONE:
 		_try_start(kind)
 	else:
@@ -75,6 +98,9 @@ func _try_start(kind: Kind) -> void:
 		combo_step += 1
 	else:
 		combo_step = 1
+	_attack_mult = _riposte_mult if _riposte_timer > 0.0 else 1.0
+	_riposte_timer = 0.0
+	_riposte_mult = 1.0
 	attack = kind
 	aerial = body != null and not body.is_on_floor() and body.state != MechBody.State.GROUND and body.state != MechBody.State.LAND
 	attack_time = 0.0
@@ -82,6 +108,8 @@ func _try_start(kind: Kind) -> void:
 	attack_started.emit(kind, aerial, combo_step)
 
 func tick(delta: float) -> void:
+	_haste_timer = maxf(0.0, _haste_timer - delta)
+	_riposte_timer = maxf(0.0, _riposte_timer - delta)
 	# The buffer only runs down once the attack is (nearly) cancellable, so an early
 	# press is kept until the next attack may start; musou players mash buttons.
 	var cancel_open := attack == Kind.NONE or attack_time >= float(DATA[attack]["cancel"]) - INPUT_BUFFER
@@ -102,7 +130,7 @@ func tick(delta: float) -> void:
 		return
 	var d: Dictionary = DATA[attack]
 	var prev := attack_time
-	attack_time += delta
+	attack_time += delta * (_haste_mult if _haste_timer > 0.0 else 1.0)
 	var hit: Array = d["hit"]
 	if prev < hit[1] and attack_time >= hit[0]:
 		_sweep(d)
@@ -131,6 +159,11 @@ func _finish(chained: bool) -> void:
 func _sweep(d: Dictionary) -> void:
 	if body == null:
 		return
+	if attack == Kind.HEAVY and not aerial and body.is_inside_tree():
+		var f := -body.global_transform.basis.z
+		f.y = 0.0
+		TrailDecals.place_on_ground(body, TrailDecals.Kind.SLASH, body.global_position + f.normalized() * body.height_m * 0.45,
+				body.height_m / 5.0, body.rotation.y)
 	var fwd := -body.global_transform.basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()
@@ -139,6 +172,7 @@ func _sweep(d: Dictionary) -> void:
 	var dmg_base: float = d["dmg"] * (AERIAL_MULT[attack] if aerial else 1.0)
 	if body.parts != null:
 		dmg_base *= body.parts.attack_mult()
+	dmg_base *= _attack_mult
 	for e: Node in body.get_tree().get_nodes_in_group(&"enemy"):
 		var en := e as Node3D
 		if en == null or _hit_this_attack.has(en):
@@ -154,6 +188,10 @@ func _sweep(d: Dictionary) -> void:
 		var mult := _range_multiplier(dist)
 		var dmg := dmg_base * mult
 		var pos := en.global_position + Vector3.UP * 1.0
+		if attack == Kind.HEAVY and body.breaks_shields and "has_shield" in en:
+			en.has_shield = false
+		if attack == Kind.HEAVY and en.has_method(&"ignite") and BossAbilities.active(&"ember_edge"):
+			en.ignite(BossAbilities.EMBER_SECONDS, BossAbilities.EMBER_DPS)
 		if en.has_method(&"take_damage"):
 			en.take_damage(dmg, body.global_position, d["stagger"])
 		var hf := body.get_node_or_null("/root/HitFeedback")

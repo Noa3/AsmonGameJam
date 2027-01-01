@@ -78,6 +78,7 @@ func _physics_process(delta: float) -> void:
 		_cam.v_offset = 0.0
 
 func shake(intensity: float, duration: float) -> void:
-	_shake_intensity = intensity
+	var st := get_node_or_null("/root/Settings")
+	_shake_intensity = intensity * (st.shake_scale() if st != null else 1.0)
 	_shake_total = duration
 	_shake_time = duration

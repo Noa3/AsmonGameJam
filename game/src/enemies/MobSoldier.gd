@@ -18,7 +18,14 @@ const HEIGHT := 1.8
 @export var attack_cooldown: float = 1.2
 @export var passive: bool = false   ## FTUE: first 90 s enemies do not attack
 
+## Optional: set by the mission (Valley navmesh). Null = straight-line steering.
+var nav_agent: NavigationAgent3D
+
 var ap: int
+var _burn_carry: float = 0.0
+var burn_time: float = 0.0
+var burn_dps: float = 0.0
+var has_shield: bool = false   ## absorbs most damage until a Bastion heavy attack strips it
 var state: State = State.IDLE
 var target: Node3D
 var _state_time: float = 0.0
@@ -48,6 +55,15 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
+	if burn_time > 0.0:
+		burn_time -= delta
+		_burn_carry += burn_dps * delta
+		if _burn_carry >= 1.0:
+			var whole := floorf(_burn_carry)
+			_burn_carry -= whole
+			take_damage(whole, global_position, false)
+			if state == State.DEAD:
+				return
 	_state_time += delta
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	if target == null or not is_instance_valid(target):
@@ -70,6 +86,12 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.IDLE)
 			elif dist > 1.0:
 				var dir := to_target / dist
+				if nav_agent != null and target != null:
+					nav_agent.target_position = target.global_position
+					var nxt := nav_agent.get_next_path_position() - global_position
+					nxt.y = 0.0
+					if nxt.length() > 0.2:
+						dir = nxt.normalized()
 				velocity.x = dir.x * move_speed
 				velocity.z = dir.z * move_speed
 				rotation.y = atan2(-dir.x, -dir.z)
@@ -98,6 +120,8 @@ func _set_state(s: State) -> void:
 func take_damage(amount: float, from_position: Vector3 = Vector3.ZERO, stagger: bool = true) -> bool:
 	if state == State.DEAD:
 		return false
+	if has_shield:
+		amount *= 0.3
 	ap -= int(round(amount))
 	if ap <= 0:
 		ap = 0
@@ -119,3 +143,33 @@ func take_damage(amount: float, from_position: Vector3 = Vector3.ZERO, stagger: 
 			velocity.x = kb.x
 			velocity.z = kb.z
 	return false
+
+## Falke hook: drag this mob toward a point.
+func pull_toward(point: Vector3, speed: float = 18.0) -> void:
+	if state == State.DEAD:
+		return
+	var dir := point - global_position
+	dir.y = 0.0
+	if dir.length() > 0.01:
+		dir = dir.normalized() * speed
+		velocity.x = dir.x
+		velocity.z = dir.z
+	_set_state(State.STAGGER)
+
+## Boss part "Glutklinge": set on fire for a few seconds.
+func ignite(seconds: float, dps: float) -> void:
+	burn_time = maxf(burn_time, seconds)
+	burn_dps = dps
+
+## Boss part "Hammerschlag": knocked flat, then gets up (stagger).
+func knock_down(from_position: Vector3, speed: float) -> void:
+	if state == State.DEAD:
+		return
+	var away := global_position - from_position
+	away.y = 0.0
+	if away.length() > 0.01:
+		var kb := away.normalized() * speed
+		velocity.x = kb.x
+		velocity.z = kb.z
+	velocity.y = 4.0
+	_set_state(State.STAGGER)

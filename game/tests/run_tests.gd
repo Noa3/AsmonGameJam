@@ -239,5 +239,282 @@ func _run() -> void:
 	ss.save_path = "user://save.json"
 	ss.reset()
 
+	# --- Klinge parry (Task 2.4): 0.20 s window at 30, 50 and 120 FPS
+	for fps in [30, 50, 120]:
+		var dtp: float = 1.0 / float(fps)
+		for hit_at in [0.15, 0.30]:
+			var kp := Klinge.new()
+			_world(kp)
+			await _ticks(2)
+			var kc := MechCombat.new()
+			kc.body = kp
+			kc.external_input = true
+			kp.add_child(kc)
+			var ap0 := kp.ap
+			kp.on_special()
+			var elapsed := 0.0
+			while elapsed < hit_at:
+				kp.tick_parry(dtp)
+				elapsed += dtp
+			kp.take_damage(50.0, Vector3(0, 0, -3))
+			if hit_at < 0.2:
+				_check(kp.ap == ap0 and kp.recovery_timer == 0.0, "parry success at %.2fs with %d FPS" % [hit_at, fps])
+			else:
+				_check(kp.ap < ap0 and kp.recovery_timer > 0.0 and kp.action_locked, "parry missed at %.2fs with %d FPS (recovery 0.5 s)" % [hit_at, fps])
+			kp.queue_free()
+	# parry success queues a x2 riposte
+	var kr := Klinge.new()
+	_world(kr)
+	await _ticks(2)
+	var krc := MechCombat.new()
+	krc.body = kr
+	krc.external_input = true
+	kr.add_child(krc)
+	var rip := MobSoldier.new()
+	rip.passive = true
+	root.add_child(rip)
+	rip.global_position = kr.global_position + Vector3(0, 0, -2.0)
+	rip.set_physics_process(false)
+	kr.on_special()
+	kr.take_damage(10.0, rip.global_position)
+	for i in 20:
+		krc.tick(0.02)
+	# a normal light hit does 26 (mob keeps 24 AP); the x2 riposte does 52 and kills the 50 AP mob
+	_check(rip.ap == 0, "riposte hits for double damage (AP %d)" % rip.ap)
+	# the parry started a real-time slow-down; clear it so later tests run at normal speed
+	var tsfx := root.get_node_or_null("TimeScaleFX")
+	if tsfx != null:
+		tsfx.free()
+	Engine.time_scale = 1.0
+	kr.queue_free()
+
+	# --- Falke hook (Task 2.5)
+	var fk := Falke.new()
+	_world(fk)
+	await _ticks(3)
+	var mob_near := MobSoldier.new()
+	mob_near.passive = true
+	root.add_child(mob_near)
+	mob_near.global_position = fk.global_position + Vector3(0, 0, -3.0)
+	await _ticks(2)
+	var d0 := fk.global_position.distance_to(mob_near.global_position)
+	var kind := fk.fire_hook(Vector3(0, 0.3, -1).normalized() if false else (mob_near.global_position + Vector3.UP - (fk.global_position + Vector3.UP * fk.height_m * 0.7)))
+	_check(kind == &"enemy_pull", "hook on enemy < 4 m pulls the enemy (%s)" % kind)
+	await _ticks(10)
+	_check(fk.global_position.distance_to(mob_near.global_position) < d0, "pulled enemy moved toward Falke")
+	mob_near.queue_free()
+	var mob_far := MobSoldier.new()
+	mob_far.passive = true
+	root.add_child(mob_far)
+	mob_far.global_position = fk.global_position + Vector3(0, 0, -20.0)
+	mob_far.set_physics_process(false)
+	await _ticks(2)
+	var aim := (mob_far.global_position + Vector3.UP - (fk.global_position + Vector3.UP * fk.height_m * 0.7))
+	kind = fk.fire_hook(aim)
+	_check(kind == &"enemy_zip", "hook on enemy >= 4 m zips Falke to the enemy (%s)" % kind)
+	await _ticks(60)
+	_check(fk.global_position.distance_to(mob_far.global_position) < 8.0, "Falke arrived at the far enemy")
+	mob_far.queue_free()
+	await _ticks(60)
+	kind = fk.fire_hook(Vector3(0.3, -0.5, -1.0))
+	_check(kind == &"terrain" and fk.zipping, "hook on terrain zips to the contact point")
+	await _ticks(80)
+	_check(not fk.zipping, "zip ends")
+	_check(fk.fire_hook(Vector3.UP) == &"miss", "hook into the sky misses")
+	fk.queue_free()
+
+	# --- Bastion shield + heavy (Task 2.6)
+	var bt := Bastion.new()
+	_world(bt)
+	await _ticks(2)
+	var bc := MechCombat.new()
+	bc.body = bt
+	bc.external_input = true
+	bt.add_child(bc)
+	var ap_b := bt.ap
+	bt.take_damage(100.0)
+	var unshielded := ap_b - bt.ap
+	bt.ap = ap_b
+	bt.set_shield(true)
+	bt.take_damage(100.0)
+	var shielded := ap_b - bt.ap
+	_check(absf(shielded - unshielded * 0.3) < 0.01, "shield takes -70%% damage (%.0f vs %.0f)" % [shielded, unshielded])
+	_check(bt.speed_scale == 0.5 and not bt.can_glide, "shield: -50%% speed, no glide")
+	bt.set_shield(false)
+	_check(bt.speed_scale == 1.0 and bt.can_glide, "shield down restores speed and glide")
+	var sm := MobSoldier.new()
+	sm.passive = true
+	sm.has_shield = true
+	root.add_child(sm)
+	sm.global_position = bt.global_position + Vector3(0, 0, -3.0)
+	sm.set_physics_process(false)
+	bc.press(MechCombat.Kind.HEAVY)
+	for i in 30:
+		bc.tick(0.02)
+	_check(not sm.has_shield, "heavy attack removes the enemy shield flag")
+	bt.queue_free()
+
+	# --- trail decals: fixed pool, oldest reused (performance with hundreds of hits)
+	var td := TrailDecals.instance(self)
+	await _ticks(2)
+	td.clock_override = 100.0
+	for i in 500:
+		TrailDecals.place(self, TrailDecals.Kind.FOOTPRINT, Vector3(i * 0.1, 0, 0))
+	_check(td.pool_size() == TrailDecals.MAX_DECALS and td.active_count() == TrailDecals.MAX_DECALS, "500 marks fit the fixed pool of %d" % TrailDecals.MAX_DECALS)
+	td.clock_override = 100.0 + TrailDecals.LIFETIME + 1.0
+	td._process(0.0)
+	_check(td.active_count() == 0, "marks fade out after their lifetime")
+	var tk := Klinge.new()
+	_world(tk)
+	tk.global_position = Vector3(600, 0.1, 600)   # away from mobs left by earlier tests
+	await _ticks(3)
+	var before := td.placed_total
+	td.clock_override = -1.0
+	tk.external_input = true
+	tk.in_move = Vector2(0, 1)
+	await _ticks(120)
+	_check(td.placed_total > before, "running leaves footprints (%d new)" % (td.placed_total - before))
+	tk.queue_free()
+
+	# --- boss-part abilities (docs/BOSS-REWARDS.md); active only while equipped
+	var sv := root.get_node("SaveSystem")
+	sv.save_path = "user://test_abilities.json"
+	sv.reset()
+	# updraft: launch is free while the part is equipped
+	var ua := Klinge.new()
+	_world(ua)
+	ua.global_position = Vector3(900, 0.1, 900)
+	await _ticks(3)
+	ua.in_thrust = true
+	await _ticks(20)
+	var spent_without := ua.max_thrust - ua.thrust
+	ua.in_thrust = false
+	ua.queue_free()
+	sv.data["rewards"]["iron_paladin"] = "boss_updraft_leg"
+	sv.data["inventory"].append("boss_updraft_leg")
+	sv.equip(&"boss_updraft_leg")
+	var ub := Klinge.new()
+	_world(ub)
+	ub.global_position = Vector3(950, 0.1, 950)
+	await _ticks(3)
+	ub.in_thrust = true
+	await _ticks(20)
+	var spent_with := ub.max_thrust - ub.thrust
+	_check(spent_without > 5.0 and spent_with < 0.5, "Aufwind: launch free when equipped (%.1f vs %.1f)" % [spent_without, spent_with])
+	ub.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.L_LEG)
+	# last spark: survive one deadly hit per mission
+	sv.data["inventory"].append("boss_spark_shoulder")
+	sv.equip(&"boss_spark_shoulder")
+	var ls := Klinge.new()
+	_world(ls)
+	await _ticks(2)
+	ls.take_damage(5000.0)
+	_check(ls.ap == 1.0 and ls.last_spark_spent, "Letzter Funke: survives a deadly hit with 1 AP")
+	ls.take_damage(5000.0)
+	_check(ls.ap == 0.0, "Letzter Funke works only once")
+	ls.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.L_SHOULDER)
+	var ln := Klinge.new()
+	_world(ln)
+	await _ticks(2)
+	ln.take_damage(5000.0)
+	_check(ln.ap == 0.0, "no Letzter Funke when not equipped")
+	ln.queue_free()
+	# ember edge: heavy attacks ignite
+	sv.data["inventory"].append("boss_ember_arm")
+	sv.equip(&"boss_ember_arm")
+	var eb := Klinge.new()
+	_world(eb)
+	eb.global_position = Vector3(-900, 0.1, -900)
+	var ec := MechCombat.new()
+	ec.body = eb
+	ec.external_input = true
+	eb.add_child(ec)
+	var em := MobSoldier.new()
+	em.passive = true
+	root.add_child(em)
+	em.global_position = eb.global_position + Vector3(0, 0, -2.0)
+	await _ticks(2)
+	em.max_ap = 500
+	em.ap = 500
+	ec.press(MechCombat.Kind.HEAVY)
+	for i in 30:
+		ec.tick(0.02)
+	var ap_after_hit := em.ap
+	for i in 150:
+		em._physics_process(0.02)
+	_check(em.burn_time > 0.0 or em.ap < ap_after_hit, "Glutklinge: heavy hit ignites (AP %d -> %d)" % [ap_after_hit, em.ap])
+	eb.queue_free()
+	em.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.R_ARM)
+	# landing slam knocks enemies down
+	sv.data["inventory"].append("boss_stomper_leg")
+	sv.equip(&"boss_stomper_leg")
+	var sl := Bastion.new()
+	_world(sl)
+	sl.global_position = Vector3(-800, 0.1, 800)
+	var sm2 := MobSoldier.new()
+	sm2.passive = true
+	root.add_child(sm2)
+	sm2.global_position = sl.global_position + Vector3(4, 0, 0)
+	sm2.set_physics_process(false)
+	sl._landing_slam(12.0)
+	_check(sm2.state == MobSoldier.State.STAGGER and sm2.velocity.x > 1.0, "Hammerschlag: landing knocks nearby enemies away")
+	var far := MobSoldier.new()
+	root.add_child(far)
+	far.global_position = sl.global_position + Vector3(60, 0, 0)
+	far.set_physics_process(false)
+	sl._landing_slam(12.0)
+	_check(far.state != MobSoldier.State.STAGGER, "Hammerschlag: far enemies unaffected")
+	sl.queue_free()
+	sm2.queue_free()
+	far.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.R_LEG)
+	# boiler pressure: glide nets THRUST instead of costing it
+	sv.data["inventory"].append("boss_boiler_torso")
+	sv.equip(&"boss_boiler_torso")
+	var bp := Klinge.new()
+	_world(bp)
+	bp.global_position = Vector3(800, 0.1, -800)
+	await _ticks(3)
+	bp.thrust = 50.0
+	bp._set_state(MechBody.State.GLIDE)
+	bp.in_thrust = true
+	var t0 := bp.thrust
+	bp._update_thrust(1.0)
+	_check(bp.thrust > t0, "Kesseldruck: THRUST grows while gliding (%.1f -> %.1f)" % [t0, bp.thrust])
+	bp.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.TORSO)
+	# blade dance: parry speeds up the combo
+	sv.data["inventory"].append("boss_dance_arm")
+	sv.equip(&"boss_dance_arm")
+	var bd := Klinge.new()
+	_world(bd)
+	bd.global_position = Vector3(0, 0.1, 1200)
+	await _ticks(2)
+	var bdc := MechCombat.new()
+	bdc.body = bd
+	bdc.external_input = true
+	bd.add_child(bdc)
+	bd.on_special()
+	bd.take_damage(10.0, Vector3.ZERO)
+	var t_fast := 0.0
+	bdc.tick(0.02)
+	while bdc.is_attacking() and t_fast < 2.0:
+		bdc.tick(0.02)
+		t_fast += 0.02
+	_check(bdc._haste_timer > 0.0 and t_fast < 0.25, "Klingentanz: parry hastens attacks (riposte took %.2f s)" % t_fast)
+	bd.queue_free()
+	sv.unequip_slot(MechPartData.SlotType.L_ARM)
+	var tsfx2 := root.get_node_or_null("TimeScaleFX")
+	if tsfx2 != null:
+		tsfx2.free()
+	Engine.time_scale = 1.0
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_abilities.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_abilities.json.bak"))
+	sv.save_path = "user://save.json"
+	sv.reset()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)
