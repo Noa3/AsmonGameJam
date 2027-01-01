@@ -394,8 +394,44 @@ def env_rubble(g):
     g.done("albedo", "rough", "height", .70, (.04, .35, .40))
 
 
+def env_marble(g):
+    """Polished ivory marble, faintly cloudy, with fine grey veins and a few warm ones (2.5 m tile)."""
+    g.fbm("cloud", 3, it=8, p=.56)
+    g.fbm("patch", 1.6, 2, it=6, p=.60)
+    g.fbm("bend", 5, it=4, p=.55)
+    g.fbm("fine", 90, it=4, p=.66)
+    # thin winding veins: the iso-line at .5 of a warped cloud
+    g.fbm("v0a", 2.1, 3.0, it=6, p=.62)
+    g.warp("v0", "v0a", "bend", .22)
+    g.ramp("vein_a", "v0", [(.484, 0), (.497, 1), (.509, 0)], 2)
+    g.fbm("v1a", 4.6, 5.4, it=6, p=.60)
+    g.warp("v1", "v1a", "bend", .12)
+    g.ramp("vein_b", "v1", [(.492, 0), (.502, 1), (.512, 0)], 2)
+    g.fbm("v2a", 2.7, 1.9, it=5, p=.60)
+    g.warp("v2", "v2a", "bend", .16)
+    g.ramp("vein_c", "v2", [(.505, 0), (.513, 1), (.522, 0)], 2)
+    g.mix("veins_g", "vein_a", "vein_b", .55)
+    g.mix("t0", "cloud", "patch", .40)
+    g.ramp("tone", "t0", [(.30, .42), (.48, .56), (.70, .68)], 2)
+    g.shades("col0", "tone", ["#b4ab9b", "#bdb4a4", "#c6bdae", "#cdc5b6", "#d6cec0"], .0, 1.0)
+    g.add("vein_gc", "uniform", color=dict(type="Color", r=.27, g=.27, b=.28, a=1))
+    g.mix("col1", "col0", "vein_gc", .72, NORMAL, "veins_g")
+    g.add("vein_wc", "uniform", color=dict(type="Color", r=.50, g=.39, b=.27, a=1))
+    g.mix("albedo", "col1", "vein_wc", .55, NORMAL, "vein_c")
+    # nearly flat: the polish is only broken by the veins and a faint ripple of the stone
+    g.ramp("h0", "cloud", [(0, .485), (1, .515)])
+    g.ramp("h1", "veins_g", [(0, 1.0), (1, .985)])
+    g.mix("h2", "h0", "h1", 1, MULT)
+    g.mix("height", "h2", "fine", .10)
+    # polished, with dull worn patches and tiny scuffs; roughness stays low
+    g.fbm("wear", 3.5, 4.5, it=6, p=.62)
+    g.mix("ro_n", "wear", "patch", .45)
+    g.grey("rough", "ro_n", .30, .74, .16, .44)
+    g.done("albedo", "rough", "height", .26, (.12, .45, .50))
+
+
 RECIPES = {f.__name__: f for f in (env_cliff, env_limestone, env_ashlar, env_rooftile, env_plaster, env_planks,
-                                   env_bark, env_moss, env_soil, env_rubble)}
+                                   env_bark, env_moss, env_soil, env_rubble, env_marble)}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or RECIPES:

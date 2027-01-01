@@ -32,6 +32,11 @@ uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 uniform float water_line = -1000.0;
 /// Dark run-off marks on steep faces.
 uniform float streak_strength : hint_range(0.0, 1.0) = 0.65;
+/// Mission 2 gorge: rust run-off on steep faces and pale slag dust on ledges. 0 = off.
+uniform float rust_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 rust_color : source_color = vec3(0.40, 0.19, 0.085);
+uniform float slag_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 slag_color : source_color = vec3(0.115, 0.108, 0.102);
 uniform vec3 global_tint : source_color = vec3(1.0);
 
 varying flat int surf;
@@ -171,6 +176,10 @@ void fragment() {
 		float streak = smoothstep(0.47, 0.66, run + (mid - 0.5) * 0.14) * steep * streak_strength * (1.0 - phys.y);
 		col = mix(col, col * vec3(0.66, 0.67, 0.67), streak);
 		rough = mix(rough, rough * 0.90, streak);
+		// rust bleeding down blasted faces (Mission 2)
+		float rust = smoothstep(0.50, 0.70, run * 0.85 + 0.15 * mid) * steep * rust_amount;
+		col = mix(col, rust_color * mix(0.55, 1.6, h) * mix(0.8, 1.2, mid), rust * 0.80);
+		rough = mix(rough, 0.88, rust * 0.6);
 	}
 	col *= 1.0 - 0.22 * cavity * mid;
 
@@ -185,6 +194,15 @@ void fragment() {
 	col = mix(col, dirt_color * mix(0.65, 1.25, h) * mix(0.8, 1.15, mid), clamp(dirt, 0.0, 0.92));
 	rough = mix(rough, 0.95, dirt);
 	float metal = phys.y * (1.0 - dirt);
+
+	// slag dust from the smelters: pale ash lying on flat ledges, in cavities and at the foot
+	if (slag_amount > 0.0) {
+		float ledge = clamp(flat_top * 0.90 + cavity * 0.50 + foot * 0.45 + (big - 0.5) * 0.35, 0.0, 1.0);
+		float slag = smoothstep(0.32, 0.86, ledge + (h - 0.5) * 0.25) * slag_amount;
+		col = mix(col, slag_color * mix(0.55, 1.75, h) * mix(0.8, 1.2, mid), slag * 0.88);
+		rough = mix(rough, 0.96, slag);
+		metal *= 1.0 - slag;
+	}
 
 	// moss and grass settle where water and earth stay
 	float up = smoothstep(0.18, 0.92, wn.y * 0.65 + wn0.y * 0.35);

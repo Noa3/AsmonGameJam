@@ -1,42 +1,43 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scenes/test/FoundryReview.gd" id="script"]
-[ext_resource type="PackedScene" path="res://assets/models/env/cliff_a.glb" id="m0"]
-[ext_resource type="PackedScene" path="res://assets/models/env/cliff_b.glb" id="m1"]
-[ext_resource type="PackedScene" path="res://assets/models/env/cliff_c.glb" id="m2"]
-[ext_resource type="PackedScene" path="res://assets/models/env/cliff_e.glb" id="m3"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/bunker_14.glb" id="m4"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/crane.glb" id="m5"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_floor.glb" id="m6"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_base.glb" id="m7"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_corner.glb" id="m8"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_narrow.glb" id="m9"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_portal.glb" id="m10"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_window.glb" id="m11"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/furnace.glb" id="m12"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/locomotive.glb" id="m13"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/pipe_bridge_16.glb" id="m14"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_buffer.glb" id="m15"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_curve.glb" id="m16"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_straight.glb" id="m17"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_switch_stand.glb" id="m18"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_abutment.glb" id="m19"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_end.glb" id="m20"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_pier.glb" id="m21"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_span.glb" id="m22"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/shed_brick_12.glb" id="m23"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/shed_coal_16.glb" id="m24"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/smelter_furnaces.glb" id="m25"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/smelter_roof.glb" id="m26"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_26.glb" id="m27"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_40.glb" id="m28"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_iron_18.glb" id="m29"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_twin_12.glb" id="m30"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/stove_20.glb" id="m31"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/tender.glb" id="m32"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/wagon_flat.glb" id="m33"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/wagon_ore.glb" id="m34"]
-[ext_resource type="PackedScene" path="res://assets/models/mission2/water_tower_12.glb" id="m35"]
+[ext_resource type="PackedScene" path="res://assets/models/env/gorge_cliff_a.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://assets/models/env/gorge_cliff_b.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://assets/models/env/gorge_cliff_c.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://assets/models/env/gorge_cliff_d.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://assets/models/env/gorge_floor.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/bunker_14.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/crane.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_floor.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_base.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_corner.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_narrow.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_portal.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/foundry_wall_window.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/furnace.glb" id="m13"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/locomotive.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/pipe_bridge_16.glb" id="m15"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_buffer.glb" id="m16"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_curve.glb" id="m17"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_straight.glb" id="m18"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/rail_switch_stand.glb" id="m19"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_abutment.glb" id="m20"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_end.glb" id="m21"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_pier.glb" id="m22"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/railbridge_span.glb" id="m23"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/shed_brick_12.glb" id="m24"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/shed_coal_16.glb" id="m25"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/smelter_furnaces.glb" id="m26"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/smelter_roof.glb" id="m27"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_26.glb" id="m28"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_40.glb" id="m29"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_iron_18.glb" id="m30"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/stack_twin_12.glb" id="m31"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/stove_20.glb" id="m32"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/tender.glb" id="m33"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/wagon_flat.glb" id="m34"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/wagon_ore.glb" id="m35"]
+[ext_resource type="PackedScene" path="res://assets/models/mission2/water_tower_12.glb" id="m36"]
 
 [node name="WorksExample" type="Node3D"]
 script = ExtResource("script")
@@ -54,236 +55,251 @@ outdoor = true
 
 [node name="Gorge" type="Node3D" parent="Hall"]
 
-[node name="railbridge_end_01" parent="Hall/Bridge" instance=ExtResource("m20")]
+[node name="railbridge_end_01" parent="Hall/Bridge" instance=ExtResource("m21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 25)
 
-[node name="railbridge_end_02" parent="Hall/Bridge" instance=ExtResource("m20")]
+[node name="railbridge_end_02" parent="Hall/Bridge" instance=ExtResource("m21")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -25)
 
-[node name="railbridge_span_01" parent="Hall/Bridge" instance=ExtResource("m22")]
+[node name="railbridge_span_01" parent="Hall/Bridge" instance=ExtResource("m23")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15)
 
-[node name="railbridge_span_02" parent="Hall/Bridge" instance=ExtResource("m22")]
+[node name="railbridge_span_02" parent="Hall/Bridge" instance=ExtResource("m23")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
 
-[node name="railbridge_span_03" parent="Hall/Bridge" instance=ExtResource("m22")]
+[node name="railbridge_span_03" parent="Hall/Bridge" instance=ExtResource("m23")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
 
-[node name="railbridge_span_04" parent="Hall/Bridge" instance=ExtResource("m22")]
+[node name="railbridge_span_04" parent="Hall/Bridge" instance=ExtResource("m23")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
 
-[node name="railbridge_pier_01" parent="Hall/Bridge" instance=ExtResource("m21")]
+[node name="railbridge_pier_01" parent="Hall/Bridge" instance=ExtResource("m22")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
 
-[node name="railbridge_abutment_01" parent="Hall/Bridge" instance=ExtResource("m19")]
+[node name="railbridge_abutment_01" parent="Hall/Bridge" instance=ExtResource("m20")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 29.6)
 
-[node name="rail_straight_01" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_01" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 34)
 
-[node name="rail_straight_02" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_02" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 42)
 
-[node name="rail_straight_03" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_03" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 50)
 
-[node name="rail_straight_04" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_04" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 58)
 
-[node name="rail_straight_05" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_05" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 66)
 
-[node name="railbridge_pier_02" parent="Hall/Bridge" instance=ExtResource("m21")]
+[node name="railbridge_pier_02" parent="Hall/Bridge" instance=ExtResource("m22")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
 
-[node name="railbridge_abutment_02" parent="Hall/Bridge" instance=ExtResource("m19")]
+[node name="railbridge_abutment_02" parent="Hall/Bridge" instance=ExtResource("m20")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -29.6)
 
-[node name="rail_straight_06" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_06" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -34)
 
-[node name="rail_straight_07" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_07" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42)
 
-[node name="rail_straight_08" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_08" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -50)
 
-[node name="rail_straight_09" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_09" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -58)
 
-[node name="rail_straight_10" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_10" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -66)
 
-[node name="rail_curve_01" parent="Hall/Track" instance=ExtResource("m16")]
+[node name="rail_curve_01" parent="Hall/Track" instance=ExtResource("m17")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -70)
 
-[node name="rail_curve_02" parent="Hall/Track" instance=ExtResource("m16")]
+[node name="rail_curve_02" parent="Hall/Track" instance=ExtResource("m17")]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 3.21539, 0, -82)
 
-[node name="rail_curve_03" parent="Hall/Track" instance=ExtResource("m16")]
+[node name="rail_curve_03" parent="Hall/Track" instance=ExtResource("m17")]
 transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, 12, 0, -90.7846)
 
-[node name="rail_straight_11" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_11" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28, 0, -94)
 
-[node name="rail_straight_12" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_12" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, -94)
 
-[node name="rail_straight_13" parent="Hall/Track" instance=ExtResource("m17")]
+[node name="rail_straight_13" parent="Hall/Track" instance=ExtResource("m18")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -94)
 
-[node name="rail_buffer_01" parent="Hall/Track" instance=ExtResource("m15")]
+[node name="rail_buffer_01" parent="Hall/Track" instance=ExtResource("m16")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48, 0, -94)
 
-[node name="rail_switch_stand_01" parent="Hall/Track" instance=ExtResource("m18")]
+[node name="rail_switch_stand_01" parent="Hall/Track" instance=ExtResource("m19")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -62)
 
-[node name="locomotive_01" parent="Hall/Train" instance=ExtResource("m13")]
+[node name="locomotive_01" parent="Hall/Train" instance=ExtResource("m14")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 14)
 
-[node name="tender_01" parent="Hall/Train" instance=ExtResource("m32")]
+[node name="tender_01" parent="Hall/Train" instance=ExtResource("m33")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 6.9)
 
-[node name="wagon_flat_01" parent="Hall/Train" instance=ExtResource("m33")]
+[node name="wagon_flat_01" parent="Hall/Train" instance=ExtResource("m34")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1.8)
 
-[node name="wagon_flat_02" parent="Hall/Train" instance=ExtResource("m33")]
+[node name="wagon_flat_02" parent="Hall/Train" instance=ExtResource("m34")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -14.3)
 
-[node name="wagon_ore_01" parent="Hall/Train" instance=ExtResource("m34")]
+[node name="wagon_ore_01" parent="Hall/Train" instance=ExtResource("m35")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -23.9)
 
-[node name="wagon_ore_02" parent="Hall/Train" instance=ExtResource("m34")]
+[node name="wagon_ore_02" parent="Hall/Train" instance=ExtResource("m35")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -30.7)
 
-[node name="crane_01" parent="Hall/Works" instance=ExtResource("m5")]
+[node name="crane_01" parent="Hall/Works" instance=ExtResource("m6")]
 transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -15, 0, -46)
 
-[node name="furnace_01" parent="Hall/Works" instance=ExtResource("m12")]
+[node name="furnace_01" parent="Hall/Works" instance=ExtResource("m13")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -58)
 
-[node name="stove_20_01" parent="Hall/Works" instance=ExtResource("m31")]
+[node name="stove_20_01" parent="Hall/Works" instance=ExtResource("m32")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.5, 0, -57)
 
-[node name="wall_portal_01" parent="Hall/Works" instance=ExtResource("m10")]
+[node name="wall_portal_01" parent="Hall/Works" instance=ExtResource("m11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -68)
 
-[node name="wall_narrow_01" parent="Hall/Works" instance=ExtResource("m9")]
+[node name="wall_narrow_01" parent="Hall/Works" instance=ExtResource("m10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, -68)
 
-[node name="wall_base_01" parent="Hall/Works" instance=ExtResource("m7")]
+[node name="wall_base_01" parent="Hall/Works" instance=ExtResource("m8")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 0, -84)
 
-[node name="wall_window_01" parent="Hall/Works" instance=ExtResource("m11")]
+[node name="wall_window_01" parent="Hall/Works" instance=ExtResource("m12")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, -72)
 
-[node name="floor_01" parent="Hall/Works" instance=ExtResource("m6")]
+[node name="floor_01" parent="Hall/Works" instance=ExtResource("m7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -72)
 
-[node name="wall_window_02" parent="Hall/Works" instance=ExtResource("m11")]
+[node name="wall_window_02" parent="Hall/Works" instance=ExtResource("m12")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, -80)
 
-[node name="floor_02" parent="Hall/Works" instance=ExtResource("m6")]
+[node name="floor_02" parent="Hall/Works" instance=ExtResource("m7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -80)
 
-[node name="wall_corner_01" parent="Hall/Works" instance=ExtResource("m8")]
+[node name="wall_corner_01" parent="Hall/Works" instance=ExtResource("m9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, -68)
 
-[node name="wall_corner_02" parent="Hall/Works" instance=ExtResource("m8")]
+[node name="wall_corner_02" parent="Hall/Works" instance=ExtResource("m9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, -84)
 
-[node name="wall_narrow_02" parent="Hall/Works" instance=ExtResource("m9")]
+[node name="wall_narrow_02" parent="Hall/Works" instance=ExtResource("m10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -68)
 
-[node name="wall_base_02" parent="Hall/Works" instance=ExtResource("m7")]
+[node name="wall_base_02" parent="Hall/Works" instance=ExtResource("m8")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -26, 0, -84)
 
-[node name="wall_window_03" parent="Hall/Works" instance=ExtResource("m11")]
+[node name="wall_window_03" parent="Hall/Works" instance=ExtResource("m12")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, 0, -72)
 
-[node name="floor_03" parent="Hall/Works" instance=ExtResource("m6")]
+[node name="floor_03" parent="Hall/Works" instance=ExtResource("m7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -72)
 
-[node name="wall_window_04" parent="Hall/Works" instance=ExtResource("m11")]
+[node name="wall_window_04" parent="Hall/Works" instance=ExtResource("m12")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, 0, -80)
 
-[node name="floor_04" parent="Hall/Works" instance=ExtResource("m6")]
+[node name="floor_04" parent="Hall/Works" instance=ExtResource("m7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -80)
 
-[node name="wall_corner_03" parent="Hall/Works" instance=ExtResource("m8")]
+[node name="wall_corner_03" parent="Hall/Works" instance=ExtResource("m9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -68)
 
-[node name="wall_corner_04" parent="Hall/Works" instance=ExtResource("m8")]
+[node name="wall_corner_04" parent="Hall/Works" instance=ExtResource("m9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -84)
 
-[node name="smelter_roof_01" parent="Hall/Works" instance=ExtResource("m26")]
+[node name="smelter_roof_01" parent="Hall/Works" instance=ExtResource("m27")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 12, -76)
 
-[node name="smelter_furnaces_01" parent="Hall/Works" instance=ExtResource("m25")]
+[node name="smelter_furnaces_01" parent="Hall/Works" instance=ExtResource("m26")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -82.6)
 
-[node name="stack_40_01" parent="Hall/Works" instance=ExtResource("m28")]
+[node name="stack_40_01" parent="Hall/Works" instance=ExtResource("m29")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, -74)
 
-[node name="stack_26_01" parent="Hall/Works" instance=ExtResource("m27")]
+[node name="stack_26_01" parent="Hall/Works" instance=ExtResource("m28")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -64)
 
-[node name="stack_iron_18_01" parent="Hall/Works" instance=ExtResource("m29")]
+[node name="stack_iron_18_01" parent="Hall/Works" instance=ExtResource("m30")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, -44)
 
-[node name="stack_twin_12_01" parent="Hall/Works" instance=ExtResource("m30")]
+[node name="stack_twin_12_01" parent="Hall/Works" instance=ExtResource("m31")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -50)
 
-[node name="bunker_14_01" parent="Hall/Works" instance=ExtResource("m4")]
+[node name="bunker_14_01" parent="Hall/Works" instance=ExtResource("m5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, -84)
 
-[node name="water_tower_12_01" parent="Hall/Works" instance=ExtResource("m35")]
+[node name="water_tower_12_01" parent="Hall/Works" instance=ExtResource("m36")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -44)
 
-[node name="shed_brick_12_01" parent="Hall/Works" instance=ExtResource("m23")]
+[node name="shed_brick_12_01" parent="Hall/Works" instance=ExtResource("m24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -88)
 
-[node name="shed_coal_16_01" parent="Hall/Works" instance=ExtResource("m24")]
+[node name="shed_coal_16_01" parent="Hall/Works" instance=ExtResource("m25")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -108)
 
-[node name="pipe_bridge_16_01" parent="Hall/Works" instance=ExtResource("m14")]
+[node name="pipe_bridge_16_01" parent="Hall/Works" instance=ExtResource("m15")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, -64)
 
-[node name="pipe_bridge_16_02" parent="Hall/Works" instance=ExtResource("m14")]
+[node name="pipe_bridge_16_02" parent="Hall/Works" instance=ExtResource("m15")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, -64)
 
-[node name="cliff_a_01" parent="Hall/Gorge" instance=ExtResource("m0")]
-transform = Transform3D(1.14, 0, 0, 0, 1.14, 0, 0, 0, 1.14, 18, -17.684, -33.2)
+[node name="gorge_cliff_d_01" parent="Hall/Gorge" instance=ExtResource("m3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54, -18, -30.4)
 
-[node name="cliff_e_01" parent="Hall/Gorge" instance=ExtResource("m3")]
-transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 40, -17.72, -33.2)
+[node name="gorge_cliff_a_01" parent="Hall/Gorge" instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, -18, -30.4)
 
-[node name="cliff_c_01" parent="Hall/Gorge" instance=ExtResource("m2")]
-transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 60, -17.475, -33.2)
+[node name="gorge_cliff_b_01" parent="Hall/Gorge" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, -18, -30.4)
 
-[node name="cliff_b_01" parent="Hall/Gorge" instance=ExtResource("m1")]
-transform = Transform3D(0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, -12, -17.702, -33.2)
+[node name="gorge_cliff_c_01" parent="Hall/Gorge" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -18, -30.4)
 
-[node name="cliff_c_02" parent="Hall/Gorge" instance=ExtResource("m2")]
-transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, -33, -17.475, -33.2)
+[node name="gorge_cliff_a_02" parent="Hall/Gorge" instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -18, -30.4)
 
-[node name="cliff_a_02" parent="Hall/Gorge" instance=ExtResource("m0")]
-transform = Transform3D(1.14, 0, 0, 0, 1.14, 0, 0, 0, 1.14, -60, -17.684, -33.2)
+[node name="gorge_cliff_d_02" parent="Hall/Gorge" instance=ExtResource("m3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -18, -30.4)
 
-[node name="cliff_a_03" parent="Hall/Gorge" instance=ExtResource("m0")]
-transform = Transform3D(-1.14, 0, 0, 0, 1.14, 0, 0, 0, -1.14, -18, -17.684, 33.2)
+[node name="gorge_cliff_b_02" parent="Hall/Gorge" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, -18, -30.4)
 
-[node name="cliff_e_02" parent="Hall/Gorge" instance=ExtResource("m3")]
-transform = Transform3D(-1.35, 0, 0, 0, 1.35, 0, 0, 0, -1.35, -40, -17.72, 33.2)
+[node name="gorge_cliff_c_02" parent="Hall/Gorge" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, -18, -30.4)
 
-[node name="cliff_c_03" parent="Hall/Gorge" instance=ExtResource("m2")]
-transform = Transform3D(-1.85, 0, 0, 0, 1.85, 0, 0, 0, -1.85, -60, -17.475, 33.2)
+[node name="gorge_cliff_d_03" parent="Hall/Gorge" instance=ExtResource("m3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 54, -18, 30.4)
 
-[node name="cliff_b_02" parent="Hall/Gorge" instance=ExtResource("m1")]
-transform = Transform3D(-0.86, 0, 0, 0, 0.86, 0, 0, 0, -0.86, 12, -17.702, 33.2)
+[node name="gorge_cliff_a_03" parent="Hall/Gorge" instance=ExtResource("m0")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 39, -18, 30.4)
 
-[node name="cliff_c_04" parent="Hall/Gorge" instance=ExtResource("m2")]
-transform = Transform3D(-1.85, 0, 0, 0, 1.85, 0, 0, 0, -1.85, 33, -17.475, 33.2)
+[node name="gorge_cliff_b_03" parent="Hall/Gorge" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21, -18, 30.4)
 
-[node name="cliff_a_04" parent="Hall/Gorge" instance=ExtResource("m0")]
-transform = Transform3D(-1.14, 0, 0, 0, 1.14, 0, 0, 0, -1.14, 60, -17.684, 33.2)
+[node name="gorge_cliff_c_03" parent="Hall/Gorge" instance=ExtResource("m2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, -18, 30.4)
+
+[node name="gorge_cliff_a_04" parent="Hall/Gorge" instance=ExtResource("m0")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9, -18, 30.4)
+
+[node name="gorge_cliff_d_04" parent="Hall/Gorge" instance=ExtResource("m3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24, -18, 30.4)
+
+[node name="gorge_cliff_b_04" parent="Hall/Gorge" instance=ExtResource("m1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -39, -18, 30.4)
+
+[node name="gorge_cliff_c_04" parent="Hall/Gorge" instance=ExtResource("m2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -54, -18, 30.4)
+
+[node name="gorge_floor_01" parent="Hall/Gorge" instance=ExtResource("m4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -16.5, 0)

@@ -1,0 +1,331 @@
+[
+ {
+  "file": "game/assets/models/mission3/enemy_airship.glb",
+  "bytes": 2225876,
+  "tris": 16254,
+  "verts": 33108,
+  "surfaces": 6,
+  "images": 0,
+  "bones": [],
+  "size": [
+   23.109,
+   21.298,
+   60.206
+  ],
+  "min": [
+   -11.245,
+   -0.08,
+   -29.632
+  ],
+  "max": [
+   11.865,
+   21.218,
+   30.573
+  ],
+  "used_bones": [],
+  "budget": 18000,
+  "parts": {
+   "hull": 8940,
+   "gondola": 4220,
+   "engines": 2036,
+   "rudder": 438,
+   "propeller_1": 310,
+   "propeller_2": 310
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/enemy_airship_far.glb",
+  "bytes": 249160,
+  "tris": 1851,
+  "verts": 3574,
+  "surfaces": 6,
+  "images": 0,
+  "bones": [],
+  "size": [
+   23.109,
+   21.218,
+   60.02
+  ],
+  "min": [
+   -11.245,
+   0.0,
+   -29.62
+  ],
+  "max": [
+   11.865,
+   21.218,
+   30.4
+  ],
+  "used_bones": [],
+  "budget": 2000,
+  "parts": {
+   "hull": 1131,
+   "gondola": 322,
+   "engines": 160,
+   "rudder": 88,
+   "propeller_1": 75,
+   "propeller_2": 75
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_crane.glb",
+  "bytes": 386416,
+  "tris": 3049,
+  "verts": 5655,
+  "surfaces": 4,
+  "images": 0,
+  "bones": [],
+  "size": [
+   3.9,
+   12.27,
+   13.671
+  ],
+  "min": [
+   -1.95,
+   0.0,
+   -3.9
+  ],
+  "max": [
+   1.95,
+   12.27,
+   9.771
+  ],
+  "used_bones": [],
+  "budget": 3050,
+  "parts": {
+   "base": 243,
+   "jib": 2564,
+   "rope": 16,
+   "hook": 226
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_gangway.glb",
+  "bytes": 199456,
+  "tris": 1572,
+  "verts": 2873,
+  "surfaces": 4,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.44,
+   2.868,
+   10.737
+  ],
+  "min": [
+   -1.22,
+   0.0,
+   -0.45
+  ],
+  "max": [
+   1.22,
+   2.868,
+   10.287
+  ],
+  "used_bones": [],
+  "budget": 1600,
+  "parts": {
+   "frame": 456,
+   "bridge": 942,
+   "jack": 60,
+   "apron": 114
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_mooring_post.glb",
+  "bytes": 120368,
+  "tris": 937,
+  "verts": 1764,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.606,
+   2.18,
+   1.959
+  ],
+  "min": [
+   -0.8,
+   -0.01,
+   -0.8
+  ],
+  "max": [
+   1.806,
+   2.17,
+   1.159
+  ],
+  "used_bones": [],
+  "budget": 950,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_signal_lamp.glb",
+  "bytes": 135980,
+  "tris": 1096,
+  "verts": 1970,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.559,
+   5.92,
+   2.274
+  ],
+  "min": [
+   -1.254,
+   0.0,
+   -0.81
+  ],
+  "max": [
+   1.305,
+   5.92,
+   1.464
+  ],
+  "used_bones": [],
+  "budget": 1100,
+  "parts": {
+   "mast": 584,
+   "lamp": 512
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_cargo_net.glb",
+  "bytes": 226788,
+  "tris": 1746,
+  "verts": 3351,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.134,
+   3.137,
+   1.663
+  ],
+  "min": [
+   -1.064,
+   -3.082,
+   -0.835
+  ],
+  "max": [
+   1.07,
+   0.056,
+   0.828
+  ],
+  "used_bones": [],
+  "budget": 1750,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_chain_coil.glb",
+  "bytes": 142996,
+  "tris": 1392,
+  "verts": 2075,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.783,
+   0.646,
+   1.781
+  ],
+  "min": [
+   -0.837,
+   -0.032,
+   -0.855
+  ],
+  "max": [
+   1.946,
+   0.614,
+   0.926
+  ],
+  "used_bones": [],
+  "budget": 1400,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_ammo_rack.glb",
+  "bytes": 185312,
+  "tris": 1354,
+  "verts": 2740,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.32,
+   1.355,
+   1.155
+  ],
+  "min": [
+   -1.16,
+   0.0,
+   -0.61
+  ],
+  "max": [
+   1.16,
+   1.355,
+   0.545
+  ],
+  "used_bones": [],
+  "budget": 1350,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_aether_rack.glb",
+  "bytes": 169748,
+  "tris": 1324,
+  "verts": 2500,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   1.72,
+   1.676,
+   1.0
+  ],
+  "min": [
+   -0.86,
+   0.0,
+   -0.5
+  ],
+  "max": [
+   0.86,
+   1.676,
+   0.5
+  ],
+  "used_bones": [],
+  "budget": 1300,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_crate_stack.glb",
+  "bytes": 152288,
+  "tris": 1236,
+  "verts": 2235,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   2.708,
+   1.946,
+   1.963
+  ],
+  "min": [
+   -1.367,
+   0.0,
+   -0.98
+  ],
+  "max": [
+   1.341,
+   1.946,
+   0.983
+  ],
+  "used_bones": [],
+  "budget": 1200,
+  "flags": []
+ }
+]

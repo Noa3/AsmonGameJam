@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/models/mission2/materials/works_iron.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/world_stains = true
+shader_parameter/rust_amount = 0.34
+shader_parameter/streaks = 0.78
+shader_parameter/soot = 0.1
+shader_parameter/melt_energy = 5.0

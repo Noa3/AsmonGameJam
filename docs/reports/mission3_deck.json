@@ -1,0 +1,680 @@
+[
+ {
+  "file": "game/assets/models/mission3/deck_edge_20.glb",
+  "bytes": 105600,
+  "tris": 750,
+  "verts": 1528,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.06,
+   2.956,
+   20.18
+  ],
+  "min": [
+   -10.06,
+   -0.95,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   2.006,
+   10.18
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "parts": {
+   "stone": 160,
+   "metal": 590
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_20.glb",
+  "bytes": 35376,
+  "tris": 264,
+  "verts": 478,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.356,
+   20.0
+  ],
+  "min": [
+   -10.0,
+   -0.3,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.056,
+   10.0
+  ],
+  "used_bones": [],
+  "budget": 260,
+  "parts": {
+   "stone": 38,
+   "metal": 226
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_10.glb",
+  "bytes": 15944,
+  "tris": 128,
+  "verts": 187,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.0,
+   0.32,
+   10.0
+  ],
+  "min": [
+   -5.0,
+   -0.3,
+   -5.0
+  ],
+  "max": [
+   5.0,
+   0.02,
+   5.0
+  ],
+  "used_bones": [],
+  "budget": 200,
+  "parts": {
+   "stone": 10,
+   "metal": 118
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_edge_10.glb",
+  "bytes": 44188,
+  "tris": 302,
+  "verts": 611,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.0,
+   2.585,
+   10.06
+  ],
+  "min": [
+   -5.0,
+   -0.95,
+   -5.0
+  ],
+  "max": [
+   5.0,
+   1.635,
+   5.06
+  ],
+  "used_bones": [],
+  "budget": 460,
+  "parts": {
+   "stone": 76,
+   "metal": 226
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_edge_open_10.glb",
+  "bytes": 26604,
+  "tris": 174,
+  "verts": 349,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.0,
+   0.98,
+   10.035
+  ],
+  "min": [
+   -5.0,
+   -0.95,
+   -5.0
+  ],
+  "max": [
+   5.0,
+   0.03,
+   5.035
+  ],
+  "used_bones": [],
+  "budget": 200,
+  "parts": {
+   "stone": 14,
+   "metal": 160
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_corner_20.glb",
+  "bytes": 162644,
+  "tris": 1124,
+  "verts": 2384,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.325,
+   4.636,
+   20.325
+  ],
+  "min": [
+   -10.0,
+   -0.95,
+   -10.0
+  ],
+  "max": [
+   10.325,
+   3.686,
+   10.325
+  ],
+  "used_bones": [],
+  "budget": 1150,
+  "parts": {
+   "stone": 252,
+   "metal": 872
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_corner_10.glb",
+  "bytes": 105648,
+  "tris": 748,
+  "verts": 1529,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.325,
+   4.636,
+   10.325
+  ],
+  "min": [
+   -5.0,
+   -0.95,
+   -5.0
+  ],
+  "max": [
+   5.325,
+   3.686,
+   5.325
+  ],
+  "used_bones": [],
+  "budget": 800,
+  "parts": {
+   "stone": 200,
+   "metal": 548
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_round_edge.glb",
+  "bytes": 200200,
+  "tris": 1568,
+  "verts": 2928,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   35.419,
+   6.712,
+   20.349
+  ],
+  "min": [
+   29.631,
+   -5.077,
+   -10.174
+  ],
+  "max": [
+   65.05,
+   1.635,
+   10.174
+  ],
+  "used_bones": [],
+  "budget": 1900,
+  "parts": {
+   "stone": 372,
+   "metal": 1196
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/finale_floor.glb",
+  "bytes": 91424,
+  "tris": 892,
+  "verts": 1292,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   60.04,
+   1.865,
+   60.04
+  ],
+  "min": [
+   -30.02,
+   -1.9,
+   -30.02
+  ],
+  "max": [
+   30.02,
+   -0.035,
+   30.02
+  ],
+  "used_bones": [],
+  "budget": 1300,
+  "parts": {
+   "stone": 472,
+   "metal": 420
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/under_edge_20.glb",
+  "bytes": 112808,
+  "tris": 836,
+  "verts": 1656,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   6.342,
+   3.622
+  ],
+  "min": [
+   -10.0,
+   -7.292,
+   6.388
+  ],
+  "max": [
+   10.0,
+   -0.95,
+   10.01
+  ],
+  "used_bones": [],
+  "budget": 1000,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/under_bay_20.glb",
+  "bytes": 193632,
+  "tris": 1290,
+  "verts": 2853,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   2.611,
+   20.141
+  ],
+  "min": [
+   -10.0,
+   -2.951,
+   -10.071
+  ],
+  "max": [
+   10.0,
+   -0.34,
+   10.071
+  ],
+  "used_bones": [],
+  "budget": 1250,
+  "parts": {
+   "stone": 64,
+   "metal": 1226
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_edge_open_20.glb",
+  "bytes": 34928,
+  "tris": 216,
+  "verts": 475,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.98,
+   20.035
+  ],
+  "min": [
+   -10.0,
+   -0.95,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.03,
+   10.035
+  ],
+  "used_bones": [],
+  "budget": 250,
+  "parts": {
+   "stone": 14,
+   "metal": 202
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_round_edge_open.glb",
+  "bytes": 150712,
+  "tris": 1216,
+  "verts": 2188,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   35.409,
+   6.497,
+   20.349
+  ],
+  "min": [
+   29.631,
+   -5.077,
+   -10.174
+  ],
+  "max": [
+   65.04,
+   1.42,
+   10.174
+  ],
+  "used_bones": [],
+  "budget": 1900,
+  "parts": {
+   "stone": 228,
+   "metal": 988
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_lane_20.glb",
+  "bytes": 34268,
+  "tris": 296,
+  "verts": 457,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.335,
+   20.0
+  ],
+  "min": [
+   -10.0,
+   -0.3,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.035,
+   10.0
+  ],
+  "used_bones": [],
+  "budget": 330,
+  "parts": {
+   "stone": 82,
+   "metal": 214
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_rail_20.glb",
+  "bytes": 62752,
+  "tris": 492,
+  "verts": 884,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.35,
+   20.0
+  ],
+  "min": [
+   -10.0,
+   -0.3,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.05,
+   10.0
+  ],
+  "used_bones": [],
+  "budget": 500,
+  "parts": {
+   "stone": 50,
+   "metal": 442
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_hatch_20.glb",
+  "bytes": 102808,
+  "tris": 774,
+  "verts": 1483,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.79,
+   20.0
+  ],
+  "min": [
+   -10.0,
+   -0.3,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.49,
+   10.0
+  ],
+  "used_bones": [],
+  "budget": 800,
+  "parts": {
+   "stone": 82,
+   "metal": 692
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_steel_20.glb",
+  "bytes": 106772,
+  "tris": 668,
+  "verts": 1554,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.438,
+   20.0
+  ],
+  "min": [
+   -10.0,
+   -0.3,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.138,
+   10.0
+  ],
+  "used_bones": [],
+  "budget": 700,
+  "parts": {
+   "stone": 10,
+   "metal": 658
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_trench_20.glb",
+  "bytes": 112004,
+  "tris": 972,
+  "verts": 1608,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   2.261,
+   20.0
+  ],
+  "min": [
+   -10.0,
+   -0.361,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   1.9,
+   10.0
+  ],
+  "used_bones": [],
+  "budget": 1000,
+  "parts": {
+   "stone": 46,
+   "metal": 926
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_yard_20.glb",
+  "bytes": 11540,
+  "tris": 90,
+  "verts": 122,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.312,
+   20.0
+  ],
+  "min": [
+   -10.0,
+   -0.3,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.012,
+   10.0
+  ],
+  "used_bones": [],
+  "budget": 200,
+  "parts": {
+   "stone": 50,
+   "metal": 40
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/deck_lane_open_20.glb",
+  "bytes": 51904,
+  "tris": 364,
+  "verts": 726,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   0.985,
+   20.035
+  ],
+  "min": [
+   -10.0,
+   -0.95,
+   -10.0
+  ],
+  "max": [
+   10.0,
+   0.035,
+   10.035
+  ],
+  "used_bones": [],
+  "budget": 400,
+  "parts": {
+   "stone": 70,
+   "metal": 294
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/under_bay_20_b.glb",
+  "bytes": 185408,
+  "tris": 1210,
+  "verts": 2732,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   20.0,
+   3.07,
+   20.141
+  ],
+  "min": [
+   -10.0,
+   -3.41,
+   -10.071
+  ],
+  "max": [
+   10.0,
+   -0.34,
+   10.071
+  ],
+  "used_bones": [],
+  "budget": 1250,
+  "parts": {
+   "stone": 64,
+   "metal": 1146
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/under_bay_10.glb",
+  "bytes": 43724,
+  "tris": 264,
+  "verts": 608,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.0,
+   2.11,
+   10.0
+  ],
+  "min": [
+   -5.0,
+   -2.45,
+   -5.0
+  ],
+  "max": [
+   5.0,
+   -0.34,
+   5.0
+  ],
+  "used_bones": [],
+  "budget": 420,
+  "parts": {
+   "stone": 32,
+   "metal": 232
+  },
+  "flags": []
+ }
+]

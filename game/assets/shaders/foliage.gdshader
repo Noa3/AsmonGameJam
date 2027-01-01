@@ -24,9 +24,14 @@ uniform float wind_speed : hint_range(0.0, 4.0) = 1.0;
 /// Extra push, for example below the thrusters of a mech: xyz position, w radius in metres.
 uniform vec4 gust_point = vec4(0.0, -1000.0, 0.0, 0.0);
 uniform float soot : hint_range(0.0, 1.0) = 0.0;
+/// Per-instance fade by distance from the camera to the plant root, in metres (set by FoliageField.gd).
+/// Both 0 disables it. ALPHA falls from 1 to 0 between start and end, so the cards thin out without popping.
+uniform float fade_start = 0.0;
+uniform float fade_end = 0.0;
 
 varying float rnd;
 varying float patch_tone;
+varying float fade_k;
 
 void vertex() {
 	rnd = COLOR.a;
@@ -49,6 +54,7 @@ void vertex() {
 	}
 	VERTEX += push * mat3(MODEL_MATRIX) / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 1e-4);
 	patch_tone = sin(root.x * 0.13 + 1.7) * sin(root.z * 0.11 + 0.6) * 0.5 + 0.5;
+	fade_k = fade_end > 0.0 ? 1.0 - smoothstep(fade_start, fade_end, distance(root, CAMERA_POSITION_WORLD)) : 1.0;
 }
 
 void fragment() {
@@ -73,7 +79,7 @@ void fragment() {
 		NORMAL = -NORMAL;
 	}
 	BACKLIGHT = col * translucent_color * translucency * nm.z * ao * 2.2 * (1.0 - soot);
-	ALPHA = tex.a;
+	ALPHA = tex.a * fade_k;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
 	ALPHA_ANTIALIASING_EDGE = 0.28;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(atlas_albedo, 0));

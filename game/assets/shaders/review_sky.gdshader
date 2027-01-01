@@ -2,6 +2,7 @@ shader_type sky;
 // Outdoor light for ModelReview: broken clouds, a dark tree line and a soft sun. Metal needs something to mirror.
 uniform vec3 sun_dir = vec3(0.45, 0.67, 0.59);
 uniform float energy = 1.0;
+uniform float trees = 1.0;           // dark tree line on the horizon (0 = open sky, e.g. high platforms)
 
 // integer hash: a float hash gives different values on both sides of a cell border
 float hash(vec2 p) {
@@ -44,11 +45,20 @@ void sky() {
 		col = mix(blue, white, cloud * smoothstep(0.0, 0.12, d.y));
 		float s = max(dot(d, normalize(sun_dir)), 0.0);
 		col += vec3(1.0, 0.86, 0.66) * (pow(s, 24.0) * 0.5 + pow(s, 900.0) * 9.0) * (1.0 - cloud * 0.6);
-	} else {
+	} else if (trees > 0.5) {
 		col = mix(vec3(0.15, 0.14, 0.11), vec3(0.075, 0.07, 0.06), clamp(-d.y * 2.0, 0.0, 1.0));
+	} else {
+		// high platform: haze at the horizon that opens into a sunlit sea of cloud far below
+		vec2 q = d.xz / (-d.y + 0.14);
+		float sea = fbm(q * 0.85 + 3.0);
+		float lit = 0.5 + 0.5 * max(dot(normalize(d.xz), normalize(sun_dir.xz + vec2(1e-4, 1e-4))), 0.0);
+		vec3 haze = mix(vec3(0.62, 0.67, 0.74), vec3(0.88, 0.87, 0.86), fbm(q * 0.35 + 7.0));
+		vec3 deep = mix(vec3(0.40, 0.46, 0.57), vec3(0.95, 0.92, 0.87), smoothstep(0.30, 0.70, sea) * (0.50 + 0.50 * lit));
+		col = mix(haze, deep, smoothstep(0.0, 0.14, -d.y));
 	}
-	float trees = 0.012 + 0.045 * noise(vec2(around * 4.0, 1.0)) + 0.016 * noise(vec2(around * 31.0, 4.0))
+	float line = 0.012 + 0.045 * noise(vec2(around * 4.0, 1.0)) + 0.016 * noise(vec2(around * 31.0, 4.0))
 			+ 0.012 * noise(vec2(around * 160.0, 9.0));
-	col = mix(vec3(0.030, 0.038, 0.026), col, smoothstep(trees, trees + 0.01, abs(d.y + 0.01)));
+	vec3 ground = mix(vec3(0.030, 0.038, 0.026), col, smoothstep(line, line + 0.01, abs(d.y + 0.01)));
+	col = mix(col, ground, trees);
 	COLOR = col * energy;
 }

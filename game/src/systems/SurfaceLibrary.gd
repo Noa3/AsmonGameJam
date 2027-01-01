@@ -24,7 +24,7 @@ const DETAIL_MATERIALS: Array[String] = [
 ]
 ## Order = layer index in env_palette.gdshaderinc (ENV_LAYERS in blender/lib/aegis/palette.py).
 const ENV_LAYERS: Array[String] = ["env_cliff", "env_limestone", "env_ashlar", "env_rooftile", "env_plaster",
-		"env_planks", "env_bark", "env_moss", "env_soil", "env_rubble"]
+		"env_planks", "env_bark", "env_moss", "env_soil", "env_rubble", "env_marble"]
 ## Every material that uses env_part.gdshader and lives in a file.
 const ENV_MATERIALS: Array[String] = ["res://assets/materials/env.tres"]
 const FOLIAGE_MATERIALS: Array[String] = ["res://assets/materials/foliage.tres"]

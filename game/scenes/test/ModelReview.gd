@@ -7,10 +7,18 @@ extends Node3D
 ##          boilers=0 (Bastion without the shoulder boilers)  shadow=metres (reach of the sun shadow)
 ## files= also takes tell=part,part (warning glow of single body parts) and broken=part,part (damaged version).
 ## files= also takes attach=socket:res://weapon.glb (on the first model), pose= and turns=bone:x;y;z,... to test the bending of a skinned model.
+## files= also takes gel=0..1 (gel fill of the repair cartridge).
+## mech= also takes trophies=1 (all six boss trophies on trophy_mount_<slot>), trophy=slot:tro_name,...,
+##          shader=/abs/x.gdshader (tries another version of the player shader), bench=frames (GPU time of the picture)
+##          and trophyfit=1 (prints intersections with the other parts and how deep the piece sits in its pad).
 
 const PART_SLOTS := ["helm", "torso", "l_shoulder", "r_shoulder", "l_arm", "r_arm", "l_leg", "r_leg"]
 const HEIGHT := {"klinge": 5.0, "falke": 7.0, "bastion": 9.0}
 const YAW := {"front": 0.0, "q": -30.0, "ql": 35.0, "side": 90.0, "back": 180.0, "qb": 150.0, "qbr": 210.0}
+## Slot -> model list 4.7c: the trophy that sits on that part's mount.
+const TROPHIES := {"torso": "tro_kesseldruck", "l_shoulder": "tro_funke", "l_arm": "tro_klingentanz",
+		"r_arm": "tro_glutklinge", "l_leg": "tro_aufwind", "r_leg": "tro_hammerschlag"}
+const TROPHY_DIR := "res://assets/models/trophies/"
 
 var opt := {}
 var material: ShaderMaterial   # player mechs
@@ -34,9 +42,15 @@ func _ready() -> void:
 		await SurfaceLibrary.ready_to_use
 	material = load("res://assets/materials/mech_part.tres")
 	machine = load("res://assets/materials/machine.tres")
+	if opt.has("shader"):
+		var sh := Shader.new()
+		sh.code = FileAccess.get_file_as_string(opt["shader"]).replace("\"aegis_palette", "\"res://assets/shaders/aegis_palette")
+		material.shader = sh
+		machine.shader = sh
 	for m: ShaderMaterial in [material, machine]:
 		m.set_shader_parameter("rarity", float(opt.get("rarity", "1")))
 		m.set_shader_parameter("wear_ratio", float(opt.get("wear", "0")))
+		m.set_shader_parameter("repair_ratio", float(opt.get("repair", "0")))
 		m.set_shader_parameter("thrust_level", float(opt.get("thrust", "0")))
 	for c in ["primary", "secondary", "tertiary"]:
 		if opt.has(c):
@@ -49,6 +63,19 @@ func _ready() -> void:
 			m.position.x = box.end.x + HEIGHT[part] * 0.32 if box.size != Vector3.ZERO else 0.0
 			var b := AABB(m.position - Vector3(HEIGHT[part] * 0.3, 0, 0.5), Vector3(HEIGHT[part] * 0.6, HEIGHT[part], 1))
 			box = b if box.size == Vector3.ZERO else box.merge(b)
+		if opt.has("also"):   # extra models beside a mech: also=res://a.glb,res://b.glb
+			for f in str(opt["also"]).split(","):
+				var n2: Node3D = (load(f) as PackedScene).instantiate()
+				stage.add_child(n2)
+				_part_states(n2)
+				_shape_keys(n2)
+				if opt.has("pose") or opt.has("turns"):
+					for sk: Skeleton3D in n2.find_children("*", "Skeleton3D", true, false):
+						_pose(sk, opt.get("pose", "turns"))
+				var b2 := _bounds(n2)
+				n2.position.x = box.end.x + 0.45 - b2.position.x
+				b2.position.x += n2.position.x
+				box = box.merge(b2)
 	elif opt.has("files"):
 		var x := 0.0
 		for f in opt["files"].split(","):
@@ -56,6 +83,10 @@ func _ready() -> void:
 			stage.add_child(n)
 			_part_states(n)
 			_shape_keys(n)
+			if opt.has("gel"):   # gel=0..1: fill of the repair cartridge (instance parameter of repair_gel.gdshader)
+				for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+					if String(mi.name).begins_with("gel"):
+						mi.set_instance_shader_parameter("gel_fill", float(opt["gel"]))
 			n.position.y = float(opt.get("lift", "0"))   # lift=metres: flying models have their origin in the middle
 			var b := _bounds(n)
 			n.position.x = x - b.position.x
@@ -82,6 +113,10 @@ func _ready() -> void:
 			box = box.merge(AABB(who.position - Vector3(0.3, 0.875, 0.3), Vector3(0.6, 1.75, 0.6)))
 	if "/mission2/" in str(opt.get("files", "")):   # weathered iron, brick and glass of the foundry kit
 		load("res://assets/models/mission2/materials/works_materials.gd").apply(stage)
+	if opt.has("trophyfit"):
+		for i in 5:
+			await get_tree().process_frame
+		_trophy_fit()
 	await _shoot(box)
 	get_tree().quit()
 
@@ -114,7 +149,12 @@ func build_mech(cls: String, variant: String) -> Node3D:
 		part.material_override = material
 		sk.add_child(part)
 		part.skeleton = part.get_path_to(sk)
+		_slot_state(part, slot)
 		src.free()
+	if opt.has("mounts") and opt["mounts"] != "0":
+		_show_mounts(sk)
+	if opt.has("trophies") or opt.has("trophy"):
+		_show_trophies(sk, HEIGHT[cls] / 5.0, cls)
 	var weapons := {"klinge": {"sword": "socket_weapon_R", "scabbard": "socket_hip_R"},
 			"falke": {"spear": "socket_weapon_R", "winch": "socket_winch_L"},
 			"bastion": {"hammer": "socket_weapon_R", "shield": "socket_shield_L"}}
@@ -156,6 +196,13 @@ func _pose(sk: Skeleton3D, pose: String) -> void:
 			"forearm.L": Vector3(-50, 0, 0), "forearm.R": Vector3(-38, 0, 0), "thigh.L": Vector3(-38, 0, 0),
 			"shin.L": Vector3(42, 0, 0), "thigh.R": Vector3(26, 0, 0), "shin.R": Vector3(34, 0, 0),
 			"foot.R": Vector3(-22, 0, 0), "spine_upper": Vector3(8, 14, 0), "head": Vector3(-6, -18, 0)}
+	if pose == "relaxed":   # Kite standing: weight on her left leg, relaxed arms, slight contrapposto
+		t = {"Root": Vector3(0, 12, 0), "Hips": Vector3(2, 8, -9), "Spine": Vector3(1, -7, 6), "Chest": Vector3(0, -5, 3), "UpperChest": Vector3(-2, -4, 3),
+			"Neck": Vector3(0, 5, -2), "Head": Vector3(-2, -8, -4),
+			"LeftUpperLeg": Vector3(0, -3, 8), "LeftLowerLeg": Vector3(2, 0, 0), "LeftFoot": Vector3(0, 0, 1),
+			"RightUpperLeg": Vector3(-14, 9, 12), "RightLowerLeg": Vector3(34, 0, 0), "RightFoot": Vector3(-18, 0, -4),
+			"LeftUpperArm": Vector3(4, 0, -31), "LeftLowerArm": Vector3(-8, 0, 0), "LeftHand": Vector3(0, 0, -4),
+			"RightUpperArm": Vector3(-6, 0, 33), "RightLowerArm": Vector3(-38, 0, 0), "RightHand": Vector3(0, 0, 6)}
 	if opt.has("turns"):   # turns=upper_arm.L:40;0;-22,forearm.L:-50;0;0 (degrees about the model's axes)
 		t = {} if pose == "turns" else t
 		for row in str(opt["turns"]).split(","):
@@ -170,6 +217,157 @@ func _pose(sk: Skeleton3D, pose: String) -> void:
 		var q := Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
 		var g := sk.get_bone_global_rest(i).basis.get_rotation_quaternion()
 		sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i) * (g.inverse() * q * g))
+
+
+## Per-slot wear and gel for mixed damage (wear_slots=torso:0.2,helm:0.8 repair_slots=torso:0.4).
+func _slot_state(part: MeshInstance3D, slot: String) -> void:
+	for row in str(opt.get("wear_slots", "")).split(",", false):
+		var kv := row.split(":")
+		if kv.size() == 2 and kv[0] == slot:
+			part.set_instance_shader_parameter("part_wear", float(kv[1]))
+	for row in str(opt.get("repair_slots", "")).split(",", false):
+		var kv := row.split(":")
+		if kv.size() == 2 and kv[0] == slot:
+			part.set_instance_shader_parameter("part_repair", float(kv[1]))
+
+
+## Test arrows on the trophy_mount_<slot> bones: red along bone +Z (out of the surface), green along +Y.
+func _show_mounts(sk: Skeleton3D) -> void:
+	for b in sk.get_bone_count():
+		var bn := sk.get_bone_name(b)
+		if not bn.begins_with("trophy_mount_"):
+			continue
+		var at := BoneAttachment3D.new()
+		at.bone_name = bn
+		sk.add_child(at)
+		var root := Node3D.new()
+		at.add_child(root)
+		# +Z arrow (out of the surface): thin red shaft and cone
+		var shaft := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.008
+		cm.bottom_radius = 0.008
+		cm.height = 0.16
+		shaft.mesh = cm
+		var rm := StandardMaterial3D.new()
+		rm.albedo_color = Color(1.0, 0.15, 0.1)
+		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		shaft.material_override = rm
+		shaft.rotation_degrees = Vector3(90, 0, 0)
+		shaft.position = Vector3(0, 0, 0.08)
+		root.add_child(shaft)
+		var tip := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.028
+		cone.height = 0.07
+		tip.mesh = cone
+		tip.material_override = rm
+		tip.rotation_degrees = Vector3(90, 0, 0)
+		tip.position = Vector3(0, 0, 0.195)
+		root.add_child(tip)
+		# +Y marker (up the limb): green rod
+		var up := MeshInstance3D.new()
+		var ym := CylinderMesh.new()
+		ym.top_radius = 0.007
+		ym.bottom_radius = 0.007
+		ym.height = 0.14
+		up.mesh = ym
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = Color(0.1, 0.95, 0.25)
+		gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		up.material_override = gm
+		up.position = Vector3(0, 0.07, 0)
+		root.add_child(up)
+		var g := sk.global_transform * sk.get_bone_global_pose(b)
+		print("MOUNT %s at %s z=%s y=%s" % [bn, g.origin, g.basis.z, g.basis.y])
+
+
+## Trophies (model list 4.7c) on the trophy_mount_<slot> bones; scale k = height / 5.
+var trophy_nodes: Array = []   # [slot, trophy root, bone index]
+
+
+func _show_trophies(sk: Skeleton3D, k: float, cls: String) -> void:
+	var want := {}
+	if opt.has("trophies") and opt["trophies"] != "0":
+		want = TROPHIES.duplicate()
+	if opt.has("trophy"):   # trophy=r_leg:tro_hammerschlag,...
+		for row in str(opt["trophy"]).split(","):
+			want[row.get_slice(":", 0)] = row.get_slice(":", 1)
+	for slot: String in want:
+		var bone := "trophy_mount_" + slot
+		var f: String = TROPHY_DIR + str(want[slot]) + ".glb"
+		if sk.find_bone(bone) < 0 or not ResourceLoader.exists(f):
+			print("SHOT TROPHY %s: missing bone %s or file %s" % [slot, bone, f])
+			continue
+		var at := BoneAttachment3D.new()
+		sk.add_child(at)
+		at.bone_name = bone
+		var n: Node3D = (load(f) as PackedScene).instantiate()
+		n.name = "trophy_" + slot
+		n.scale = Vector3.ONE * k
+		at.add_child(n)
+		trophy_nodes.append([cls, slot, n, sk.find_bone(bone)])
+
+
+## Triangle crossings of every trophy with the parts it does not sit on, and how deep its back sinks into its pad.
+func _trophy_fit() -> void:
+	for row in trophy_nodes:
+		var cls: String = row[0]
+		var slot: String = row[1]
+		var root: Node3D = row[2]
+		var bone: int = row[3]
+		var sk: Skeleton3D = stage.get_node(cls).find_children("*", "Skeleton3D", true, false)[0]
+		var inv := (sk.global_transform * sk.get_bone_global_pose(bone)).affine_inverse()
+		var a := _tri_list(root)
+		var deepest := 0.0
+		var behind := 0
+		var k: float = root.scale.y
+		for v in a:
+			var p := inv * v
+			deepest = maxf(deepest, -p.z)
+			if p.z < -0.006 * k:
+				behind += 1
+		var hits := 0
+		var where := Vector3.ZERO
+		for mi: MeshInstance3D in stage.get_node(cls).find_children("*", "MeshInstance3D", true, false):
+			if String(mi.name) == slot or not mi.visible or _under_trophy(mi):
+				continue
+			var b := _tri_list(mi)
+			if b.is_empty():
+				continue
+			var tm := TriangleMesh.new()
+			tm.create_from_faces(b)
+			for i in range(0, a.size(), 3):
+				for c in 3:
+					var hit := tm.intersect_segment(a[i + c], a[i + (c + 1) % 3])
+					if not hit.is_empty():
+						hits += 1
+						where = hit.position
+		print("SHOT TROPHY %s %s: %d edges through other parts%s; deepest %.3f m behind the pad, %d verts deeper than 6 mm" % [cls, root.name, hits, "" if hits == 0 else " near %s" % where, deepest, behind])
+
+
+func _under_trophy(mi: MeshInstance3D) -> bool:
+	var n: Node = mi
+	while n != null and n != stage:
+		if String(n.name).begins_with("trophy_"):
+			return true
+		n = n.get_parent()
+	return false
+
+
+func _tri_list(n: Node) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var list: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		list.append(n)
+	for mi: MeshInstance3D in list:
+		var mesh: Mesh = mi.bake_mesh_from_current_skeleton_pose() if mi.skin != null else mi.mesh
+		if mesh == null:
+			continue
+		for v in mesh.get_faces():
+			out.append(mi.global_transform * v)
+	return out
 
 
 ## Damaged versions are named <part>_broken and stay hidden until the part breaks.
@@ -275,9 +473,24 @@ func _shoot(box: AABB) -> void:
 		cam.far = dist * 20.0
 		for i in 12:
 			await get_tree().process_frame
+		if opt.has("bench"):
+			await _bench(int(opt["bench"]), view)
 		await RenderingServer.frame_post_draw
 		var img := stage.get_texture().get_image()
 		var path := "%s/%s_%s.png" % [opt.get("out", "user://"), opt.get("name", opt.get("mech", "models")), view]
 		img.save_png(path)
 		print("SHOT %s prims=%d draws=%d" % [path, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+
+
+## Mean and median GPU time of the picture (all passes of the viewport, shadows included).
+func _bench(frames: int, view: String) -> void:
+	var rid := stage.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var t: Array[float] = []
+	for i in frames + 30:
+		await get_tree().process_frame
+		if i >= 30:
+			t.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+	t.sort()
+	print("SHOT BENCH %s wear=%s gpu median %.3f ms, p95 %.3f ms" % [view, opt.get("wear", "0"), t[t.size() / 2], t[int(t.size() * 0.95)]])

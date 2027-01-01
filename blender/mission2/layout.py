@@ -208,12 +208,14 @@ def gorge():
     for name, x, y, r in (("stack_40", 46, 74, 0), ("stack_26", -48, 64, 0), ("stack_iron_18", -52, 44, 0), ("stack_twin_12", 40, 50, 90), ("bunker_14", 46, 84, 0),
                           ("water_tower_12", 9, 44, 0), ("shed_brick_12", -44, 88, 0), ("shed_coal_16", 30, 108, 0), ("pipe_bridge_16", 39, 64, 0), ("pipe_bridge_16", 55, 64, 0)):
         put("Works", name, x, y, 0, r)
-    # M2-ROCKS: four cliffs of Mission 1 with the sooty material; scaled so that they reach from the bottom to the bank
-    rocks = {"a": (15.6, 1.14), "b": (20.7, .86), "c": (9.5, 1.85), "e": (13.2, 1.35)}
+    # M2-ROCKS: four own gorge cliffs (nominal widths 18 + 18 + 12 + 12 m with 1.5 m overlap at each end)
+    # close both 60 m banks from x = -30 to +30; the origin sits 18 m below the bank, the foot 2.5 m lower still.
+    # both banks, x = -60 .. +60, nominal widths d 12, a 18, b 18, c 12, a 18, d 12, b 18, c 12
     for s, r in ((1, 0), (-1, 180)):
-        for n, x in (("a", 18), ("e", 40), ("c", 60), ("b", -12), ("c", -33), ("a", -60)):
-            top, k = rocks[n]
-            put("Gorge", "cliff_" + n, x * s, 33.2 * s, .1 - top * k, r, cat="env", scale=k)
+        for n, x in (("d", -54), ("a", -39), ("b", -21), ("c", -6), ("a", 9), ("d", 24), ("b", 39), ("c", 54)):
+            put("Gorge", "gorge_cliff_" + n, x * s, 30.4 * s, -18.0, r, cat="env")     # back edge ends under the bank at 38.5
+    # rough blasted rock floor between the banks; its surface stands just above the flat gorge bottom (-17.6)
+    put("Gorge", "gorge_floor", 0, 0, -16.5, 0, cat="env")
 
 
 def write(out, root, script=None, props=(), holder=None):

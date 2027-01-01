@@ -1,0 +1,211 @@
+[
+ {
+  "file": "game/assets/models/mission3/platform_resupply.glb",
+  "bytes": 736752,
+  "tris": 5432,
+  "verts": 10949,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   64.95,
+   11.058,
+   61.06
+  ],
+  "min": [
+   -32.475,
+   -7.35,
+   -30.53
+  ],
+  "max": [
+   32.475,
+   3.707,
+   30.53
+  ],
+  "used_bones": [],
+  "budget": 5450,
+  "parts": {
+   "stone": 1464,
+   "metal": 3968
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/platform_step_a.glb",
+  "bytes": 476448,
+  "tris": 3510,
+  "verts": 7062,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   50.55,
+   9.87,
+   50.06
+  ],
+  "min": [
+   -25.275,
+   -7.35,
+   -25.03
+  ],
+  "max": [
+   25.275,
+   2.52,
+   25.03
+  ],
+  "used_bones": [],
+  "budget": 3550,
+  "parts": {
+   "stone": 896,
+   "metal": 2614
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/platform_step_b.glb",
+  "bytes": 438680,
+  "tris": 3210,
+  "verts": 6500,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   50.55,
+   9.87,
+   39.06
+  ],
+  "min": [
+   -25.275,
+   -7.35,
+   -19.53
+  ],
+  "max": [
+   25.275,
+   2.52,
+   19.53
+  ],
+  "used_bones": [],
+  "budget": 3250,
+  "parts": {
+   "stone": 760,
+   "metal": 2450
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/stairs_wide.glb",
+  "bytes": 102244,
+  "tris": 820,
+  "verts": 1468,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   7.36,
+   6.7,
+   4.785
+  ],
+  "min": [
+   -3.68,
+   -1.4,
+   -2.45
+  ],
+  "max": [
+   3.68,
+   5.3,
+   2.335
+  ],
+  "used_bones": [],
+  "budget": 850,
+  "parts": {
+   "stone": 384,
+   "metal": 436
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/paving_medallion.glb",
+  "bytes": 35032,
+  "tris": 364,
+  "verts": 485,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   18.94,
+   0.121,
+   18.94
+  ],
+  "min": [
+   -9.47,
+   -0.061,
+   -9.47
+  ],
+  "max": [
+   9.47,
+   0.061,
+   9.47
+  ],
+  "used_bones": [],
+  "budget": 400,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/lamp_post.glb",
+  "bytes": 70800,
+  "tris": 534,
+  "verts": 1028,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.84,
+   4.98,
+   0.84
+  ],
+  "min": [
+   -0.42,
+   0.0,
+   -0.42
+  ],
+  "max": [
+   0.42,
+   4.98,
+   0.42
+  ],
+  "used_bones": [],
+  "budget": 550,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/railing_10.glb",
+  "bytes": 37196,
+  "tris": 246,
+  "verts": 506,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.19,
+   1.735,
+   1.31
+  ],
+  "min": [
+   -5.095,
+   -0.1,
+   -0.63
+  ],
+  "max": [
+   5.095,
+   1.635,
+   0.68
+  ],
+  "used_bones": [],
+  "budget": 250,
+  "parts": {
+   "stone": 60,
+   "metal": 186
+  },
+  "flags": []
+ }
+]

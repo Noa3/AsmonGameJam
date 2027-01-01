@@ -135,5 +135,23 @@ SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir 
 - Ruins snap on the 2 m grid: walls start at the origin and run along +X, free pieces are centred (see `ruins.py`).
 - `Wall`: `chips` sets how many arrises are broken, `mortar_step` the rows of uneven mortar. On a curved or tapering
   wall keep `mortar_step` at 1.3 m or less, otherwise the mortar cuts through the stones.
+- **M3-FORTRESS, the sky fortress of Mission 3**: kit in `blender/mission3/` (`deck`, `keels`, `bridge`, `platform`,
+  `structures`; shared parts in `common.py`), files in `game/assets/models/mission3/`, scene
+  `game/scenes/test/FortressReview.tscn` and `m3_collision.json`, both written by `layout.py`. Deck grid 20 m and 10 m
+  cells, origin in the middle of the cell on the walking surface (z = 0), outer edge of edge and corner modules towards
+  -Y (engine +Z).
+  - **Materials:** put `mission3/materials/fortress_stone.tres` on every surface with the `env` material and
+    `fortress_iron.tres` on every `machine` surface. After the import both carry `env.tres` / `machine.tres`, so match by
+    resource path, not by name; with the plain `env.tres` the paving grows moss.
+  - **Paving:** level faces of `slate` and `ashlar` are drawn by `fortress_stone.gdshader`: lay them with `slabs()`, whose
+    UV counts courses (`unit` = metres per course). Oil, puddles and patches lie in world space (`oil_amount`, `puddles`).
+  - **Undersides:** every cell needs its `under_bay_20`, `under_bay_20_b` or `under_bay_10`, never turned, so that girders
+    run through. The group `Lights` of the scene (lamps and the upward `CloudBounce` light) belongs to the look: without
+    it the undersides are black.
+  - **Keels:** origin on their flat top, 1.1 m below the deck. Blocks, bites, walls and tie rods are tables in `keels.py`.
+  - **Gate:** stands on the deck, origin 4.8 m in front of the edge.
+  - **Finale platform:** `deck_round_edge` (r 30 to 65 m, 18 degrees, origin at the platform centre) around
+    `finale_floor`, the seat of the duel court (`arena.py`), 60 m across with its top at **z = -0.035 m**, so that the
+    marble ends flush with the ring. The platform lies at **engine height Y = +8 m**. `arena=1` shows both together.
 - A flat stone on a round tower sinks into it: give `Wall` the `radius`. Joints deeper than 2 cm or chamfers above
   2 cm look like toy bricks. Occlusion of tall quads smears: split them (`dz`).

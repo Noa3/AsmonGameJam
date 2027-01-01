@@ -74,7 +74,7 @@ ENV-CASTLE,Umgebung,Burgruine auf dem Hügel (Blickfang),P0,ca. 60 m,60000,art/c
 ENV-BRIDGE,Umgebung,Steinbogenbrücke (Fluss),P1,ca. 30 m,10000,–,Optionaler Weg beim Übergang,fertig,v1.0,
 ENV-WINDMILL,Umgebung,Kriegsbeschädigte Windmühle,P0,ca. 14 m,12000,–,Umgebungs-Story Zone A; Flügel drehbar/zerbrochen,fertig,v1.0,
 ENV-CAMP,Umgebung,"Verlassenes Lager am Fluss (Zelte, Kisten, Fässer, Feuerstelle, Wagen)",P1,div.,15000,–,Optionaler Fund mit Truhe,fertig,v1.0,
-ENV-FENCE,Umgebung,"Zäune, Pfosten, Karren (je 3)",P2,1–3 m,1500,–,,teilweise,v1.0,"STAND: 2 Zäune, Wegweiser, Karren fertig"
+ENV-FENCE,Umgebung,"Zäune, Pfosten, Karren (je 3)",P2,1–3 m,1500,–,,teilweise,v1.0,"STAND: 4 Zaunteile, 3 Karren, Wegweiser, Meilenstein fertig; offen: 1 Pfosten"
 ITM-CHEST,Items,Beute-Truhe (blaue Stufe),P0,1 m,4000,–,Rarität per Shader (Grau/Blau/Gold); Öffnen-Animation als Bone,fertig,v1.0,
 ITM-PICKUP,Items,Teile-Drop (Bergungskiste/Ätherkugel),P0,"0,6 m",1500,–,"Leuchtet, gut sichtbar aus der Luft",fertig,v1.0,
 ITM-MATS,Items,"Materialien: Stahlplatte, Ätherkristall, Arkanmessing",P0,"0,3–0,5 m",800,–,"Je 1 Mesh, deutlich unterscheidbare Silhouetten, überhöhte Größe",fertig,v1.0,
@@ -88,16 +88,16 @@ M2-RAILBRIDGE,Mission 2,Eisenbahnbrücke über die Schlucht (modular),P0,ca. 60 
 M2-FURNACE,Mission 2,"Hochofen / Schmelzofen (groß, mit Schlackeausfluss)",P0,ca. 20 m,25000,–,"Glut als Emissive-Maske; flüssige Schlacke ist ein Shader, kein Modell",fertig,v1.2,NEU v1.2
 M2-STACKS,Mission 2,"Schornsteine, Rohrbrücken, Silos, Schuppen (ca. 10 Teile)",P1,5–40 m,15000,–,Kulisse der Schlucht,fertig,v1.2,NEU v1.2
 M2-SMELTER,Mission 2,Seitengebäude Schmelze (Fund mit Beute),P1,ca. 15 m,15000,–,Optionaler Bereich,fertig,v1.2,NEU v1.2
-M2-ROCKS,Mission 2,"Klippenteile der Schlucht (dunkler, rußig, 4 Stück)",P1,5–25 m,8000,art/concept/gameplay-flight.png (Form),Variante von ENV-CLIFF,teilweise,v1.2,"NEU v1.2; STAND: nutzt ENV-CLIFF mit gorge_rock.tres; offen: dunkler, rußiger"
+M2-ROCKS,Mission 2,"Klippenteile der Schlucht (dunkler, rußig, 4 Stück)",P1,5–25 m,8000,art/concept/gameplay-flight.png (Form),Variante von ENV-CLIFF,fertig,v1.2,NEU v1.2; STAND: 4 eigene Klippen + Schluchtboden
 ENM-MOB-SHIELD,Gegner,Tier 0: Schildsoldat (großes Turmschild),P0,"1,9 m",5000,art/concept/gameplay-combat.png,Schild ist die Schwachstelle für Bastions Hammer; Schild als Attachment,fertig,v1.2,NEU v1.2
 ENM-TURRET,Gegner,"Laufsteg-Geschütz (klein, drehbar)",P0,ca. 2 m,6000,–,Sitzt auf Laufstegen; anders als die große Kanone ENM-CANNON; Drehbone + Rohr-Rückstoß-Bone,fertig,v1.2,NEU v1.2
 ENM-COLOSSUS,Gegner,Boss Mission 2: Schmiede-Koloss,P0,12 m,150000,–,"Langsam, Schwachstellen an Rohren und Beinen. Kein Bild: erst Skizzen. Schwachstellen als **getrennte, zerstörbare Teile** mit Schadens-Variante; Nahaufnahme-tauglich; Glut-Emissive; Details unten",fertig,v1.2,NEU v1.2
-M3-FORTRESS,Mission 3,"Himmelsfestung: Kit (Plattformen, Brücken, Docks, Türme, Mauern, Hof)",P0,Plattformen 30–100 m,80000,art/concept/scale-reference-airship.png (Stil),"Schwebende Inseln mit Messing- und Stahlbauten, dunkler als die Spieler-Welt; Unterseite modellieren (man fliegt darunter)",offen,v1.2,NEU v1.2
+M3-FORTRESS,Mission 3,"Himmelsfestung: Kit (Plattformen, Brücken, Docks, Türme, Mauern, Hof)",P0,Plattformen 30–100 m,80000,art/concept/scale-reference-airship.png (Stil),"Schwebende Inseln mit Messing- und Stahlbauten, dunkler als die Spieler-Welt; Unterseite modellieren (man fliegt darunter)",fertig,v1.2,NEU v1.2
 M3-CLOUDS,Mission 3,Sturmwolken-Karten / Wolkenwand (8 Stück),P0,groß,500,–,"Karten mit Alpha; Volumen macht evtl. die Engine, Karten als Fallback",offen,v1.2,NEU v1.2
 ENM-DRONE,Gegner,Tier 1: fliegende Drohne (Flugeinheit),P0,ca. 2 m,8000,art/concept/gameplay-flight.png (Ziel 624 m: kleine Flugeinheit),Neu in Mission 3; Rotoren/Düsen als Bones; Emissive an Auge und Düse,fertig,v1.2,NEU v1.2
 ENM-AETHERCORE,Gegner,"Äther-Kern (finales Ziel, in Bruchstücken zerspringend)",P0,ca. 8 m,50000,art/characters/pilot-kite.png (Kristall-Stil),"Riesiger Kristall in Messinghalterung, Phase-Ende: **vorgeschnittene Bruchstücke** (20–30) für die Zerstörung; Emissive",offen,v1.2,NEU v1.2
-M3-ARENA,Mission 3,"Duell-Hof für Blue Rapier (Uhrenturm, Marmorboden mit Stern, Geländer)",P1,ca. 40 × 40 m,40000,art/mechs/enemy-elite-blue-rapier.png (Hintergrund als Stimmung),"Ornamentaler Kampfplatz; im Bild sieht man große Uhr, Säulen, Balkon",offen,v1.2,NEU v1.2
-M3-DOCKPROPS,Mission 3,"Andockstation: Feind-Luftschiff (nur Hülle), Kräne, Kisten (ca. 10 Teile)",P2,div.,30000,–,Kulisse beim Absprung,offen,v1.2,NEU v1.2
+M3-ARENA,Mission 3,"Duell-Hof für Blue Rapier (Uhrenturm, Marmorboden mit Stern, Geländer)",P1,ca. 40 × 40 m,40000,art/mechs/enemy-elite-blue-rapier.png (Hintergrund als Stimmung),"Ornamentaler Kampfplatz; im Bild sieht man große Uhr, Säulen, Balkon",fertig,v1.2,NEU v1.2
+M3-DOCKPROPS,Mission 3,"Andockstation: Feind-Luftschiff (nur Hülle), Kräne, Kisten (ca. 10 Teile)",P2,div.,30000,–,Kulisse beim Absprung,fertig,v1.2,NEU v1.2
 SHARED-RUINKIT2,Umgebung,"Zusätzliche Fels-/Ruinen-Teile (wiederverwendbar, ca. 10)",P1,2–15 m,8000,–,Für alle Missionen,teilweise,v1.2,NEU v1.2; STAND: 6 von ca. 10 fertig
 CIN-SHATTER,Items,"Zerstörungs-Teile für Finishing-Moves (Boss-Schildsplitter, Rüstungsstücke, 20 Stück)",P1,"0,2–2 m",400,–,Für cineastische Todesszenen der Bosse,fertig,v1.2,NEU v1.2
 ITM-REPAIR,Items,Reparatur-Gel-Behälter (Name offen),P0,"0,4 m",1500,–,Pickup und Menü-Gegenstand; Gel-Füllstand per Shader,offen,v1.4,NEU v1.4

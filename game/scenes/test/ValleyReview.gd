@@ -48,10 +48,23 @@ func _ready() -> void:
 	_light()
 	_ground(env)
 	_fill()
+	# props: draw distance by size, shadows only where they can be seen (see ViewBudget.gd)
+	ViewBudget.apply(stage, {
+		"castle": [700.0, true], "windmill": [380.0, true], "cliff_": [700.0, true],
+		"scree_": [130.0, false], "boulder_": [150.0, true],
+		"tower_stump": [280.0, true], "stairs": [200.0, true], "roof_part": [150.0, false],
+		"rubble_": [150.0, false], "column": [200.0, true], "gate": [240.0, true],
+		"wall_": [240.0, true], "corner": [240.0, true], "window_": [240.0, true],
+		"arcade": [240.0, true], "buttress": [240.0, true],
+	})
 	var cam := Camera3D.new()
 	stage.add_child(cam)
 	cam.far = 1500.0
 	cam.make_current()
+	if opt.has("bench"):
+		await _bench(cam, str(opt["bench"]))
+		get_tree().quit()
+		return
 	for v: String in str(opt.get("views", "mech,castle,cliffs,ruins,meadow,forest")).split(","):
 		cam.fov = VIEWS[v][2] * 0.72
 		cam.position = VIEWS[v][0]
@@ -64,6 +77,35 @@ func _ready() -> void:
 		print("SHOT %s prims=%d draws=%d" % [path, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	get_tree().quit()
+
+
+## Average GPU and CPU render time of the valley view over `frames` frames (default 240), measured by the engine's
+## viewport timers (not the vsync rate). usage: tools/review_surfaces.sh out=/abs/dir bench=mech frames=240 size=1920x1080
+func _bench(cam: Camera3D, v: String) -> void:
+	cam.fov = VIEWS[v][2] * 0.72
+	cam.position = VIEWS[v][0]
+	cam.look_at(VIEWS[v][1])
+	for i in 40:
+		await get_tree().process_frame
+	var n := int(opt.get("frames", "240"))
+	if opt.get("vsync", "0") == "0":       # frame time without the monitor refresh cap, for the FPS figure
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+	var rid := stage.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var gpu := 0.0
+	var cpu := 0.0
+	var wall := 0.0
+	var t0 := Time.get_ticks_usec()
+	for i in n:
+		await get_tree().process_frame
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+	wall = float(Time.get_ticks_usec() - t0) / 1000.0 / n
+	await RenderingServer.frame_post_draw
+	print("BENCH view=%s frames=%d gpu_ms=%.2f cpu_ms=%.2f wall_ms=%.2f prims=%d draws=%d" % [v, n, gpu / n, cpu / n, wall,
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 
 
 func _river_x(z: float) -> float:
@@ -184,8 +226,9 @@ func _mesh(n: String) -> Mesh:
 	return m
 
 
-## Scatters one mesh with a MultiMesh: where(x, z) returns the chance 0..1.
-func _scatter(n: String, count: int, area: Rect2, size: Vector2, where: Callable, sink := 0.03, shadow := true) -> void:
+## Scatters one mesh with a MultiMesh: where(x, z) returns the chance 0..1. `far` ends the draw distance
+## of the whole scatter (small plants and stones never need 200 m), `shadow` switches its sun shadow.
+func _scatter(n: String, count: int, area: Rect2, size: Vector2, where: Callable, sink := 0.03, shadow := true, far := 400.0) -> void:
 	if not ResourceLoader.exists(ENV % n):
 		return
 	var list: Array[Transform3D] = []
@@ -204,8 +247,13 @@ func _scatter(n: String, count: int, area: Rect2, size: Vector2, where: Callable
 	for i in list.size():
 		mm.set_instance_transform(i, list[i])
 	var mi := MultiMeshInstance3D.new()
+	mi.name = n
 	mi.multimesh = mm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = far
+	mi.visibility_range_end_margin = 4.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	mi.custom_aabb = AABB(Vector3(area.position.x, -6.0, area.position.y), Vector3(area.size.x, 40.0, area.size.y))
 	stage.add_child(mi)
 
 
@@ -235,36 +283,71 @@ func _fill() -> void:
 	var bank := func(x: float, z: float) -> float: return 1.0 if _bank(x, z) > 7.0 and _bank(x, z) < 12.5 else 0.0
 	for n in ["river_a", "river_b", "river_c", "river_d"]:
 		_scatter(n, 1500 if n != "river_d" else 500, all, Vector2(0.5, 1.5), bank, 0.06)
-	var wood := func(x: float, z: float) -> float:
+	# trees: three levels of detail by distance (TreeField), solid shadows only near the camera
+	var forest := Node3D.new()
+	forest.name = "Pines"
+	stage.add_child(forest)
+	var wood_chance := func(x: float, z: float) -> float:
 		if _bank(x, z) < 15.0 or Rect2(4, -22, 46, 34).has_point(Vector2(x, z)) or Vector2(x - 24, z + 92).length() < 42.0:
 			return 0.0
 		var left := 1.0 if x < -44.0 else 0.0
 		return maxf(left, smoothstep(0.0, 0.35, noise.get_noise_2d(x * 1.6 + 40.0, z * 1.6)) * smoothstep(10.0, 40.0, x))
-	_scatter("pine_a", 130, all, Vector2(0.75, 1.1), wood)
-	_scatter("pine_b", 130, all, Vector2(0.75, 1.15), wood)
-	_scatter("pine_c", 130, all, Vector2(0.6, 1.2), wood)
-	_scatter("pine_dead", 12, all, Vector2(0.7, 1.0), wood)
-	for n in [["pine_a", 22, 30, 1.0], ["pine_c", 25, 33, 0.9], ["pine_b", 27, 27, 1.0], ["pine_c", 12, 44, 0.7]]:
-		_put(n[0], n[1], n[2], n[1] * 31.0, INF, n[3])
+	var wood := func(x: float, z: float) -> float: return wood_chance.call(x, z)
+	for row in [["pine_a", 130, 1], ["pine_b", 130, 2], ["pine_c", 130, 3], ["pine_dead", 12, 4]]:
+		var tf := TreeField.new()
+		tf.name = str(row[0])
+		tf.seed = int(row[2])
+		tf.count = int(row[1])
+		tf.area = all
+		tf.chunk_size = 16.0
+		tf.near_distance = 32.0
+		tf.mid_distance = 90.0
+		tf.scale_range = Vector2(0.75, 1.15) if row[0] != "pine_c" else Vector2(0.6, 1.2)
+		tf.near_mesh = TreeField.mesh_of(str(row[0]))
+		tf.mid_mesh = TreeField.mesh_of(str(row[0]) + "_lod1")
+		tf.far_mesh = TreeField.mesh_of(str(row[0]) + "_far")
+		tf.height_fn = func(x: float, z: float) -> float: return height(x, z)
+		tf.mask_fn = wood
+		forest.add_child(tf)
+		tf.build()
 	var far := func(x: float, z: float) -> float:
 		if all.has_point(Vector2(x, z)) or _bank(x, z) < 25.0 or Vector2(x - 24, z + 92).length() < 40.0:
 			return 0.0
 		return smoothstep(-0.05, 0.3, noise.get_noise_2d(x * 1.3 + 40.0, z * 1.3))
 	for n in ["pine_a_far", "pine_b_far", "pine_c_far"]:
-		_scatter(n, 2600, Rect2(-240, -380, 480, 420), Vector2(0.75, 1.2), far, 0.1, false)
+		_scatter(n, 2600, Rect2(-240, -380, 480, 420), Vector2(0.75, 1.2), far, 0.1, false, 700.0)
 	var meadow := func(x: float, z: float) -> float: return smoothstep(11.5, 15.0, _bank(x, z)) * (1.0 if x > -24.0 else 0.25)
 	var near := Rect2(-24, 0, 70, 62)
-	_scatter("grass_a", 26000, near, Vector2(0.7, 1.3), meadow, 0.03, false)
-	_scatter("grass_b", 34000, near, Vector2(0.7, 1.3), meadow, 0.03, false)
-	_scatter("grass_c", 7000, near, Vector2(0.6, 1.2), meadow, 0.03, false)
+	# grass: dense near band, sparse cheap band to the middle distance, ground colour far away
+	var grass := FoliageField.new()
+	grass.name = "Grass"
+	grass.area = all
+	grass.chunk_size = 14.0
+	grass.seed = 3
+	grass.scale_range = Vector2(0.7, 1.3)
+	grass.bands = [
+		FoliageField.band("grass_a", 800.0, 34.0, 9.0),
+		FoliageField.band("grass_b", 1000.0, 32.0, 9.0),
+		FoliageField.band("grass_c", 150.0, 36.0, 9.0),
+		FoliageField.band("grass_lod", 520.0, 85.0, 24.0),
+	]
+	grass.height_fn = func(x: float, z: float) -> float: return height(x, z)
+	# thinner and patchy below the trees and towards the slopes, so that the meadow has no straight edge
+	grass.mask_fn = func(x: float, z: float) -> float:
+		var open := 1.0 - 0.75 * float(wood_chance.call(x, z))
+		var patchy := smoothstep(-0.45, 0.10, noise.get_noise_2d(x * 2.2 + 90.0, z * 2.2))
+		var edge := minf(minf(x - all.position.x, all.end.x - x), minf(z - all.position.y, all.end.y - z))
+		return float(meadow.call(x, z)) * open * lerpf(0.35, 1.0, patchy) * smoothstep(0.0, 14.0, edge)
+	stage.add_child(grass)
+	grass.build()
 	var patch := func(x: float, z: float) -> float: return meadow.call(x, z) * smoothstep(0.1, 0.4, noise.get_noise_2d(x * 4.0, z * 4.0))
-	_scatter("flower_a", 2400, near, Vector2(0.8, 1.2), patch)
-	_scatter("flower_b", 1500, near, Vector2(0.8, 1.2), patch)
-	_scatter("heather", 260, near, Vector2(0.7, 1.3), patch)
-	_scatter("fern", 130, all, Vector2(0.7, 1.2), patch)
-	_scatter("bush_a", 90, all, Vector2(0.6, 1.2), patch)
-	_scatter("bush_b", 110, all, Vector2(0.6, 1.3), patch)
-	_scatter("bush_c", 110, all, Vector2(0.7, 1.3), patch)
+	_scatter("flower_a", 2400, near, Vector2(0.8, 1.2), patch, 0.03, false, 55.0)
+	_scatter("flower_b", 1500, near, Vector2(0.8, 1.2), patch, 0.03, false, 55.0)
+	_scatter("heather", 260, near, Vector2(0.7, 1.3), patch, 0.03, false, 70.0)
+	_scatter("fern", 130, all, Vector2(0.7, 1.2), patch, 0.03, false, 90.0)
+	_scatter("bush_a", 90, all, Vector2(0.6, 1.2), patch, 0.03, false, 140.0)
+	_scatter("bush_b", 110, all, Vector2(0.6, 1.3), patch, 0.03, false, 140.0)
+	_scatter("bush_c", 110, all, Vector2(0.7, 1.3), patch, 0.03, false, 140.0)
 	# scale figure: 5 m tall, as high as the Klinge
 	var who := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()

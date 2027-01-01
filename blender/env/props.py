@@ -295,9 +295,8 @@ def campfire(b):
         b.lathe([(.05, 0), (.17, .03), (.215, .14), (.20, .26), (.215, .30), (.19, .30), (.17, .10), (0, .05)], 16, "iron", caps=(True, False), smooth=45)
 
 
-def wheel(b, r, mat="timber", spokes=10, w=.07):
+def wheel(b, r, mat="timber", spokes=10, w=.07, n=20):
     """Spoked wheel around local Z."""
-    n = 20
     b.lathe([(r - .07, -w / 2), (r, -w / 2), (r, w / 2), (r - .07, w / 2), (r - .07, -w / 2)], n, mat, caps=(False, False), smooth=30)
     b.lathe([(r, -w / 2 * .9), (r + .012, -w / 2 * .9), (r + .012, w / 2 * .9), (r, w / 2 * .9)], n, "iron", caps=(False, False), smooth=30)
     b.lathe([(.06, -.14), (.085, -.10), (.10, 0), (.085, .10), (.06, .14)], 10, mat, smooth=40)
@@ -389,6 +388,135 @@ def handcart(b):
     beam(b, (1.0, .0, .02), (1.32, .0, .16), .05, .05, "timber", rng=rng)
 
 
+def fence_wattle(b):
+    """3 m woven wattle hurdle: thin withies bend around five hazel stakes, alternating front and back."""
+    rng = RNG(101)
+    sx = (0.0, .72, 1.47, 2.21, 2.94)
+    for i, x in enumerate(sx):
+        lean = rng.normal() * .02
+        h = rng.uniform(1.06, 1.22)
+        beam(b, (x, 0, -.45), (x + lean, rng.normal() * .022, h), .062, .058, "deadwood", rng=rng, ch=.014, taper=.74)
+    off = .055                                    # centre of a withy lying against a stake
+    z = .11
+    row = 0
+    while z < 1.04:
+        z0 = z + rng.normal() * .006
+        drift = rng.normal() * .014
+        pts, rad = [], []
+        pattern = [1 if (j + row) % 2 == 0 else -1 for j in range(len(sx))]
+        short = row in (5, 11)                    # two withies were broken off part way
+        last = len(sx) - 1 if not short else (2 if row == 5 else 3)
+        pts.append((sx[0] - rng.uniform(.05, .11), pattern[0] * off * .9, z0 + rng.normal() * .01))
+        rad.append(.011)
+        for j in range(last + 1):
+            pts.append((sx[j], pattern[j] * off, z0 + .018 * (sx[j] / 3.0)))
+            rad.append(rng.uniform(.017, .022))
+            if j < last:
+                pts.append(((sx[j] + sx[j + 1]) / 2, drift * (.5 + .5 * (j % 2)), z0 + .018 * ((sx[j] + sx[j + 1]) / 6.0)))
+                rad.append(rng.uniform(.015, .020))
+        if not short:
+            pts.append((sx[-1] + rng.uniform(.04, .10), pattern[-1] * off * .85, z0 + .02))
+            rad.append(.010)
+        b.tube(pts, rad, 4, "deadwood")
+        z += rng.uniform(.054, .066)
+        row += 1
+    # two binding withies twisted round the stake heads
+    for zz in (1.00,):
+        pts = [(x - .06, .054 if (j % 2) else -.054, zz + .01 * j) for j, x in enumerate(sx)]
+        b.tube(pts, [.013] * len(pts), 4, "deadwood")
+    for _ in range(2):
+        stone(b, T(rng.uniform(-.2, 3.1), rng.uniform(.12, .28), .04) @ R("Z", rng.uniform(0, 360)), (.22, .16, .14), "scree", rng, chip=1, bevel=0)
+
+
+def fence_gate(b):
+    """3 m field gate between two posts: five bars, a diagonal brace and iron straps; the leaf has dropped."""
+    rng = RNG(103)
+    for x, lean in ((0.0, .02), (3.0, -.015)):
+        beam(b, (x, 0, -.5), (x + lean, rng.normal() * .02, 1.38), .16, .15, "deadwood", rng=rng, taper=.88, ch=.014)
+        for z in (.42, 1.02):
+            beam(b, (x - .02, -.10, z), (x + .02, .10, z), .035, .03, "iron", up=(1, 0, 0), rng=rng)   # iron band
+    # the leaf hangs from two iron hinges on the left post and has sagged at the far end
+    sag = R("Z", -2.6)
+    for z in (.44, 1.02):
+        b.cyl((-.02, -.10, z), (-.02, -.20, z), .018, None, 8, "iron", .0)       # pintle pin
+        with b.at(T(.06, -.11, 0) @ sag):
+            beam(b, (-.12, -.055, z), (.62, -.055, z - .015), .05, .022, "iron", up=(0, 1, 0), rng=rng)   # strap over the stile
+            for px in (.16, .42, .60):
+                b.cyl((px, -.06, z), (px, -.085, z), .014, None, 6, "iron", .0)
+    with b.at(T(.06, -.11, 0) @ sag):
+        for x in (.14, 2.62):
+            beam(b, (x, 0, .32), (x, 0, 1.16), .085, .055, "timber", up=(0, 1, 0), rng=rng)
+        for k, z in enumerate((.36, .55, .75, .95, 1.14)):
+            if k == 2:                                          # middle bar snapped at the far end
+                beam(b, (.05, 0, z), (2.24, 0, z - .025), .10, .038, "timber", up=(0, 1, 0), rng=rng, segs=2, broken=(0, .30))
+                beam(b, (2.50, .01, z - .045), (2.74, 0, z), .10, .038, "timber", up=(0, 1, 0), rng=rng, broken=(.26, 0))
+            else:
+                beam(b, (.02, 0, z), (2.76, 0, z), .10, .036, "timber", up=(0, 1, 0), rng=rng, segs=2, sag=.008)
+        beam(b, (.16, .052, .40), (2.60, .052, 1.12), .085, .032, "timber", up=(0, 1, 0), rng=rng, segs=2)   # brace on the back
+        for x, z in ((.55, .36), (.55, .95), (2.3, .95), (2.3, .55)):        # pegs through the stiles
+            b.cyl((x, -.045, z), (x, -.075, z), .012, None, 6, "timber", .0)
+        b.cyl((2.48, -.055, .82), (2.72, -.055, .82), .016, None, 8, "iron", .0)   # latch bar
+    for _ in range(2):
+        stone(b, T(rng.uniform(.1, 2.8), rng.uniform(-.35, .35), .05) @ R("Z", rng.uniform(0, 360)), (.26, .2, .16), "scree", rng, chip=1, bevel=0)
+
+
+def milestone(b):
+    """Wayside milestone: a rounded limestone slab, weathered and leaning, with a cut band under the head."""
+    rng = RNG(105)
+    w, d, h = .34, .22, 1.02
+    out = [(-w / 2, -.42), (w / 2, -.42), (w / 2, h * .52), (w * .42, h * .78), (w * .20, h * .95), (0.0, h * 1.0),
+           (-w * .20, h * .95), (-w * .42, h * .78), (-w / 2, h * .52)]
+    tilt = R("X", 5) @ R("Y", -6)
+    with b.at(tilt @ T(0, d / 2, 0) @ R("X", 90)):
+        p = b.prism(out, d, "limestone", bevel=.016, taper=.96)
+        p["edge"] = [1 if k < len(p["f"]) else 0 for k in range(len(p["f"]))]
+    # worn raised band across the face, as on old wayside markers
+    with b.at(tilt):
+        block(b, [(-w * .40, h * .60), (w * .40, h * .60), (w * .40, h * .66), (-w * .40, h * .66)], -d / 2 - .022, -d / 2 + .002, None, "limestone", rng, ch=.006, jitter=.003)
+        block(b, [(-.035, h * .74), (.035, h * .74), (.035, h * .88), (-.035, h * .88)], -d / 2 - .020, -d / 2 + .002, None, "limestone", rng, ch=.005, jitter=.001)
+        block(b, [(-.085, h * .80), (.085, h * .80), (.085, h * .835), (-.085, h * .835)], -d / 2 - .020, -d / 2 + .002, None, "limestone", rng, ch=.005, jitter=.001)
+    heap(b, rng, .42, .34, .07, "soil", res=.15, seed=5, flat=.2)
+    for _ in range(3):
+        stone(b, T(rng.normal() * .3, rng.uniform(.14, .3), .04) @ R("Z", rng.uniform(0, 360)), (.2, .15, .12), "limestone", rng, chip=2, bevel=0)
+
+
+def haycart(b):
+    """Two-wheeled hay cart: plank bed, ladder sides, long shafts on the ground, load of loose hay."""
+    rng = RNG(107)
+    tilt = R("X", -3) @ R("Y", 2)                        # the shafts rest on the ground
+    with b.at(T(0, 0, 0) @ tilt):
+        x0, x1 = -1.15, 1.15
+        for k in range(5):
+            y = -.48 + .24 * k
+            beam(b, (x0, y, .78), (x1, y, .78 + rng.normal() * .01), .225, .035, "planks", rng=rng, segs=2, broken=(0, .14 if k == 1 else 0))
+        for x in (-.9, 0.0, .9):
+            beam(b, (x, -.60, .72), (x, .60, .72), .085, .085, "timber", rng=rng)
+        for s in (-1, 1):
+            beam(b, (-1.22, s * .42, .68), (1.22, s * .42, .68), .10, .11, "timber", rng=rng, segs=2)
+            for k in (1, 2):
+                beam(b, (-1.16, s * .60, .82 + .24 * k), (1.16, s * .60, .82 + .24 * k), .22, .028, "planks", up=(0, 1, 0), rng=rng)
+            for x in (-1.14, -.40, .40, 1.14):
+                beam(b, (x, s * .62, .78), (x, s * .66, 1.34), .055, .05, "timber", up=(0, 1, 0), rng=rng)
+        for s in (-1, 1):
+            beam(b, (1.22, s * .42, .66), (2.55, s * .34, .06), .075, .085, "timber", rng=rng, segs=2)   # shafts
+        beam(b, (-1.16, -.48, .80), (-1.16, .48, .80), .22, .03, "planks", up=(1, 0, 0), rng=rng)
+        beam(b, (1.16, -.48, .80), (1.16, .48, .80), .22, .03, "planks", up=(1, 0, 0), rng=rng)
+        for s in (-1, 1):
+            with b.at(T(0, s * .70, .58) @ R("X", 90) @ R("Z", rng.uniform(0, 24))):
+                wheel(b, .54, spokes=7, n=16)
+        beam(b, (0, -.64, .58), (0, .64, .58), .065, .07, "timber", rng=rng)
+        # hay load heaped in the bed and over the side rails
+        with b.at(T(0, 0, .82)):
+            hay = heap(b, rng, .84, .47, .74, "straw", res=.20, seed=8)
+            for _ in range(6):                                 # wisps hanging over the sides and back
+                a = rng.uniform(0, TAU)
+                x, y = .86 * math.cos(a), .48 * math.sin(a)
+                p = V((x, y, hay(x, y) * .55))
+                d = V((math.cos(a), math.sin(a), -.30)).normalized()
+                beam(b, p, p + d * rng.uniform(.20, .44) + V((0, 0, rng.uniform(-.14, .02))), .05, .012, "straw", up=(0, 0, 1),
+                     rng=rng, taper=.4, broken=(0, .08))
+
+
 E = lambda fn, budget, ao=.6, size=None, tol=.15: Asset(build=fn, material="env", budget=budget, ao=ao, size=size, tol=tol)
 ASSETS = {
     "bridge": E(bridge, 10000, 1.6, (30, None, None)),
@@ -397,4 +525,6 @@ ASSETS = {
     "crate_broken": E(lambda b: crate(b, seed=62, broken=True), 1500, .3), "barrel": E(barrel, 1500, .3),
     "campfire": E(campfire, 2500, .4), "wagon": E(wagon, 6000),
     "fence_a": E(fence, 1500), "fence_b": E(lambda b: fence(b, 92, 1), 1500), "signpost": E(post, 1500), "handcart": E(handcart, 2500),
+    "fence_wattle": E(fence_wattle, 1500, .5), "fence_gate": E(fence_gate, 1500, .5),
+    "milestone": E(milestone, 1500, .5), "haycart": E(haycart, 1500, .7),
 }

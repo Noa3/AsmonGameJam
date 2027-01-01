@@ -1,0 +1,304 @@
+[
+ {
+  "file": "game/assets/models/mission3/tower_anchor.glb",
+  "bytes": 755136,
+  "tris": 6250,
+  "verts": 11154,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   11.4,
+   42.18,
+   12.406
+  ],
+  "min": [
+   -5.7,
+   -1.5,
+   -5.7
+  ],
+  "max": [
+   5.7,
+   40.68,
+   6.706
+  ],
+  "used_bones": [],
+  "budget": 6200,
+  "parts": {
+   "base": 804,
+   "tower": 5446
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/tower_anchor_lod1.glb",
+  "bytes": 146676,
+  "tris": 1186,
+  "verts": 2122,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   11.4,
+   42.18,
+   11.4
+  ],
+  "min": [
+   -5.7,
+   -1.5,
+   -5.7
+  ],
+  "max": [
+   5.7,
+   40.68,
+   5.7
+  ],
+  "used_bones": [],
+  "budget": 1700,
+  "parts": {
+   "base": 116,
+   "tower": 1070
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/wall_battlement_10.glb",
+  "bytes": 121968,
+  "tris": 916,
+  "verts": 1768,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.0,
+   5.38,
+   4.945
+  ],
+  "min": [
+   -5.0,
+   -0.3,
+   -2.888
+  ],
+  "max": [
+   5.0,
+   5.08,
+   2.057
+  ],
+  "used_bones": [],
+  "budget": 900,
+  "parts": {
+   "stone": 556,
+   "metal": 360
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/wall_low_10.glb",
+  "bytes": 27496,
+  "tris": 190,
+  "verts": 360,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.13,
+   2.812,
+   1.76
+  ],
+  "min": [
+   -5.13,
+   -0.1,
+   -0.88
+  ],
+  "max": [
+   5.0,
+   2.712,
+   0.88
+  ],
+  "used_bones": [],
+  "budget": 320,
+  "parts": {
+   "stone": 124,
+   "metal": 66
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/wall_turret.glb",
+  "bytes": 130232,
+  "tris": 1018,
+  "verts": 1887,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   6.66,
+   15.8,
+   7.098
+  ],
+  "min": [
+   -3.33,
+   -0.6,
+   -3.768
+  ],
+  "max": [
+   3.33,
+   15.2,
+   3.33
+  ],
+  "used_bones": [],
+  "budget": 1100,
+  "parts": {
+   "stone": 810,
+   "metal": 208
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/fortress_gate.glb",
+  "bytes": 1079612,
+  "tris": 8724,
+  "verts": 15998,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   27.24,
+   30.1,
+   11.72
+  ],
+  "min": [
+   -13.62,
+   -1.5,
+   -5.86
+  ],
+  "max": [
+   13.62,
+   28.6,
+   5.86
+  ],
+  "used_bones": [],
+  "budget": 8750,
+  "parts": {
+   "stone": 5074,
+   "metal": 3650
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/lift_engine.glb",
+  "bytes": 680720,
+  "tris": 5736,
+  "verts": 10070,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   12.8,
+   21.245,
+   11.421
+  ],
+  "min": [
+   -6.4,
+   -21.495,
+   -5.711
+  ],
+  "max": [
+   6.4,
+   -0.25,
+   5.711
+  ],
+  "used_bones": [],
+  "budget": 5750,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/lift_engine_lod1.glb",
+  "bytes": 212228,
+  "tris": 1768,
+  "verts": 3122,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   12.8,
+   21.245,
+   11.421
+  ],
+  "min": [
+   -6.4,
+   -21.495,
+   -5.711
+  ],
+  "max": [
+   6.4,
+   -0.25,
+   5.711
+  ],
+  "used_bones": [],
+  "budget": 2200,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_mooring.glb",
+  "bytes": 506196,
+  "tris": 3840,
+  "verts": 7495,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   14.648,
+   12.15,
+   31.009
+  ],
+  "min": [
+   -7.324,
+   -2.6,
+   -7.324
+  ],
+  "max": [
+   7.324,
+   9.55,
+   23.685
+  ],
+  "used_bones": [],
+  "budget": 4200,
+  "parts": {
+   "stone": 732,
+   "metal": 3108
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/dock_mooring_lod1.glb",
+  "bytes": 276244,
+  "tris": 2144,
+  "verts": 4061,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   15.169,
+   12.15,
+   31.269
+  ],
+  "min": [
+   -7.584,
+   -2.6,
+   -7.584
+  ],
+  "max": [
+   7.584,
+   9.55,
+   23.685
+  ],
+  "used_bones": [],
+  "budget": 2150,
+  "parts": {
+   "stone": 732,
+   "metal": 1412
+  },
+  "flags": []
+ }
+]

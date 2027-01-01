@@ -95,7 +95,7 @@ def gdshaderinc():
 # Texture layers in the order of SurfaceLibrary.ENV_LAYERS: (recipe, size of one tile in metres).
 ENV_LAYERS = [("env_cliff", 4.0), ("env_limestone", 2.5), ("env_ashlar", 4.0), ("env_rooftile", 2.0),
               ("env_plaster", 3.0), ("env_planks", 2.0), ("env_bark", 1.2), ("env_moss", 2.0),
-              ("env_soil", 3.0), ("env_rubble", 2.5)]
+              ("env_soil", 3.0), ("env_rubble", 2.5), ("env_marble", 2.5)]
 TRI, FLAT = 1, 0     # triplanar in object space, or the UV of the model (metres)
 ENV = {
     # name: (id, layer, mapping, tile size factor, colour, recolour 0..1, rough offset, metallic,
@@ -127,6 +127,10 @@ ENV = {
     "cloth":     (21, 4, FLAT, .6, "#6e2a22", 1, .05, 0, .3, .20, .05, .8, .12),
     # foundry brick: the ashlar courses at a quarter of their size; tone steps stay below .11 so that courses line up
     "brick":     (22, 2, FLAT, .28, "#a4583c", 1, .02, 0, .9, .45, .12, .9, .09),
+    # Mission 3 sky fortress: dark blue-grey ashlar slabs of the deck (ashlar courses at full size)
+    "slate":     (26, 2, FLAT, 1.0, "#6b7079", 1, -.04, 0, 1.0, .42, .18, .72, .12),
+    # duel court floor (M3-ARENA): ivory marble, polish worn dull so that attack warnings stay readable; veins from the env_marble tile; tone steps move each slab
+    "marble":    (27, 10, FLAT, 1.0, "#ffffff", 0, .18, 0, .30, .16, .0, .42, .13),
 }
 
 

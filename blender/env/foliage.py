@@ -365,6 +365,7 @@ ASSETS |= {
     "grass_a": F(tuft(.48, .5, 601, "grass", 9), 300),
     "grass_b": F(tuft(.34, .7, 602, "grass", 11, lean=.75), 300),
     "grass_c": F(tuft(.62, .4, 603, "grass", 7, lean=.3), 300),
+    "grass_lod": F(tuft(.42, .95, 606, "grass", 3, lean=.6, wide=1.1), 60),
     "flower_a": F(tuft(.42, .4, 604, "daisy", 6, lean=.25, wide=.5), 300),
     "flower_b": F(tuft(.50, .4, 605, "bell", 6, lean=.25, wide=.5), 300),
 }

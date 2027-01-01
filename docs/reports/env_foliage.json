@@ -592,5 +592,32 @@
   "used_bones": [],
   "budget": 300,
   "flags": []
+ },
+ {
+  "file": "game/assets/models/env/grass_lod.glb",
+  "bytes": 2768,
+  "tris": 18,
+  "verts": 24,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   0.578,
+   0.365,
+   0.576
+  ],
+  "min": [
+   -0.34,
+   -0.02,
+   -0.35
+  ],
+  "max": [
+   0.238,
+   0.345,
+   0.227
+  ],
+  "used_bones": [],
+  "budget": 60,
+  "flags": []
  }
 ]

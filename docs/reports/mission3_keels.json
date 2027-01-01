@@ -1,0 +1,176 @@
+[
+ {
+  "file": "game/assets/models/mission3/keel_a.glb",
+  "bytes": 523620,
+  "tris": 4300,
+  "verts": 7725,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   67.681,
+   41.659,
+   34.519
+  ],
+  "min": [
+   -31.267,
+   -41.539,
+   -18.891
+  ],
+  "max": [
+   36.414,
+   0.12,
+   15.628
+  ],
+  "used_bones": [],
+  "budget": 4400,
+  "parts": {
+   "rock": 2876,
+   "iron": 1424
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/keel_b.glb",
+  "bytes": 782516,
+  "tris": 5614,
+  "verts": 11647,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   105.857,
+   56.992,
+   74.099
+  ],
+  "min": [
+   -52.624,
+   -56.859,
+   -34.869
+  ],
+  "max": [
+   53.233,
+   0.133,
+   39.231
+  ],
+  "used_bones": [],
+  "budget": 5650,
+  "parts": {
+   "rock": 3834,
+   "iron": 1780
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/keel_c.glb",
+  "bytes": 466420,
+  "tris": 3556,
+  "verts": 6901,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   40.622,
+   31.681,
+   32.625
+  ],
+  "min": [
+   -20.516,
+   -31.561,
+   -16.736
+  ],
+  "max": [
+   20.106,
+   0.12,
+   15.889
+  ],
+  "used_bones": [],
+  "budget": 3700,
+  "parts": {
+   "rock": 2310,
+   "iron": 1246
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/keel_a_lod1.glb",
+  "bytes": 114308,
+  "tris": 860,
+  "verts": 1677,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   67.413,
+   41.545,
+   30.382
+  ],
+  "min": [
+   -31.204,
+   -41.425,
+   -14.819
+  ],
+  "max": [
+   36.209,
+   0.12,
+   15.563
+  ],
+  "used_bones": [],
+  "budget": 950,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/keel_b_lod1.glb",
+  "bytes": 159892,
+  "tris": 1033,
+  "verts": 2373,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   102.866,
+   56.379,
+   68.771
+  ],
+  "min": [
+   -51.946,
+   -56.259,
+   -34.229
+  ],
+  "max": [
+   50.92,
+   0.12,
+   34.542
+  ],
+  "used_bones": [],
+  "budget": 1100,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/keel_c_lod1.glb",
+  "bytes": 106648,
+  "tris": 682,
+  "verts": 1574,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   39.014,
+   31.46,
+   31.683
+  ],
+  "min": [
+   -19.604,
+   -31.34,
+   -15.955
+  ],
+  "max": [
+   19.41,
+   0.12,
+   15.728
+  ],
+  "used_bones": [],
+  "budget": 800,
+  "flags": []
+ }
+]

@@ -1,0 +1,184 @@
+[
+ {
+  "file": "game/assets/models/mission3/bridge_span.glb",
+  "bytes": 292676,
+  "tris": 2096,
+  "verts": 4325,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.148,
+   3.14,
+   21.0
+  ],
+  "min": [
+   -5.06,
+   -1.68,
+   -10.5
+  ],
+  "max": [
+   5.088,
+   1.46,
+   10.5
+  ],
+  "used_bones": [],
+  "budget": 2100,
+  "parts": {
+   "stone": 132,
+   "metal": 1964
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/bridge_span_lod1.glb",
+  "bytes": 129656,
+  "tris": 992,
+  "verts": 1881,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.12,
+   2.865,
+   21.026
+  ],
+  "min": [
+   -5.06,
+   -1.68,
+   -10.513
+  ],
+  "max": [
+   5.06,
+   1.185,
+   10.513
+  ],
+  "used_bones": [],
+  "budget": 1000,
+  "parts": {
+   "stone": 132,
+   "metal": 860
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/bridge_end.glb",
+  "bytes": 375264,
+  "tris": 2688,
+  "verts": 5559,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.54,
+   20.96,
+   22.4
+  ],
+  "min": [
+   -5.27,
+   -19.5,
+   -10.0
+  ],
+  "max": [
+   5.27,
+   1.46,
+   12.4
+  ],
+  "used_bones": [],
+  "budget": 2800,
+  "parts": {
+   "stone": 266,
+   "metal": 2422
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/bridge_pylon.glb",
+  "bytes": 183020,
+  "tris": 1452,
+  "verts": 2695,
+  "surfaces": 1,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.4,
+   19.598,
+   20.9
+  ],
+  "min": [
+   -5.2,
+   -20.998,
+   -10.45
+  ],
+  "max": [
+   5.2,
+   -1.4,
+   10.45
+  ],
+  "used_bones": [],
+  "budget": 1500,
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/bridge_approach.glb",
+  "bytes": 355192,
+  "tris": 2746,
+  "verts": 5240,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   19.0,
+   23.77,
+   55.18
+  ],
+  "min": [
+   -9.5,
+   -13.8,
+   -27.59
+  ],
+  "max": [
+   9.5,
+   9.97,
+   27.59
+  ],
+  "used_bones": [],
+  "budget": 2900,
+  "parts": {
+   "stone": 588,
+   "metal": 2158
+  },
+  "flags": []
+ },
+ {
+  "file": "game/assets/models/mission3/bridge_ramp.glb",
+  "bytes": 272872,
+  "tris": 2002,
+  "verts": 4024,
+  "surfaces": 2,
+  "images": 0,
+  "bones": [],
+  "size": [
+   10.22,
+   8.758,
+   22.24
+  ],
+  "min": [
+   -5.11,
+   -1.574,
+   -11.12
+  ],
+  "max": [
+   5.11,
+   7.184,
+   11.12
+  ],
+  "used_bones": [],
+  "budget": 2050,
+  "parts": {
+   "stone": 66,
+   "metal": 1936
+  },
+  "flags": []
+ }
+]
