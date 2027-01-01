@@ -191,6 +191,7 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - The scale of bone `root` (1.03 to 1.16) brings each type to its listed height. Animations must not key the scale of `root`.
 - `rig["stance"]` makes `ship.export_glb` write the pose; every rig without it is exported in rest as before.
 - Instance parameter `variant` (0..1, -1 = off) changes cloth tone, soot and rust and hides some loose parts (`with loose(b, n)`), same draw call.
+- Signs: `RUNE` only on the kite shields (`emblem`, small and sooty). Banner: `forge_sign`, a flame above an anvil. Tower shield: two stripes.
 - Far version: hang the mesh of `_lod1` on the near skeleton (`_far_version` in `ValleyReview.gd`), switch at 30 m by visibility range.
 - Surfaces `oxblood`, `harness`, `old_plate`, `mail`, `coal`: calm grain for man-sized figures; `leather`, `old_iron`, `rubber` look speckled there.
 

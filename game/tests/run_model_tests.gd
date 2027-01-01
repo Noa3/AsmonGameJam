@@ -102,6 +102,20 @@ func _run() -> void:
 	p._on_phase_enter(2)
 	_check(not (p._parts["shield_1_part"] as MeshInstance3D).visible and (p._parts["torso_broken"] as MeshInstance3D).visible, "Paladin phase 2: shield gone, torn armour shown")
 	p.queue_free()
+	# regular enemies: near and far mesh on one skeleton, individual look
+	for elite: bool in [false, true]:
+		for i in (1 if elite else 4):
+			var mob := Node3D.new()
+			root.add_child(mob)
+			_check(EnemyModels.attach(mob, elite, i), "soldier %d (elite %s) gets a model" % [i, elite])
+			var meshes := mob.find_children("*", "MeshInstance3D", true, false)
+			var near := meshes[0] as MeshInstance3D
+			var far := mob.find_child("Far", true, false) as MeshInstance3D
+			_check(far != null and far.get_node_or_null(far.skeleton) is Skeleton3D and far.get_node(far.skeleton) == near.get_node(near.skeleton), "its far version hangs on the same skeleton")
+			if far != null:
+				_check(near.visibility_range_end == far.visibility_range_begin and far.visibility_range_begin > 0.0, "near and far version take turns")
+				_check(far.get_instance_shader_parameter("variant") == near.get_instance_shader_parameter("variant") and near.get_instance_shader_parameter("variant") != null, "both show the same variant")
+			mob.queue_free()
 	await _ticks(2)
 	print("--- %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)

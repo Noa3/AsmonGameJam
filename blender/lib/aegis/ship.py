@@ -106,7 +106,8 @@ def export_glb(path, objects, rig=None):
         filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=True,
         export_animations=False, export_morph=False, export_skins=rig is not None,
         export_influence_nb=4, export_all_influences=False, export_def_bones=False,
-        export_rest_position_armature=True, export_vertex_color="NAME",
+        export_rest_position_armature=not (rig and rig.get("stance")),   # a stance is a pose in the node transforms, the bind pose stays
+        export_vertex_color="NAME",
         export_vertex_color_name="surf", export_image_format="NONE", export_tangents=False,
         export_texcoords=True, export_normals=True, export_materials="EXPORT",
         export_extras=False, export_cameras=False, export_lights=False)

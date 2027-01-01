@@ -5,7 +5,7 @@ SURFACES belongs to machines (mech_part.gdshader), ENV to rocks, ruins, wood and
 `python3 blender/lib/aegis/palette.py` writes game/assets/shaders/aegis_palette.gdshaderinc
 and env_palette.gdshaderinc from them.
 Row: id, kind, colour 1, colour 2, edge/chip colour, dirt colour, (roughness lo, hi), metallic,
-     edge strength, glow (0 none, 1 crystal, 2 filigree, 3 eye, 4 heat), detail layer
+     edge strength, glow (0 none, 1 crystal, 2 filigree, 3 eye, 4 heat, 5 coals), detail layer
 Detail layers: 0 enamel, 1 metal, 2 leather and rubber, 3 cloth, 4 wood (grain along U, so along the longer
 side of a box face; lay boards out accordingly).
 """
@@ -56,8 +56,14 @@ SURFACES = {
     "cloth_wine": (38, "cloth", "#42191d", "#240d11", "#6a3c3a", "#0e0506", (.78, .95), 0, .10, 0, 3),   # Crimson Claw: cape
     "old_iron":  (39, "soft", "#423c37", "#54301f", "#8b7f70", "#140c08", (.52, .88), .25, .55, 0, 2),   # pitted iron, half rusted
     "enamel":    (40, "paint", "#19352a", "#10231b", "#7d6a48", "#0a0f0c", (.28, .58), 0, 1.0, 0, 0),   # aged machine enamel, bottle green
+    "coal":      (41, "glow", "#ff6a1c", "#3a0a04", "#ffd9a0", "#120806", (.80, .95), 0, 0, 5, 1),   # bed of coals: black crust, glowing cracks (kind glow 5)
+    "mail":      (42, "metal", "#55514b", "#35302b", "#b9b2a4", "#100d0a", (.34, .60), 1, .60, 0, 3),   # chain mail: metal with the weave of the cloth layer
+    "temper":    (43, "metal", "#8a6a4a", "#4b3f63", "#9db4cf", "#120c10", (.20, .48), 1, .85, 0, 1),   # steel with heat colours, straw to violet: where Aether light leaves a machine
+    "oxblood":   (44, "cloth", "#390c0c", "#1f0707", "#4c211d", "#0a0504", (.84, .97), 0, .10, 0, 3),   # iron soldiers: dark, fine weave (grain in mech_part.gdshader)
+    "harness":   (45, "soft", "#291a12", "#180f0a", "#523b28", "#080504", (.58, .78), 0, .45, 0, 2),   # smooth dark strap leather, fine grain
+    "old_plate": (46, "paint", "#35322f", "#3a2a22", "#857868", "#120b08", (.54, .86), .30, 1.0, 0, 0),   # iron soldiers: scorched plate, rust in the chips, no pitting
 }
-COUNT = 41
+COUNT = 47
 # Colour areas the player can change (model list 4.7a): 1 primary, 2 secondary, 3 tertiary.
 # Only the player material switches recolouring on; enemies use the same ids in fixed colours.
 GROUP = {"ivory": 1, "ivory2": 1, "gold": 2, "filigree": 2, "cloth_red": 3}

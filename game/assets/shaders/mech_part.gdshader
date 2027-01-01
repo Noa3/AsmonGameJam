@@ -24,6 +24,8 @@ uniform float repair_ratio : hint_range(0.0, 1.0) = 0.0;
 instance uniform float part_rarity : hint_range(-1.0, 2.0) = -1.0;
 instance uniform float part_wear : hint_range(-1.0, 1.0) = -1.0;
 instance uniform float part_repair : hint_range(-1.0, 1.0) = -1.0;
+/// Crowd soldiers: 0..1 changes cloth tone, soot and rust and hides some loose parts (UV3.x >= 2). Below 0: off.
+instance uniform float variant : hint_range(-1.0, 1.0) = -1.0;
 /// 0 idle (amber), 1 full boost (turquoise), GDD 6.3.
 uniform float thrust_level : hint_range(0.0, 1.0) = 0.0;
 /// Warning glow before a dangerous attack (GDD 8.2), set per mesh instance.
@@ -57,6 +59,9 @@ void vertex() {
 	piece = COLOR.a;
 	tear_expose = CUSTOM0.x;   // UV3.x from the builder: 0 protected, 1 exposed plate
 	wound = CUSTOM0.yzw;
+	if (variant >= 0.0 && wound.z < 0.5 && tear_expose > 1.5 && fract(variant * 7.13 + tear_expose * 0.618) < 0.42) {
+		VERTEX = vec3(0.0);    // this soldier has lost the part
+	}
 }
 
 float hash12(vec2 p) {
@@ -183,6 +188,10 @@ void fragment() {
 	float edge = COLOR.g;
 
 	vec2 uv = UV * TILES[int(layer + 0.5)] / machine_scale + vec2(piece * 7.31, piece * 3.77);
+	bool fine_grain = id == 44 || id == 45;   // oxblood, harness: seen from 2 m on man-sized figures
+	if (fine_grain) {
+		uv *= 2.6;
+	}
 	vec4 data = vec4(0.5);
 	float rough_var = 0.5;
 	vec3 nrm = vec3(0.5, 0.5, 1.0);
@@ -323,6 +332,10 @@ void fragment() {
 		col = mix(tone_a, tone_b, 0.25 + 0.35 * tone);
 		col *= mix(0.84, 1.08, grime);
 		col = mix(col, CEDGE[id], smoothstep(0.60, 1.0, field) * 0.18);
+		if (variant >= 0.0) { // washed out, soaked or brown cloth
+			col *= mix(0.60, 1.30, fract(variant * 5.7));
+			col = mix(col, dot(col, vec3(0.45, 0.45, 0.10)) * vec3(1.30, 0.95, 0.70), 0.50 * fract(variant * 11.3));
+		}
 		col = mix(col, CDIRT[id], clamp(cavity * 0.55 + worn * 0.5 * big, 0.0, 1.0));
 		normal_depth = 0.8;
 	} else { // crystal, eyes, heat
@@ -362,11 +375,26 @@ void fragment() {
 			coat = 0.0;
 		} else if (glow == 3) {
 			emission = col * 1.5;
+		} else if (glow == 5) { // bed of coals: glowing cracks in a black crust, breathes slowly
+			float hot = smoothstep(0.34, 0.60, 0.45 * big + 0.55 * field) * (0.82 + 0.18 * sin(TIME * 1.7 + piece * 40.0 + UV.x * 9.0));
+			col = mix(CDIRT[id], C2[id], hot);
+			emission = mix(C2[id] * 1.2, C1[id] * 3.6, hot * hot);
+			rough = 0.9;
 		} else {
 			vec3 hot = mix(C1[id], vec3(0.06, 0.75, 0.95), thrust_level);
 			col = hot;
 			emission = hot * mix(0.9, 7.0, thrust_level);
 		}
+	}
+	if (fine_grain) {
+		normal_depth = 0.30;
+	}
+	if (variant >= 0.0 && kind < 3) { // soot and rust differ from soldier to soldier
+		float s_ = fract(variant * 3.1) * 0.50 * smoothstep(0.35, 0.65, big);
+		float r_ = smoothstep(0.60 - 0.20 * fract(variant * 17.9), 0.95, big * 0.6 + grime * 0.4) * 0.65;
+		col = mix(col * (1.0 - s_), RUST * 0.75, r_);
+		rough = mix(rough, 0.88, max(s_, r_));
+		metal *= 1.0 - max(s_ * 0.5, r_ * 0.85);
 	}
 	if (kind == 0 && tier > 0.5 && tier < 1.5) { // slight rim on blue parts
 		float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 4.0);
