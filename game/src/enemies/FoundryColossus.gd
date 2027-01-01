@@ -104,12 +104,22 @@ func take_damage(amount: float, from_position: Vector3 = Vector3.ZERO, stagger: 
 
 func _break_weak(w: Dictionary) -> void:
 	w["broken"] = true
-	(w["node"] as Node3D).visible = false
+	if w.has("part"):
+		show_broken(w["part"], true)
+		set_part_tell(w["part"], 0.0)
+	else:
+		(w["node"] as Node3D).visible = false
 	_shatter((w["node"] as Node3D).global_position, 12, 1.1)
 	CinematicCamera.shake(get_tree(), 0.5, 0.4)
 	weak_point_broken.emit(w["kind"])
 
 func _flash_weak(w: Dictionary, amount: float) -> void:
+	if w.has("part"):
+		set_part_tell(w["part"], amount)
+		get_tree().create_timer(0.15, true, false, true).timeout.connect(func():
+			if not w["broken"]:
+				set_part_tell(w["part"], 0.4))
+		return
 	for m: StandardMaterial3D in w["mats"]:
 		m.emission_energy_multiplier = 2.0 + amount * 5.0
 	get_tree().create_timer(0.15, true, false, true).timeout.connect(func():
@@ -133,11 +143,42 @@ func _on_phase_enter(new_phase: int) -> void:
 		for w in weak_points:
 			w["hp"] = WEAK_HP
 			w["broken"] = false
-			(w["node"] as Node3D).visible = true
-		_set_glow(&"core", 1.0)
-		_shatter(global_position + Vector3(0, height_m * 0.7, 0), 24, 2.0)
+			if w.has("part"):
+				show_broken(w["part"], false)
+				set_part_tell(w["part"], 0.4)
+			else:
+				(w["node"] as Node3D).visible = true
+		show_broken("torso", true)
+		show_broken("chimney_part", true)
+		_set_glow(&"core", 0.6)
+		_shatter(global_position + Vector3(0, height_m * 0.7, 0), 24, 2.0, "res://assets/models/enemies/shatter_%02d.glb", 20)
+
+const MODEL := "res://assets/models/enemies/forge_colossus.glb"
+const CORNERS: Array[String] = ["FL", "FR", "BL", "BR"]
+
+## Real model: four legs, so four knees and four steam pipes are the weak points.
+func _build_model() -> bool:
+	if not _load_model(MODEL, 1.0, {
+			&"right_arm": ["arm_r"], &"left_arm": ["arm_l"],
+			&"legs": ["leg_fl", "leg_fr", "leg_bl", "leg_br"],
+			&"core": ["torso"], &"eyes": ["head_part"], &"body": ["body_part"]},
+			{&"right_arm": "upper_arm.R", &"left_arm": "upper_arm.L"}):
+		return false
+	for c in CORNERS:
+		var lc := c.to_lower()
+		for pair in [[&"knee", "steam_knee_", "knee_"], [&"pipe", "steam_pipe_", "pipe_"]]:
+			var part: String = pair[2] + lc
+			weak_points.append({"node": bone_marker(pair[1] + c), "kind": pair[0], "hp": WEAK_HP,
+					"broken": false, "mats": [], "part": part})
+			set_part_tell(part, 0.4)   # weak points glow softly all the time
+	return true
 
 func _build_visuals() -> void:
+	if _build_model():
+		return
+	_build_placeholder()
+
+func _build_placeholder() -> void:
 	var iron := Color(0.27, 0.26, 0.28)
 	var brass := Color(0.7, 0.5, 0.2)
 	var rust := Color(0.4, 0.22, 0.14)

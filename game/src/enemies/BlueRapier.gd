@@ -15,7 +15,7 @@ func _init() -> void:
 	boss_name = "BLUE RAPIER"
 	boss_subtitle = "Blade of the Thirteenth Strike"
 	max_ap = 1300
-	height_m = 5.5
+	height_m = 4.5
 	move_speed = 10.0
 	stop_distance = 5.5
 	phase_thresholds = []
@@ -48,7 +48,22 @@ func take_damage(amount: float, from_position: Vector3 = Vector3.ZERO, stagger: 
 		return false
 	return super(amount, from_position, stagger)
 
+const MODEL := "res://assets/models/enemies/blue_rapier.glb"
+
 func _build_visuals() -> void:
+	if _load_model(MODEL, 1.1, {
+			&"right_arm": ["arm_r", "rapier"], &"left_arm": ["arm_l"],
+			&"legs": ["leg_l", "leg_r"], &"eyes": ["head"], &"torso": ["torso"]},
+			{&"right_arm": "upper_arm.R", &"left_arm": "upper_arm.L"}):
+		return
+	_build_placeholder()
+
+func enrage() -> void:
+	super()
+	for p in ["torso", "coat", "head"]:
+		show_broken(p, true)
+
+func _build_placeholder() -> void:
 	var blue := Color(0.15, 0.35, 0.75)
 	var pale := Color(0.8, 0.88, 0.95)
 	var dark := Color(0.1, 0.12, 0.2)

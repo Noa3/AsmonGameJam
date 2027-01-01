@@ -37,6 +37,7 @@ func _run() -> void:
 	boss.auto_start = false
 	boss.mark_seen = false
 	boss.honor_save = false
+	boss.use_model = false   # these tests count the placeholder weak points
 	boss.offer_reward = false
 	root.add_child(boss)
 	boss.global_position = Vector3(0, 0.1, -25)
