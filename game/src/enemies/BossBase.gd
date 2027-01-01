@@ -366,7 +366,7 @@ func _run_attack(delta: float) -> void:
 				var off := target.global_position - global_position
 				var flat := Vector3(off.x, 0.0, off.z)
 				var side: float = absf(flat.dot(Vector3(_locked_dir.z, 0, -_locked_dir.x)))
-				if flat.length() < 4.2 and side < float(d.get("width", 3.6)) * 0.5 + 0.8 and absf(off.y) < height_m:
+				if flat.length() < height_m * 0.7 and side < float(d.get("width", 3.6)) * 0.5 + 0.8 and absf(off.y) < height_m:
 					_hit_once = true
 					_deal_damage(d)
 		"flurry":
@@ -555,24 +555,25 @@ func begin_entrance() -> void:
 		cam.show_title(boss_name, boss_subtitle, _cs(2.0))
 		_finish_entrance(false)
 		return
+	var k := height_m / 6.0
 	var fwd := _dir_to_player()
 	var right := fwd.cross(Vector3.UP)
 	var p := global_position
 	var shots: Array[Dictionary] = [
-		CinematicCamera.shot(p + fwd * 13.0 + Vector3(0, 0.6, 0), p + fwd * 9.0 + Vector3(0, 1.4, 0),
+		CinematicCamera.shot(p + fwd * 13.0 * k + Vector3(0, 0.6, 0), p + fwd * 9.0 * k + Vector3(0, 1.4, 0),
 			p + Vector3(0, height_m * 0.45, 0), _cs(2.4), 70.0, 55.0, p + Vector3(0, height_m * 0.7, 0)),
-		CinematicCamera.shot(p + fwd * 6.5 + right * 2.5 + Vector3(0, height_m * 0.9, 0),
-			p + fwd * 5.0 + right * 1.2 + Vector3(0, height_m * 0.92, 0),
+		CinematicCamera.shot(p + fwd * 6.5 * k + right * 2.5 * k + Vector3(0, height_m * 0.9, 0),
+			p + fwd * 5.0 * k + right * 1.2 * k + Vector3(0, height_m * 0.92, 0),
 			p + Vector3(0, height_m * 0.9, 0), _cs(1.8), 45.0, 32.0),
-		CinematicCamera.shot(p + fwd * 7.0 + right * 7.0 + Vector3(0, 2.0, 0),
-			p + fwd * 20.0 + right * 5.0 + Vector3(0, 5.5, 0),
+		CinematicCamera.shot(p + fwd * 7.0 * k + right * 7.0 * k + Vector3(0, 2.0, 0),
+			p + fwd * 20.0 * k + right * 5.0 * k + Vector3(0, 5.5, 0),
 			p + Vector3(0, height_m * 0.5, 0), _cs(2.0), 60.0, 72.0),
 	]
 	var idx_handler := func(i: int) -> void:
 		if i == 1:
 			# the roar
 			get_tree().call_group(&"mech_camera", &"shake", 0.5, 0.6)
-			_spawn_shockwave(11.0)
+			_spawn_shockwave(11.0 * k)
 			cam.flash(Color(1, 0.85, 0.6), 0.2)
 			cam.show_title(boss_name, boss_subtitle, _cs(3.4))
 	cam.shot_changed.connect(idx_handler)
@@ -608,12 +609,13 @@ func _run_phase_change() -> void:
 	get_tree().call_group(&"mech_camera", &"shake", 0.6, 0.5)
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color(1, 0.9, 0.7), 0.25)
+	var k := height_m / 6.0
 	var fwd := _dir_to_player()
 	var right := fwd.cross(Vector3.UP)
 	var p := global_position
 	var shots: Array[Dictionary] = [
-		CinematicCamera.shot_pull_back(p + fwd * 8.0 + right * 3.0 + Vector3(0, 3.5, 0),
-			p + fwd * 20.0 + right * 7.0 + Vector3(0, 7.5, 0), p + Vector3(0, height_m * 0.55, 0),
+		CinematicCamera.shot_pull_back(p + fwd * 8.0 * k + right * 3.0 * k + Vector3(0, 3.5, 0),
+			p + fwd * 20.0 * k + right * 7.0 * k + Vector3(0, 7.5, 0), p + Vector3(0, height_m * 0.55, 0),
 			_cs(1.7), 50.0, 78.0),
 	]
 	cam.play(shots, _cam_opts({"skippable": false}))
@@ -634,10 +636,11 @@ func _run_finisher() -> void:
 	var cam := CinematicCamera.shared(get_tree())
 	cam.flash(Color.WHITE, 0.3)
 	get_tree().call_group(&"mech_camera", &"shake", 0.5, 0.5)
+	var k := height_m / 6.0
 	var away := -_dir_to_player()
 	var start_deg := rad_to_deg(atan2(-away.x, -away.z)) + 180.0
 	var center := _chest()
-	cam.play([CinematicCamera.shot_orbit(center, 13.0, 2.5, start_deg, start_deg + 120.0, _cs(2.3), 52.0, 36.0, 9.0)],
+	cam.play([CinematicCamera.shot_orbit(center, 13.0 * k, 2.5 * k, start_deg, start_deg + 120.0, _cs(2.3), 52.0, 36.0, 9.0 * k)],
 			_cam_opts({"skippable": false}))
 	await get_tree().create_timer(_cs(1.25), true, false, true).timeout
 	_explode()
@@ -656,7 +659,7 @@ func _explode() -> void:
 	get_tree().call_group(&"mech_camera", &"shake", 0.9, 0.8)
 	_visual.visible = false
 	_shatter(_chest(), 26, 1.6)
-	_spawn_shockwave(14.0)
+	_spawn_shockwave(14.0 * height_m / 6.0)
 
 ## Flying placeholder shrapnel. Real VFX replaces it later; the call sites stay the same.
 func _shatter(pos: Vector3, count: int, scale: float) -> void:
