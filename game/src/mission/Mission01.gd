@@ -1,0 +1,172 @@
+class_name Mission01
+extends Node3D
+## Mission 1 "Valley of the Sword" (~15 min, GDD 8 + docs/MISSIONS.md).
+## Flow: DROP -> ZONE_A -> TRAVERSE (+optional CAMP) -> ZONE_B -> BOSS -> DONE
+## Interfaces for other tasks:
+##   signal objective_changed(key, text)      HUD: always show `text` (MissionText keys)
+##   signal progress_changed(kos, total)       HUD: K.O. counter of the current zone
+##   signal section_changed(section)           music/sound: switch layers per section
+##   signal boss_fight_requested(spawn, arena) boss task: spawn Iron Paladin at `spawn`, centre `arena`
+##   func boss_defeated()                      boss task calls this when the fight is won
+##   signal mission_completed                  SaveSystem.complete_mission is already called
+##   MissionCheckpoint nodes in group "checkpoint"; respawn_at_checkpoint() after player death
+
+enum Section { DROP, ZONE_A, TRAVERSE, ZONE_B, BOSS, DONE }
+
+signal objective_changed(key: StringName, text: String)
+signal progress_changed(kos: int, total: int)
+signal section_changed(section: int)
+signal checkpoint_saved(id: StringName)
+signal camp_looted
+signal boss_fight_requested(spawn: Vector3, arena: Vector3)
+signal mission_completed
+
+const MISSION_ID := &"m1_valley"
+## Hand-over point for the intro/drop task: the mission begins when the player lands.
+## The intro places the mech anywhere above LANDING_POINT (fall path is free of terrain),
+## e.g. Vector3(0, DROP_HEIGHT, 0), and the DROP section ends on MechBody.landed.
+const LANDING_POINT := Vector3(0, 0, -20)
+const DROP_HEIGHT := 260.0
+const ZONE_A_WAVES := [{"mobs": 8, "elites": 0}, {"mobs": 9, "elites": 3}, {"mobs": 10, "elites": 4}]
+const ZONE_B_WAVES := [{"mobs": 12, "elites": 2}, {"mobs": 12, "elites": 4}, {"mobs": 14, "elites": 6}]
+const FTUE_PASSIVE_SECONDS := 90.0   # GDD 9: first 90 s enemies do not attack
+
+var section: int = Section.DROP
+var terrain: ValleyTerrain
+var player: MechBody
+var camera: MechCamera
+var spawner_a: WaveSpawner
+var spawner_b: WaveSpawner
+var camp_done := false
+var lang := "de"
+var checkpoints := {}   # id -> MissionCheckpoint
+
+func _ready() -> void:
+	MechInput.ensure_actions()
+	terrain = ValleyTerrain.new()
+	terrain.name = "Terrain"
+	add_child(terrain)
+	terrain.build()
+	_build_triggers()
+	_spawn_player()
+	var resume: StringName = SaveSystem.current_checkpoint(MISSION_ID)
+	match resume:
+		&"zone_b": _enter(Section.ZONE_B, true)
+		&"boss": _enter(Section.BOSS, true)
+		_: _enter(Section.DROP)
+
+# ------------------------------------------------------------ setup
+func _spawn_player() -> void:
+	var cls: Script = Klinge
+	match str(SaveSystem.data.get("mech", "klinge")):
+		"falke": cls = Falke
+		"bastion": cls = Bastion
+	player = cls.new()
+	add_child(player)
+	var c: Dictionary = SaveSystem.data.get("colors", {})
+	player.set_colors(Color(c.get("primary", "#EDE3C7")), Color(c.get("accent", "#D9A833")))
+	var combat := MechCombat.new()
+	combat.body = player
+	player.add_child(combat)
+	camera = MechCamera.new()
+	add_child(camera)
+	camera.target = player
+	player.global_position = LANDING_POINT + Vector3(0, DROP_HEIGHT, 0)
+
+func _build_triggers() -> void:
+	_checkpoint(&"landing", LANDING_POINT + Vector3(0, 0, -10), 25.0).reached.connect(func(_i): _on_landed(0.0))
+	_checkpoint(&"zone_b", Vector3(0, 0, ValleyTerrain.RIVER_Z - 45.0), 40.0).reached.connect(func(_i): _on_crossed())
+	_checkpoint(&"boss", Vector3(0, 0, ValleyTerrain.BOSS_Z + 60.0), 30.0).reached.connect(func(_i): _on_boss_gate())
+	var camp := MissionCheckpoint.new()   # reuse as plain trigger; does not save
+	camp.id = &"camp"
+	camp.radius = 8.0
+	camp.position = ValleyTerrain.CAMP_POS + Vector3(8, 1, 2)
+	add_child(camp)
+	camp.reached.connect(func(_i): _on_camp())
+	camp.set_meta(&"no_save", true)
+	spawner_a = _spawner(Vector3(0, 0, ValleyTerrain.ZONE_A_Z), ZONE_A_WAVES, FTUE_PASSIVE_SECONDS)
+	spawner_b = _spawner(Vector3(0, 0, ValleyTerrain.ZONE_B_Z), ZONE_B_WAVES, 0.0)
+	spawner_a.cleared.connect(func(): _enter(Section.TRAVERSE))
+	spawner_b.cleared.connect(func(): _enter(Section.BOSS))
+	spawner_a.progress.connect(func(k, t): progress_changed.emit(k, t))
+	spawner_b.progress.connect(func(k, t): progress_changed.emit(k, t))
+
+func _checkpoint(id: StringName, pos: Vector3, radius: float) -> MissionCheckpoint:
+	var cp := MissionCheckpoint.new()
+	cp.mission = MISSION_ID
+	cp.id = id
+	cp.radius = radius
+	cp.position = pos
+	cp.add_to_group(&"checkpoint")
+	add_child(cp)
+	checkpoints[id] = cp
+	return cp
+
+func _spawner(pos: Vector3, waves: Array, passive: float) -> WaveSpawner:
+	var s := WaveSpawner.new()
+	s.position = pos
+	s.passive_seconds = passive
+	add_child(s)
+	s.configure(waves)
+	return s
+
+# ------------------------------------------------------------ flow
+func _enter(s: int, resumed := false) -> void:
+	section = s
+	section_changed.emit(s)
+	match s:
+		Section.DROP:
+			_objective(&"obj_drop")
+			player.landed.connect(_on_landed, CONNECT_ONE_SHOT)
+		Section.ZONE_A:
+			_objective(&"obj_zone_a")
+			spawner_a.start()
+		Section.TRAVERSE:
+			_objective(&"obj_traverse")
+		Section.ZONE_B:
+			if resumed:
+				player.global_position = checkpoints[&"zone_b"].respawn_position()
+			_objective(&"obj_zone_b")
+			spawner_b.start()
+		Section.BOSS:
+			if resumed:
+				player.global_position = checkpoints[&"boss"].respawn_position()
+			_objective(&"obj_boss")
+		Section.DONE:
+			_objective(&"obj_done")
+
+func _objective(key: StringName) -> void:
+	objective_changed.emit(key, MissionText.get_text(key, lang))
+
+func _on_landed(_speed: float) -> void:
+	if section != Section.DROP:
+		return
+	_enter(Section.ZONE_A)
+
+func _on_crossed() -> void:
+	if section == Section.TRAVERSE:
+		_enter(Section.ZONE_B)
+
+func _on_boss_gate() -> void:
+	if section == Section.BOSS:
+		SaveSystem.reach_checkpoint(MISSION_ID, &"boss")
+		boss_fight_requested.emit(Vector3(0, 0, ValleyTerrain.BOSS_Z - 20.0), Vector3(0, 0, ValleyTerrain.BOSS_Z))
+
+func _on_camp() -> void:
+	if camp_done:
+		return
+	camp_done = true
+	camp_looted.emit()
+
+func boss_defeated() -> void:
+	if section != Section.BOSS:
+		return
+	SaveSystem.complete_mission(MISSION_ID)
+	_enter(Section.DONE)
+	mission_completed.emit()
+
+func respawn_at_checkpoint() -> void:
+	var id: StringName = SaveSystem.current_checkpoint(MISSION_ID)
+	var cp: MissionCheckpoint = checkpoints.get(id, checkpoints[&"landing"])
+	player.global_position = cp.respawn_position()
+	player.velocity = Vector3.ZERO
