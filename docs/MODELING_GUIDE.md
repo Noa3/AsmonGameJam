@@ -220,6 +220,16 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - Attack keys without cuts through the body, as `turns=` from the stance: wind-up `spine_upper:-8;-14;0,upper_arm.L:-30;0;8,forearm.L:-25;0;0,upper_arm.R:-37;-58;0,forearm.R:-27;20;10,hand.R:51;57;55`; strike on the ground `spine_upper:20;10;0,upper_arm.L:20;0;8,upper_arm.R:-2;-3;2,forearm.R:17;-19;-14,hand.R:73;-126;-144`.
 - `captain=14 views=mobs_near` in `ValleyReview` shows him 14 m away beside Klinge and two soldiers.
 
+## Steam lancer and wasp drone (`blender/enemies/grunt.py`, `drone.py`, shared parts in `rigkit.py`)
+
+- Both files show a stance that is only a pose (`charge()`, `hover()`); the bind pose is neutral (Godot takes the stance as rest pose, as with the soldiers). `rigkit.skinned(assets, stance, moving)` builds parts, blended weights, soot
+  and stance and drops faces nobody can see. List sliding or opening bones in `moving`, or their hidden stretch is cut away.
+- Hide every `*_broken` mesh after loading. Lancer: `body`, `shield`, `lance`. Drone: `body_part`, `skull`, `sting`, `blade_fl`. Warning glow: `lance` or `sting`.
+- Lancer: bone `pile` slides the lance along its Y (+0.42 strike, -0.20 load), `door` opens the fire door (0 to -110 degrees about Y), `socket_smoke` takes the smoke.
+- Drone: origin in the thorax. Beat `wing_FL`, `wing_FR`, `wing_BL`, `wing_BR` about bone X (twist about Y), curl `tail_1` to `tail_5` and `stinger` under with negative X, turn `gear_*` about Y, `gun` aims and `gun_recoil` slides along -Y.
+- Silk is a second surface (`piece["film"] = True`, material `membrane`); its shader must not get instance uniforms.
+- Far version: hang the one mesh of `_lod1` on the near skeleton and set the same distance on ALL near meshes (`_guests` in `ValleyReview.gd`, option `guests=steam_lancer:5,wasp_drone:6`).
+
 ## Wrecks of player mechs
 
 `blender/enemies/hulks.py` (ENM-HULK) poses the part functions of a mech module into one static mesh of 15,000 triangles.

@@ -16,6 +16,7 @@ const MATERIALS := {
 	"repair_gel_tank": "res://assets/materials/repair_gel_tank.tres",
 	"creature": "res://assets/materials/creature.tres",
 	"creature_fur": "res://assets/materials/creature_fur.tres",
+	"membrane": "res://assets/materials/membrane.tres",
 	"aether_core": "res://assets/materials/aether_core.tres",
 	"toon_skin": "res://assets/materials/toon_skin.tres",
 	"toon_hair": "res://assets/materials/toon_hair.tres",
