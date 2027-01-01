@@ -32,3 +32,5 @@ Regenerate everything: `python3 tools/audio/gen_sfx.py && python3 tools/audio/ge
 - Twitch, YouTube and trailers are not named. A trailer might count as "film/TV" (our inference, unclear): the boss track should not be in the trailer unless this is clarified or the plan is upgraded.
 - Limits: 17 min generation, 30 min download per month, no WAV/192 kbps downloads.
 - Prompts must not contain artist, songwriter, song, album, publisher or label names, nor lyrics. We are responsible for clearing the output before use (§3.1).
+
+**Decision 2027-01-01 (Noa): no ElevenLabs outside voices.** `boss_elevenlabs_candidate.ogg` was removed from the project; it was never used in the game.
