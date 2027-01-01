@@ -1,6 +1,6 @@
 # AEGIS — Mission concept (draft for Noa, easy to change)
 
-Status: **proposal**. Mission 1 is in GDD §8. Missions 2 and 3 below are new.
+Status: **approved by Noa 2027-01-01** (Mission 1 shortened to ~15 min, Foundry Colossus, Crimson Claw + Blue Rapier as Mission 3 bosses). Details below are still proposals. Mission 1 is in GDD §8. Missions 2 and 3 below are new.
 Jam rule: at least 30 min of play with a clear start and end. Three missions at
 ~12–15 min each give ~40 min and a finished story arc, so Mission 1 should be tightened from
 its GDD estimate (30 min) to about 15 min. If you prefer to keep Mission 1 at 30 min, missions
@@ -50,3 +50,13 @@ Shared: extra rock/ruin kit pieces for reuse.
 1. Mission length split: shorten Mission 1 to ~15 min (recommended) or keep it at 30?
 2. Boss for Mission 2: Foundry Colossus (new) or something else?
 3. Should Crimson Claw / Blue Rapier replace the Iron Paladin (GDD open question 7)?
+
+## Cinematic direction (Noa's wish: impressive cinematic fights and scenes)
+Proposal, to be built after the core combat feels good:
+- **Boss entrances**: every boss gets a short scripted entrance (camera cut, slow push-in, roar/title card), playable in under 10 s and skippable.
+- **Phase changes** (GDD §8.2): time-scale dip, camera pull-back, shrapnel; reuse for all bosses.
+- **Finishers**: the last hit on a boss or elite triggers a short slow-motion finisher camera (orbit, 1–2 s). Player keeps control afterwards.
+- **Parry and riposte** (Klinge): 2-frame freeze, white flash, camera punch-in.
+- **Drop sequences** at the start of each mission as in-engine cutscenes (AnimationPlayer + camera paths).
+- **Set-piece moments**: Mission 2 boss rises out of the foundry hall; Mission 3 duel on a floating platform with the camera framing the two duelists.
+- Camera tooling needed: `CinematicCamera` (path + look-at targets, blend in/out of MechCamera), a `TimeScaleFX` helper, letterbox bars in the HUD.
