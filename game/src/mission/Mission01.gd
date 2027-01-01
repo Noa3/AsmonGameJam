@@ -7,7 +7,7 @@ extends Node3D
 ##   signal progress_changed(kos, total)       HUD: K.O. counter of the current zone
 ##   signal section_changed(section)           music/sound: switch layers per section
 ##   signal boss_fight_requested(spawn, arena) boss task: spawn Iron Paladin at `spawn`, centre `arena`
-##   func boss_defeated()                      boss task calls this when the fight is won
+##   func boss_defeated()                      called on the boss' reward_done (after the reward choice)
 ##   signal mission_completed                  SaveSystem.complete_mission is already called
 ##   MissionCheckpoint nodes in group "checkpoint"; respawn_at_checkpoint() after player death
 
@@ -171,7 +171,7 @@ func _on_boss_gate() -> void:
 			boss = IronPaladin.new()
 			add_child(boss)
 			boss.global_position = spawn
-			boss.defeated.connect(func(_id): boss_defeated())
+			boss.reward_done.connect(func(_p): boss_defeated())   # mission ends after the reward choice
 
 func _on_camp() -> void:
 	if camp_done:

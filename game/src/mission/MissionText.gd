@@ -14,6 +14,15 @@ const TEXTS := {
 	&"cp_landing": {"de": "Speicherpunkt: Landung", "en": "Checkpoint: landing"},
 	&"cp_zone_b": {"de": "Speicherpunkt: Ruinen", "en": "Checkpoint: ruins"},
 	&"cp_boss": {"de": "Speicherpunkt: vor dem Boss", "en": "Checkpoint: before the boss"},
+	&"m2_obj_drop": {"de": "Lande in der Schlucht", "en": "Land in the gorge"},
+	&"m2_obj_yard": {"de": "Räume den Verladebahnhof", "en": "Clear the rail yard"},
+	&"m2_obj_cranes": {"de": "Gleite über die Schlacke zu den Kränen", "en": "Glide over the slag to the cranes"},
+	&"m2_obj_hall": {"de": "Erobere die Gießhalle", "en": "Take the foundry hall"},
+	&"m2_obj_boss": {"de": "Besiege den Schmiede-Koloss", "en": "Defeat the Foundry Colossus"},
+	&"m3_obj_drop": {"de": "Lande auf dem Deck der Himmelsfestung", "en": "Land on the fortress deck"},
+	&"m3_obj_docks": {"de": "Räume die äußeren Docks", "en": "Clear the outer docks"},
+	&"m3_obj_bridge": {"de": "Gleite von Insel zu Insel zum Innenhof", "en": "Glide island to island to the courtyard"},
+	&"m3_obj_finale": {"de": "Besiege Crimson Claw und Blue Rapier", "en": "Defeat Crimson Claw and Blue Rapier"},
 	&"wave_next": {"de": "Nächste Welle!", "en": "Next wave!"},
 }
 
