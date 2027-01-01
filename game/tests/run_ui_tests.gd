@@ -137,6 +137,11 @@ func _run() -> void:
 	_check(not sv.data["equipped"].has(str(int(MechPartData.SlotType.L_LEG))), "unequip to standard part")
 	ws._equip(int(MechPartData.SlotType.L_LEG), &"boss_updraft_leg")
 	_check(sv.is_ability_active(&"updraft"), "equipping boss part activates ability")
+	ws._set_mech("bastion")
+	_check(sv.data["mech"] == "bastion" and ws._preview_mech is Bastion, "workshop switches mech class and preview")
+	s.set_option(&"resolution", 0)
+	_check(s.resolution == 0, "resolution option stored")
+	s.resolution = 2
 	ws._set_color("primary", Color("#C8463C"))
 	_check(sv.data["colors"]["primary"] == "#C8463C", "colour saved")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_ui_save.json"))

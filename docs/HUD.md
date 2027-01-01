@@ -26,6 +26,6 @@ Font ≥ 18, dark backing + outline on everything, 5 % safe margin, damage state
 - Subtitles: `Objectives.subtitle("Kite", "text", duration)` from any scene (queued, respects the Subtitles setting), `Objectives.clear_subtitles()` when a cutscene is skipped. Lives in `SubtitleLayer`, no HUD needed.
 
 ## Not done yet
-Resolution list, Workshop for changing the mech class, hooking `RewardChoice` after the boss (boss task calls it), `Settings.shake_scale()` in the camera.
+Hooking `RewardChoice` after the boss (boss task calls it), `Settings.shake_scale()` in the camera.
 
 Tests: `tests/run_ui_tests.gd`. Screenshot helpers: `tests/shot.gd`, `tests/shot2.gd` (need a display).
