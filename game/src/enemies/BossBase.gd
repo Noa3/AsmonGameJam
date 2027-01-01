@@ -468,10 +468,10 @@ func take_damage(amount: float, _from_position: Vector3 = Vector3.ZERO, _stagger
 	var thr := _next_threshold_ap()
 	if thr >= 0.0 and ap <= thr:
 		ap = thr
-		ap_changed.emit(int(ap), max_ap)
+		_emit_ap()
 		_run_phase_change()
 		return false
-	ap_changed.emit(int(ap), max_ap)
+	_emit_ap()
 	if ap <= 0.0:
 		_run_finisher()
 		return true
@@ -483,6 +483,10 @@ func _next_threshold_ap() -> float:
 	if phase - 1 < phase_thresholds.size():
 		return phase_thresholds[phase - 1] * float(max_ap)
 	return -1.0
+
+func _emit_ap() -> void:
+	ap_changed.emit(int(ap), max_ap)
+	_audio_ap()
 
 func _enter_stagger(duration: float) -> void:
 	_clear_glow()
@@ -505,6 +509,15 @@ func notify_parried() -> bool:
 	_enter_stagger(1.8)
 	parried.emit()
 	return true
+
+# ------------------------------------------------------------------ audio (docs/AUDIO.md)
+func _audio(situation: Dictionary) -> void:
+	var a := get_node_or_null("/root/Audio")
+	if a != null and a.has_method(&"set_situation"):
+		a.set_situation(situation)
+
+func _audio_ap() -> void:
+	_audio({"boss_active": true, "boss_ap": ap / float(max_ap)})
 
 # ------------------------------------------------------------------ cinematics
 func _cs(t: float) -> float:
@@ -530,6 +543,7 @@ func begin_entrance() -> void:
 	if state != State.DORMANT:
 		return
 	_set_state(State.ENTRANCE)
+	_audio({"cutscene": true})
 	entrance_started.emit()
 	var cam := CinematicCamera.shared(get_tree())
 	var seen := false
@@ -575,6 +589,7 @@ func _finish_entrance(_was_skipped: bool) -> void:
 			save.mark_boss_seen(boss_id)
 	_set_state(State.CHASE)
 	_cooldown = 1.0
+	_audio({"cutscene": false, "boss_active": true, "boss_ap": 1.0})
 	entrance_finished.emit()
 
 func _run_phase_change() -> void:
@@ -632,6 +647,7 @@ func _run_finisher() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_method(&"add_ko"):
 		gs.add_ko()
+	_audio({"boss_active": false, "victory": true})
 	defeated.emit(boss_id)
 
 func _explode() -> void:
