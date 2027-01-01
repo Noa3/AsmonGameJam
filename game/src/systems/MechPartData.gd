@@ -15,3 +15,4 @@ enum Rarity { GREY, BLUE, GOLD }
 @export var skin: Skin
 @export var stats: MechPartStats
 @export var lore: String
+@export var ability_id: StringName   ## boss parts only: works while this part is equipped

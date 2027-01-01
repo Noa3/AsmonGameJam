@@ -31,7 +31,9 @@ func _default() -> Dictionary:
 		"gel": 3,
 		"ko_total": 0,
 		"boss_seen": [],           # boss ids whose entrance was watched (skippable next time)
-		"abilities": {},           # boss id -> chosen ability id (permanent, one of two)
+		"rewards": {},             # boss id -> chosen boss part id (one of two, final)
+		"inventory": [],           # part ids the player owns (boss parts; more with the Workshop task)
+		"equipped": {},            # slot index (as string) -> part id
 		"flags": {},               # reserved for story decisions
 	}
 
@@ -111,20 +113,42 @@ func mark_boss_seen(boss: StringName) -> void:
 func can_skip_boss_entrance(boss: StringName) -> bool:
 	return String(boss) in data["boss_seen"]
 
-## ---- boss rewards: after each boss the player keeps ONE of two permanent abilities ----
-## The pair per boss is defined in docs/BOSS-REWARDS.md / the reward table (later data file).
-func choose_ability(boss: StringName, ability: StringName) -> bool:
-	if data["abilities"].has(String(boss)):
+## ---- boss rewards: after each boss the player keeps ONE of two special parts ----
+## The part goes into the inventory and is equipped at once; it only works while equipped.
+func choose_reward(boss: StringName, part_id: StringName) -> bool:
+	if data["rewards"].has(String(boss)):
 		return false   # the choice is final for this playthrough
-	data["abilities"][String(boss)] = String(ability)
+	var found := false
+	for o: Dictionary in BossRewards.options(boss):
+		found = found or o["part_id"] == part_id
+	if not found:
+		return false
+	data["rewards"][String(boss)] = String(part_id)
+	data["inventory"].append(String(part_id))
+	equip(part_id)
+	return true
+
+func reward_pending(boss: StringName) -> bool:
+	return String(boss) in data["boss_seen"] and not data["rewards"].has(String(boss))
+
+func owns_part(part_id: StringName) -> bool:
+	return String(part_id) in data["inventory"]
+
+func equip(part_id: StringName) -> bool:
+	var info := BossRewards.find_part(part_id)
+	if info.is_empty() or not owns_part(part_id):
+		return false
+	data["equipped"][str(int(info["slot"]))] = String(part_id)
 	save_game()
 	return true
 
-func ability_for(boss: StringName) -> StringName:
-	return StringName(data["abilities"].get(String(boss), ""))
+func unequip_slot(slot: MechPartData.SlotType) -> void:
+	data["equipped"].erase(str(int(slot)))
+	save_game()
 
-func has_ability(ability: StringName) -> bool:
-	return String(ability) in data["abilities"].values()
-
-func reward_pending(boss: StringName) -> bool:
-	return String(boss) in data["boss_seen"] and not data["abilities"].has(String(boss))
+## True only while the part that grants the ability is equipped.
+func is_ability_active(ability: StringName) -> bool:
+	for pid: String in data["equipped"].values():
+		if BossRewards.find_part(StringName(pid)).get("ability", &"") == ability:
+			return true
+	return false
