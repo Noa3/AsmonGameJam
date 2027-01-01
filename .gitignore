@@ -16,3 +16,7 @@ Thumbs.db
 
 # Hermes scratch
 *.tmp
+
+# Local scratch and worktrees (keep inside the project folder)
+.tmp/
+.worktrees/

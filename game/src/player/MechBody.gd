@@ -1,0 +1,233 @@
+class_name MechBody
+extends CharacterBody3D
+## Flight + ground controller shared by all three mech classes (GDD §6).
+## States: GROUND -> LAUNCH -> GLIDE -> BOOST -> HOVER -> LAND.
+## Subclasses (Klinge, Falke, Bastion) only override _configure().
+## Visuals are placeholders (capsule + boxes) until real .glb parts arrive.
+
+enum State { GROUND, LAUNCH, GLIDE, BOOST, HOVER, LAND }
+
+signal state_changed(old_state: State, new_state: State)
+signal landed(impact_speed: float)
+
+# ---- class stats (set in _configure) ----
+var mech_name: StringName = &"Mech"
+var height_m: float = 5.0
+var placeholder_color: Color = Color(0.6, 0.6, 0.65)
+var run_speed: float = 9.0
+var glide_speed: float = 22.0
+var max_boost_speed: float = 40.0   ## GDD §6.2 feel target
+var hover_speed: float = 6.0
+var thruster_power: float = 40.0    ## launch acceleration, m/s^2
+var launch_speed: float = 14.0      ## max rise speed while launching
+var launch_time: float = 0.7
+var glide_sink: float = 2.0         ## m/s descent while gliding
+var hover_sink: float = 2.5
+var glide_drag: float = 1.0         ## higher = slower to change glide velocity
+var mass_kg: float = 1.0            ## relative weight; affects sink and landing
+var max_thrust: float = 100.0
+var can_glide: bool = true          ## Bastion blocks this while shield is up
+
+# ---- THRUST economy (per second) ----
+var cost_launch: float = 30.0
+var cost_glide: float = 6.0
+var cost_boost: float = 25.0
+var regen_ground: float = 30.0
+var min_launch_thrust: float = 10.0
+var land_time: float = 0.25
+var gravity: float = 24.0
+
+# ---- runtime ----
+var state: State = State.GROUND
+var state_time: float = 0.0
+var thrust: float = 0.0
+var view_yaw: float = 0.0           ## set by MechCamera; movement is camera relative
+var view_pitch: float = 0.0
+
+# Inputs. With external_input = true tests/AI write these directly.
+var external_input: bool = false
+var in_move: Vector2 = Vector2.ZERO  ## x = right, y = forward (+1 = forward)
+var in_thrust: bool = false
+var in_boost: bool = false
+
+func _ready() -> void:
+	_configure()
+	thrust = max_thrust
+	MechInput.ensure_actions()
+	_build_placeholder()
+
+## Override in subclasses.
+func _configure() -> void:
+	pass
+
+# ---------------------------------------------------------------- loop
+func _physics_process(delta: float) -> void:
+	if not external_input:
+		_read_input()
+	state_time += delta
+	_update_state()
+	var vy_before := velocity.y
+	_apply_motion(delta)
+	_update_thrust(delta)
+	move_and_slide()
+	_after_move(vy_before)
+
+func _read_input() -> void:
+	in_move = Input.get_vector(&"move_left", &"move_right", &"move_back", &"move_forward")
+	in_thrust = Input.is_action_pressed(&"thrust")
+	in_boost = Input.is_action_pressed(&"boost")
+
+func _air() -> bool:
+	return state == State.LAUNCH or state == State.GLIDE or state == State.BOOST or state == State.HOVER
+
+func _wish_dir() -> Vector3:
+	## Camera relative horizontal direction from input; zero if no input.
+	var fwd := Vector3(-sin(view_yaw), 0.0, -cos(view_yaw))
+	var right := Vector3(cos(view_yaw), 0.0, -sin(view_yaw))
+	return (right * in_move.x + fwd * in_move.y).limit_length(1.0)
+
+func _view_forward_flat() -> Vector3:
+	return Vector3(-sin(view_yaw), 0.0, -cos(view_yaw))
+
+# ---------------------------------------------------------------- state machine
+func _set_state(new_state: State) -> void:
+	if new_state == state:
+		return
+	var old := state
+	state = new_state
+	state_time = 0.0
+	state_changed.emit(old, new_state)
+
+func _next_air_state() -> State:
+	if in_boost and thrust > 0.0:
+		return State.BOOST
+	if in_thrust and thrust > 0.0 and can_glide:
+		return State.GLIDE
+	return State.HOVER
+
+func _update_state() -> void:
+	match state:
+		State.GROUND:
+			if in_thrust and thrust >= min_launch_thrust:
+				_set_state(State.LAUNCH)
+			elif not is_on_floor() and state_time > 0.1:
+				_set_state(State.HOVER)   # walked off an edge
+		State.LAUNCH:
+			if not in_thrust or state_time >= launch_time or thrust <= 0.0 \
+					or (state_time > 0.1 and velocity.y <= 0.0):
+				_set_state(_next_air_state())
+		State.GLIDE:
+			if in_boost and thrust > 0.0:
+				_set_state(State.BOOST)
+			elif not in_thrust or thrust <= 0.0 or not can_glide:
+				_set_state(State.HOVER)
+		State.BOOST:
+			if not in_boost or thrust <= 0.0:
+				_set_state(_next_air_state())
+		State.HOVER:
+			if in_thrust and thrust >= min_launch_thrust:
+				_set_state(State.LAUNCH)
+			elif in_boost and thrust >= min_launch_thrust:
+				_set_state(State.BOOST)
+		State.LAND:
+			if state_time >= land_time:
+				_set_state(State.GROUND)
+
+# ---------------------------------------------------------------- motion
+func _apply_motion(delta: float) -> void:
+	var wish := _wish_dir()
+	var horiz := Vector3(velocity.x, 0.0, velocity.z)
+	match state:
+		State.GROUND:
+			horiz = horiz.move_toward(wish * run_speed, run_speed * 6.0 * delta)
+			velocity.y = -0.5 if is_on_floor() else velocity.y - gravity * delta
+		State.LAUNCH:
+			velocity.y = move_toward(velocity.y, launch_speed, thruster_power * delta)
+			horiz = horiz.move_toward(wish * glide_speed * 0.5, 20.0 * delta)
+		State.GLIDE:
+			var dir := wish if wish.length() > 0.05 else _flat_heading(horiz)
+			horiz = horiz.move_toward(dir * glide_speed, (glide_speed / glide_drag) * delta)
+			velocity.y = move_toward(velocity.y, -glide_sink * mass_kg, 12.0 * delta)
+		State.BOOST:
+			var bdir := wish if wish.length() > 0.05 else _flat_heading(horiz, _view_forward_flat())
+			# move_toward on the vector = gentle redirect, never an instant snap (GDD §6.2)
+			horiz = horiz.move_toward(bdir * max_boost_speed, 30.0 * delta)
+			var climb := 4.0 if in_thrust else -1.0
+			velocity.y = move_toward(velocity.y, climb, 10.0 * delta)
+		State.HOVER:
+			horiz = horiz.move_toward(wish * hover_speed, 15.0 * delta)
+			velocity.y = move_toward(velocity.y, -hover_sink * mass_kg, 20.0 * delta)
+		State.LAND:
+			horiz = horiz.move_toward(Vector3.ZERO, run_speed * 8.0 * delta)
+			velocity.y = -0.5
+	velocity.x = horiz.x
+	velocity.z = horiz.z
+	# face the travel direction
+	if horiz.length() > 1.0:
+		rotation.y = lerp_angle(rotation.y, atan2(-horiz.x, -horiz.z), 8.0 * delta)
+
+func _flat_heading(horiz: Vector3, fallback: Vector3 = Vector3.ZERO) -> Vector3:
+	if horiz.length() > 0.5:
+		return horiz.normalized()
+	if fallback != Vector3.ZERO:
+		return fallback
+	return Vector3(-sin(rotation.y), 0.0, -cos(rotation.y))
+
+func _update_thrust(delta: float) -> void:
+	match state:
+		State.LAUNCH: thrust -= cost_launch * delta
+		State.GLIDE: thrust -= cost_glide * delta
+		State.BOOST: thrust -= cost_boost * delta
+		State.GROUND, State.LAND: thrust += regen_ground * delta
+	thrust = clampf(thrust, 0.0, max_thrust)
+
+func _after_move(vy_before: float) -> void:
+	if _air() and is_on_floor() and state_time > 0.05:
+		landed.emit(maxf(0.0, -vy_before))
+		_set_state(State.LAND)
+
+# ---------------------------------------------------------------- placeholder visuals
+func _build_placeholder() -> void:
+	if has_node("Visual"):
+		return
+	var body_h := height_m
+	var col := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = body_h * 0.2
+	shape.height = body_h
+	col.shape = shape
+	col.position.y = body_h * 0.5
+	add_child(col)
+	var vis := Node3D.new()
+	vis.name = "Visual"
+	add_child(vis)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = placeholder_color
+	mat.metallic = 0.6
+	mat.roughness = 0.5
+	var torso := MeshInstance3D.new()
+	var cm := CapsuleMesh.new()
+	cm.radius = body_h * 0.2
+	cm.height = body_h * 0.85
+	torso.mesh = cm
+	torso.material_override = mat
+	torso.position.y = body_h * 0.5
+	vis.add_child(torso)
+	var pack := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(body_h * 0.3, body_h * 0.35, body_h * 0.15)
+	pack.mesh = bm
+	pack.material_override = mat
+	pack.position = Vector3(0, body_h * 0.6, body_h * 0.22)   # back = +Z (forward is -Z)
+	vis.add_child(pack)
+	var nose := MeshInstance3D.new()           # shows facing direction
+	var nm := BoxMesh.new()
+	nm.size = Vector3(body_h * 0.12, body_h * 0.08, body_h * 0.2)
+	nose.mesh = nm
+	var nmat := StandardMaterial3D.new()
+	nmat.albedo_color = Color(0.3, 0.9, 1.0)
+	nmat.emission_enabled = true
+	nmat.emission = Color(0.3, 0.9, 1.0)
+	nose.material_override = nmat
+	nose.position = Vector3(0, body_h * 0.82, -body_h * 0.2)
+	vis.add_child(nose)
