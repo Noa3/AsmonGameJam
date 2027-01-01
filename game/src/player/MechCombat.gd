@@ -151,6 +151,11 @@ func _finish(chained: bool) -> void:
 func _sweep(d: Dictionary) -> void:
 	if body == null:
 		return
+	if attack == Kind.HEAVY and not aerial and body.is_inside_tree():
+		var f := -body.global_transform.basis.z
+		f.y = 0.0
+		TrailDecals.place_on_ground(body, TrailDecals.Kind.SLASH, body.global_position + f.normalized() * body.height_m * 0.45,
+				body.height_m / 5.0, body.rotation.y)
 	var fwd := -body.global_transform.basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()

@@ -350,5 +350,26 @@ func _run() -> void:
 	_check(not sm.has_shield, "heavy attack removes the enemy shield flag")
 	bt.queue_free()
 
+	# --- trail decals: fixed pool, oldest reused (performance with hundreds of hits)
+	var td := TrailDecals.instance(self)
+	await _ticks(2)
+	td.clock_override = 100.0
+	for i in 500:
+		TrailDecals.place(self, TrailDecals.Kind.FOOTPRINT, Vector3(i * 0.1, 0, 0))
+	_check(td.pool_size() == TrailDecals.MAX_DECALS and td.active_count() == TrailDecals.MAX_DECALS, "500 marks fit the fixed pool of %d" % TrailDecals.MAX_DECALS)
+	td.clock_override = 100.0 + TrailDecals.LIFETIME + 1.0
+	td._process(0.0)
+	_check(td.active_count() == 0, "marks fade out after their lifetime")
+	var tk := Klinge.new()
+	_world(tk)
+	await _ticks(3)
+	var before := td.active_count()
+	td.clock_override = -1.0
+	tk.external_input = true
+	tk.in_move = Vector2(0, 1)
+	await _ticks(120)
+	_check(td.active_count() > before, "running leaves footprints (%d)" % td.active_count())
+	tk.queue_free()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)
