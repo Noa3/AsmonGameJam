@@ -24,6 +24,19 @@ The tiling textures come from Material Maker graphs (`game/assets/textures/recip
 each, written by `tools/textures/build_recipes.py`). `SurfaceLibrary` lets the `noa_textures` add-on
 render them on the player's GPU at the first start and keeps them in `user://`.
 
+## Look (Noa, 2027-01-01)
+
+- **Machines, enemies, creatures, buildings and nature: realism before style.** Believable construction,
+  real plate thickness, natural wear, physically plausible colour and roughness. No fat toy-like bevels,
+  no painted highlights, no flat neon areas; glow is small and hot.
+- **People (Kite, and NPCs if the game needs them): anime shading in the style of Zenless Zone Zero and
+  similar games.** Own designs only. See `docs/CHARACTER_SHADING.md` once the character kit is in.
+
+- Metal is judged by what it mirrors. `review.sh` has a cloudy sky for that; the game needs a sky or
+  reflection probes with real contrast as well, or brass turns into flat paint.
+- `plate()` shades its metal border as one rolled bead. Edge wear appears only where the `rubbed` mask of
+  the shader allows it; do not add bright edge strips as geometry.
+
 ## Files
 
 ```

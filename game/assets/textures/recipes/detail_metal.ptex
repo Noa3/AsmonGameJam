@@ -121,7 +121,19 @@
 			"to_port": 1
 		},
 		{
+			"from": "smear",
+			"from_port": 0,
+			"to": "ro_m",
+			"to_port": 0
+		},
+		{
 			"from": "t0",
+			"from_port": 0,
+			"to": "ro_m",
+			"to_port": 1
+		},
+		{
+			"from": "ro_m",
 			"from_port": 0,
 			"to": "ro_a",
 			"to_port": 0
@@ -145,27 +157,45 @@
 			"to_port": 2
 		},
 		{
-			"from": "dent",
+			"from": "grain",
 			"from_port": 0,
-			"to": "dent_r",
+			"to": "h_g",
 			"to_port": 0
 		},
 		{
-			"from": "fine",
+			"from": "big",
 			"from_port": 0,
-			"to": "h_f",
+			"to": "h_b",
 			"to_port": 0
 		},
 		{
-			"from": "h_f",
+			"from": "h_b",
 			"from_port": 0,
 			"to": "h0",
 			"to_port": 0
 		},
 		{
-			"from": "dent_r",
+			"from": "h_g",
 			"from_port": 0,
 			"to": "h0",
+			"to_port": 1
+		},
+		{
+			"from": "pit_n",
+			"from_port": 0,
+			"to": "pit",
+			"to_port": 0
+		},
+		{
+			"from": "pit",
+			"from_port": 0,
+			"to": "h1",
+			"to_port": 0
+		},
+		{
+			"from": "h0",
+			"from_port": 0,
+			"to": "h1",
 			"to_port": 1
 		},
 		{
@@ -181,7 +211,7 @@
 			"to_port": 0
 		},
 		{
-			"from": "h0",
+			"from": "h1",
 			"from_port": 0,
 			"to": "height",
 			"to_port": 1
@@ -232,11 +262,11 @@
 			},
 			"parameters": {
 				"folds": 0,
-				"iterations": 7,
+				"iterations": 8,
 				"noise": 1,
-				"persistence": 0.6,
-				"scale_x": 5,
-				"scale_y": 5
+				"persistence": 0.62,
+				"scale_x": 4,
+				"scale_y": 4
 			},
 			"type": "fbm"
 		},
@@ -263,7 +293,7 @@
 				"y": 0
 			},
 			"parameters": {
-				"amount": 0.28,
+				"amount": 0.22,
 				"blend_type": 0
 			},
 			"type": "blend"
@@ -282,14 +312,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.36,
+							"pos": 0.34,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.66,
+							"pos": 0.68,
 							"r": 1
 						}
 					],
@@ -312,14 +342,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.3,
+							"pos": 0.34,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.72,
+							"pos": 0.76,
 							"r": 1
 						}
 					],
@@ -336,11 +366,11 @@
 			},
 			"parameters": {
 				"folds": 0,
-				"iterations": 7,
+				"iterations": 8,
 				"noise": 1,
-				"persistence": 0.68,
-				"scale_x": 9,
-				"scale_y": 9
+				"persistence": 0.7,
+				"scale_x": 7,
+				"scale_y": 7
 			},
 			"type": "fbm"
 		},
@@ -429,14 +459,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.47000000000000003,
+							"pos": 0.48000000000000004,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.5700000000000001,
+							"pos": 0.5800000000000001,
 							"r": 1
 						}
 					],
@@ -466,7 +496,7 @@
 				"y": 600
 			},
 			"parameters": {
-				"amount": 0.1,
+				"amount": 0.02,
 				"eps": 0.05,
 				"mode": 0
 			},
@@ -486,14 +516,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.9,
+							"pos": 0.92,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.965,
+							"pos": 0.9750000000000001,
 							"r": 1
 						}
 					],
@@ -536,7 +566,7 @@
 				"y": 300
 			},
 			"parameters": {
-				"amount": 0.15000000000000002,
+				"amount": 0.03,
 				"eps": 0.05,
 				"mode": 0
 			},
@@ -556,14 +586,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.9,
+							"pos": 0.92,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.965,
+							"pos": 0.9750000000000001,
 							"r": 1
 						}
 					],
@@ -597,10 +627,38 @@
 			"type": "blend"
 		},
 		{
-			"name": "ro_a",
+			"name": "smear",
+			"node_position": {
+				"x": 0,
+				"y": 1050
+			},
+			"parameters": {
+				"folds": 0,
+				"iterations": 7,
+				"noise": 1,
+				"persistence": 0.68,
+				"scale_x": 5,
+				"scale_y": 11
+			},
+			"type": "fbm"
+		},
+		{
+			"name": "ro_m",
 			"node_position": {
 				"x": 520,
 				"y": 450
+			},
+			"parameters": {
+				"amount": 0.55,
+				"blend_type": 0
+			},
+			"type": "blend"
+		},
+		{
+			"name": "ro_a",
+			"node_position": {
+				"x": 780,
+				"y": 300
 			},
 			"parameters": {
 				"gradient": {
@@ -608,17 +666,17 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.2,
-							"g": 0.2,
-							"pos": 0.3,
-							"r": 0.2
+							"b": 0.12,
+							"g": 0.12,
+							"pos": 0.32,
+							"r": 0.12
 						},
 						{
 							"a": 1,
-							"b": 0.78,
-							"g": 0.78,
-							"pos": 0.7,
-							"r": 0.78
+							"b": 0.86,
+							"g": 0.86,
+							"pos": 0.68,
+							"r": 0.86
 						}
 					],
 					"type": "Gradient"
@@ -630,10 +688,10 @@
 			"name": "ro_s",
 			"node_position": {
 				"x": 0,
-				"y": 1050
+				"y": 1200
 			},
 			"parameters": {
-				"color": 0.12
+				"color": 0.8
 			},
 			"type": "uniform_greyscale"
 		},
@@ -644,50 +702,50 @@
 				"y": 0
 			},
 			"parameters": {
-				"amount": 0.6,
+				"amount": 0.35,
 				"blend_type": 0
 			},
 			"type": "blend"
 		},
 		{
-			"name": "dent",
+			"name": "grain",
 			"node_position": {
 				"x": 0,
-				"y": 1200
+				"y": 1350
 			},
 			"parameters": {
-				"intensity": 1,
-				"randomness": 1.0,
-				"scale_x": 26,
-				"scale_y": 26,
-				"stretch_x": 1,
-				"stretch_y": 1
+				"folds": 0,
+				"iterations": 2,
+				"noise": 1,
+				"persistence": 0.5,
+				"scale_x": 150,
+				"scale_y": 150
 			},
-			"type": "voronoi"
+			"type": "fbm"
 		},
 		{
-			"name": "dent_r",
+			"name": "h_g",
 			"node_position": {
 				"x": 260,
 				"y": 900
 			},
 			"parameters": {
 				"gradient": {
-					"interpolation": 2,
+					"interpolation": 1,
 					"points": [
 						{
 							"a": 1,
-							"b": 0.46,
-							"g": 0.46,
+							"b": 0.485,
+							"g": 0.485,
 							"pos": 0,
-							"r": 0.46
+							"r": 0.485
 						},
 						{
 							"a": 1,
-							"b": 0.54,
-							"g": 0.54,
+							"b": 0.515,
+							"g": 0.515,
 							"pos": 1,
-							"r": 0.54
+							"r": 0.515
 						}
 					],
 					"type": "Gradient"
@@ -696,7 +754,7 @@
 			"type": "colorize"
 		},
 		{
-			"name": "h_f",
+			"name": "h_b",
 			"node_position": {
 				"x": 260,
 				"y": 1050
@@ -707,17 +765,17 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.45,
-							"g": 0.45,
+							"b": 0.48,
+							"g": 0.48,
 							"pos": 0,
-							"r": 0.45
+							"r": 0.48
 						},
 						{
 							"a": 1,
-							"b": 0.55,
-							"g": 0.55,
+							"b": 0.52,
+							"g": 0.52,
 							"pos": 1,
-							"r": 0.55
+							"r": 0.52
 						}
 					],
 					"type": "Gradient"
@@ -732,8 +790,66 @@
 				"y": 600
 			},
 			"parameters": {
-				"amount": 0.6,
+				"amount": 0.5,
 				"blend_type": 0
+			},
+			"type": "blend"
+		},
+		{
+			"name": "pit_n",
+			"node_position": {
+				"x": 0,
+				"y": 1500
+			},
+			"parameters": {
+				"folds": 0,
+				"iterations": 3,
+				"noise": 1,
+				"persistence": 0.6,
+				"scale_x": 60,
+				"scale_y": 60
+			},
+			"type": "fbm"
+		},
+		{
+			"name": "pit",
+			"node_position": {
+				"x": 260,
+				"y": 1200
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"points": [
+						{
+							"a": 1,
+							"b": 0.975,
+							"g": 0.975,
+							"pos": 0.17,
+							"r": 0.975
+						},
+						{
+							"a": 1,
+							"b": 1,
+							"g": 1,
+							"pos": 0.23,
+							"r": 1
+						}
+					],
+					"type": "Gradient"
+				}
+			},
+			"type": "colorize"
+		},
+		{
+			"name": "h1",
+			"node_position": {
+				"x": 780,
+				"y": 450
+			},
+			"parameters": {
+				"amount": 1,
+				"blend_type": 2
 			},
 			"type": "blend"
 		},
@@ -756,10 +872,10 @@
 						},
 						{
 							"a": 1,
-							"b": 0.92,
-							"g": 0.92,
+							"b": 0.988,
+							"g": 0.988,
 							"pos": 1,
-							"r": 0.92
+							"r": 0.988
 						}
 					],
 					"type": "Gradient"
@@ -787,7 +903,7 @@
 			},
 			"parameters": {
 				"param0": 11,
-				"param1": 0.4,
+				"param1": 0.28,
 				"param2": 0,
 				"param4": 1
 			},
@@ -797,7 +913,7 @@
 			"name": "metal_zero",
 			"node_position": {
 				"x": 0,
-				"y": 1350
+				"y": 1650
 			},
 			"parameters": {
 				"color": 0.0

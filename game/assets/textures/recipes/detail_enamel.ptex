@@ -139,7 +139,19 @@
 			"to_port": 2
 		},
 		{
+			"from": "wipe",
+			"from_port": 0,
+			"to": "ro_m",
+			"to_port": 0
+		},
+		{
 			"from": "speck",
+			"from_port": 0,
+			"to": "ro_m",
+			"to_port": 1
+		},
+		{
+			"from": "ro_m",
 			"from_port": 0,
 			"to": "ro_a",
 			"to_port": 0
@@ -188,12 +200,6 @@
 		},
 		{
 			"from": "chips",
-			"from_port": 0,
-			"to": "pits",
-			"to_port": 0
-		},
-		{
-			"from": "pits",
 			"from_port": 0,
 			"to": "pits_i",
 			"to_port": 0
@@ -426,9 +432,9 @@
 				"folds": 0,
 				"iterations": 8,
 				"noise": 1,
-				"persistence": 0.72,
-				"scale_x": 24,
-				"scale_y": 24
+				"persistence": 0.74,
+				"scale_x": 34,
+				"scale_y": 34
 			},
 			"type": "fbm"
 		},
@@ -443,8 +449,8 @@
 				"iterations": 5,
 				"noise": 1,
 				"persistence": 0.6,
-				"scale_x": 7,
-				"scale_y": 7
+				"scale_x": 6,
+				"scale_y": 6
 			},
 			"type": "fbm"
 		},
@@ -455,7 +461,7 @@
 				"y": 450
 			},
 			"parameters": {
-				"amount": 0.4,
+				"amount": 0.38,
 				"blend_type": 0
 			},
 			"type": "blend"
@@ -536,14 +542,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.51,
+							"pos": 0.535,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.61,
+							"pos": 0.635,
 							"r": 1
 						}
 					],
@@ -573,7 +579,7 @@
 				"y": 750
 			},
 			"parameters": {
-				"amount": 0.1,
+				"amount": 0.025,
 				"eps": 0.05,
 				"mode": 0
 			},
@@ -593,14 +599,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.9,
+							"pos": 0.93,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.965,
+							"pos": 0.9850000000000001,
 							"r": 1
 						}
 					],
@@ -643,7 +649,7 @@
 				"y": 450
 			},
 			"parameters": {
-				"amount": 0.15000000000000002,
+				"amount": 0.037500000000000006,
 				"eps": 0.05,
 				"mode": 0
 			},
@@ -663,14 +669,14 @@
 							"a": 1,
 							"b": 0,
 							"g": 0,
-							"pos": 0.9,
+							"pos": 0.93,
 							"r": 0
 						},
 						{
 							"a": 1,
 							"b": 1,
 							"g": 1,
-							"pos": 0.965,
+							"pos": 0.9850000000000001,
 							"r": 1
 						}
 					],
@@ -713,10 +719,38 @@
 			"type": "combine"
 		},
 		{
-			"name": "ro_a",
+			"name": "wipe",
+			"node_position": {
+				"x": 0,
+				"y": 1350
+			},
+			"parameters": {
+				"folds": 0,
+				"iterations": 7,
+				"noise": 1,
+				"persistence": 0.66,
+				"scale_x": 6,
+				"scale_y": 9
+			},
+			"type": "fbm"
+		},
+		{
+			"name": "ro_m",
 			"node_position": {
 				"x": 260,
 				"y": 1050
+			},
+			"parameters": {
+				"amount": 0.6,
+				"blend_type": 0
+			},
+			"type": "blend"
+		},
+		{
+			"name": "ro_a",
+			"node_position": {
+				"x": 520,
+				"y": 600
 			},
 			"parameters": {
 				"gradient": {
@@ -724,17 +758,17 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.36,
-							"g": 0.36,
-							"pos": 0.25,
-							"r": 0.36
+							"b": 0.22,
+							"g": 0.22,
+							"pos": 0.3,
+							"r": 0.22
 						},
 						{
 							"a": 1,
-							"b": 0.62,
-							"g": 0.62,
-							"pos": 0.75,
-							"r": 0.62
+							"b": 0.74,
+							"g": 0.74,
+							"pos": 0.7,
+							"r": 0.74
 						}
 					],
 					"type": "Gradient"
@@ -746,10 +780,10 @@
 			"name": "ro_s",
 			"node_position": {
 				"x": 0,
-				"y": 1350
+				"y": 1500
 			},
 			"parameters": {
-				"color": 0.8
+				"color": 0.85
 			},
 			"type": "uniform_greyscale"
 		},
@@ -760,7 +794,7 @@
 				"y": 0
 			},
 			"parameters": {
-				"amount": 0.8,
+				"amount": 0.55,
 				"blend_type": 0
 			},
 			"type": "blend"
@@ -769,15 +803,15 @@
 			"name": "peel",
 			"node_position": {
 				"x": 0,
-				"y": 1500
+				"y": 1650
 			},
 			"parameters": {
 				"folds": 0,
-				"iterations": 3,
+				"iterations": 2,
 				"noise": 1,
 				"persistence": 0.5,
-				"scale_x": 90,
-				"scale_y": 90
+				"scale_x": 120,
+				"scale_y": 120
 			},
 			"type": "fbm"
 		},
@@ -793,17 +827,17 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.485,
-							"g": 0.485,
+							"b": 0.49,
+							"g": 0.49,
 							"pos": 0,
-							"r": 0.485
+							"r": 0.49
 						},
 						{
 							"a": 1,
-							"b": 0.515,
-							"g": 0.515,
+							"b": 0.51,
+							"g": 0.51,
 							"pos": 1,
-							"r": 0.515
+							"r": 0.51
 						}
 					],
 					"type": "Gradient"
@@ -823,17 +857,17 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0.46,
-							"g": 0.46,
+							"b": 0.47,
+							"g": 0.47,
 							"pos": 0,
-							"r": 0.46
+							"r": 0.47
 						},
 						{
 							"a": 1,
-							"b": 0.54,
-							"g": 0.54,
+							"b": 0.53,
+							"g": 0.53,
 							"pos": 1,
-							"r": 0.54
+							"r": 0.53
 						}
 					],
 					"type": "Gradient"
@@ -845,7 +879,7 @@
 			"name": "h0",
 			"node_position": {
 				"x": 520,
-				"y": 600
+				"y": 750
 			},
 			"parameters": {
 				"amount": 0.5,
@@ -854,7 +888,7 @@
 			"type": "blend"
 		},
 		{
-			"name": "pits",
+			"name": "pits_i",
 			"node_position": {
 				"x": 780,
 				"y": 300
@@ -865,47 +899,17 @@
 					"points": [
 						{
 							"a": 1,
-							"b": 0,
-							"g": 0,
+							"b": 1,
+							"g": 1,
 							"pos": 0.9,
-							"r": 0
-						},
-						{
-							"a": 1,
-							"b": 1,
-							"g": 1,
-							"pos": 0.94,
-							"r": 1
-						}
-					],
-					"type": "Gradient"
-				}
-			},
-			"type": "colorize"
-		},
-		{
-			"name": "pits_i",
-			"node_position": {
-				"x": 1040,
-				"y": 150
-			},
-			"parameters": {
-				"gradient": {
-					"interpolation": 1,
-					"points": [
-						{
-							"a": 1,
-							"b": 1,
-							"g": 1,
-							"pos": 0,
 							"r": 1
 						},
 						{
 							"a": 1,
-							"b": 0.72,
-							"g": 0.72,
-							"pos": 1,
-							"r": 0.72
+							"b": 0.93,
+							"g": 0.93,
+							"pos": 0.93,
+							"r": 0.93
 						}
 					],
 					"type": "Gradient"
@@ -932,10 +936,10 @@
 						},
 						{
 							"a": 1,
-							"b": 0.8,
-							"g": 0.8,
+							"b": 0.985,
+							"g": 0.985,
 							"pos": 1,
-							"r": 0.8
+							"r": 0.985
 						}
 					],
 					"type": "Gradient"
@@ -946,7 +950,7 @@
 		{
 			"name": "h1",
 			"node_position": {
-				"x": 1300,
+				"x": 1040,
 				"y": 150
 			},
 			"parameters": {
@@ -985,7 +989,7 @@
 			"name": "metal_zero",
 			"node_position": {
 				"x": 0,
-				"y": 1650
+				"y": 1800
 			},
 			"parameters": {
 				"color": 0.0

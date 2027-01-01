@@ -430,6 +430,8 @@ class Build:
                         face([vid("hi", *b), vid("hi", *a), vid("lo", *a), vid("lo", *b)], tmat, side=True)
         self.add(verts, faces, mats, bevel=bevel, hidden=hid, smooth=smooth, puv=puv, psize=psize,
                  flat=flat)
+        if trim and tmat != mat:
+            self.pieces[-1]["bead"] = self.mats.index(tmat)     # border shades as one rolled bead
 
         def place(u, v, off=0.0):
             p, n = P(u, v), normal(u, v)
@@ -674,6 +676,7 @@ class Build:
         import importlib
         from . import mats as M
         vs, fs, fm, hid, bone, sm = [], [], [], [], [], []
+        bead = []
         base = 0
         names = []
         pid = []
@@ -687,6 +690,7 @@ class Build:
                 names.append(p["bone"])
             bone += [names.index(p["bone"])] * len(p["v"])
             sm += [p["smooth"]] * len(p["f"])
+            bead += [p.get("bead", -1) == m for m in p["mats"]]
             base += len(p["v"])
         me = bpy.data.meshes.new(self.name)
         me.from_pydata(np.concatenate(vs).tolist(), [], fs)
@@ -710,7 +714,7 @@ class Build:
         for e in bm.edges:
             if len(e.link_faces) == 2:
                 lim = math.radians(min(sm[f.index] for f in e.link_faces))
-                e.smooth = e.calc_face_angle(0) < lim
+                e.smooth = e.calc_face_angle(0) < lim or all(bead[f.index] for f in e.link_faces)
         bm.to_mesh(me)
         bm.free()
         me.validate()

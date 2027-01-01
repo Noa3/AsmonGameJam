@@ -1,9 +1,9 @@
 [
  {
   "file": "game/assets/parts/klinge/helm/default.glb",
-  "bytes": 890756,
+  "bytes": 890484,
   "tris": 6870,
-  "verts": 12325,
+  "verts": 12321,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -66,9 +66,9 @@
  },
  {
   "file": "game/assets/parts/klinge/torso/default.glb",
-  "bytes": 2660328,
+  "bytes": 2658696,
   "tris": 20027,
-  "verts": 37187,
+  "verts": 37163,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -197,9 +197,9 @@
  },
  {
   "file": "game/assets/parts/klinge/r_shoulder/default.glb",
-  "bytes": 329344,
+  "bytes": 329208,
   "tris": 2528,
-  "verts": 4452,
+  "verts": 4450,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -261,9 +261,9 @@
  },
  {
   "file": "game/assets/parts/klinge/l_arm/default.glb",
-  "bytes": 1028900,
+  "bytes": 1028764,
   "tris": 7838,
-  "verts": 14271,
+  "verts": 14269,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -393,9 +393,9 @@
  },
  {
   "file": "game/assets/parts/klinge/l_leg/default.glb",
-  "bytes": 1500544,
+  "bytes": 1499388,
   "tris": 11761,
-  "verts": 20861,
+  "verts": 20844,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -460,9 +460,9 @@
  },
  {
   "file": "game/assets/parts/klinge/r_leg/default.glb",
-  "bytes": 1499256,
+  "bytes": 1498372,
   "tris": 11761,
-  "verts": 20842,
+  "verts": 20829,
   "surfaces": 1,
   "images": 0,
   "bones": [
@@ -527,9 +527,9 @@
  },
  {
   "file": "game/assets/parts/klinge/torso/default_cape.glb",
-  "bytes": 341424,
+  "bytes": 341288,
   "tris": 2708,
-  "verts": 4614,
+  "verts": 4612,
   "surfaces": 1,
   "images": 0,
   "bones": [

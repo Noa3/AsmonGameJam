@@ -6,7 +6,7 @@ extends Node3D
 ## Options: views=front,q,back  rarity=0..2  wear=0..1  thrust=0..1  pose=rest|stand|stride  lod=1
 ##          boilers=0 (Bastion without the shoulder boilers)  shadow=metres (reach of the sun shadow)
 ## files= also takes tell=part,part (warning glow of single body parts) and broken=part,part (damaged version).
-## files= also takes pose= and turns=bone:x;y;z,... to test the bending of a skinned model.
+## files= also takes attach=socket:res://weapon.glb (on the first model), pose= and turns=bone:x;y;z,... to test the bending of a skinned model.
 
 const PART_SLOTS := ["helm", "torso", "l_shoulder", "r_shoulder", "l_arm", "r_arm", "l_leg", "r_leg"]
 const HEIGHT := {"klinge": 5.0, "falke": 7.0, "bastion": 9.0}
@@ -55,11 +55,19 @@ func _ready() -> void:
 			var n: Node3D = (load(f) as PackedScene).instantiate()
 			stage.add_child(n)
 			_part_states(n)
+			n.position.y = float(opt.get("lift", "0"))   # lift=metres: flying models have their origin in the middle
 			var b := _bounds(n)
 			n.position.x = x - b.position.x
+			if opt.has("attach") and x == 0.0:   # attach=socket:res://weapon.glb,... on the first model
+				for row in str(opt["attach"]).split(","):
+					var at := BoneAttachment3D.new()
+					n.find_children("*", "Skeleton3D", true, false)[0].add_child(at)
+					at.bone_name = row.get_slice(":", 0)
+					at.add_child((load(row.substr(row.find(":") + 1)) as PackedScene).instantiate())
 			if opt.has("pose") or opt.has("turns"):
 				for sk: Skeleton3D in n.find_children("*", "Skeleton3D", true, false):
 					_pose(sk, opt.get("pose", "turns"))
+				n.position.y += float(opt.get("lift", "0"))   # puts a crouching pose back on the floor
 			x += b.size.x + maxf(0.25, b.size.x * 0.15)
 			b.position.x += n.position.x
 			box = b if box.size == Vector3.ZERO else box.merge(b)
@@ -190,12 +198,11 @@ func _stage() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
-	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = Color(0.50, 0.54, 0.60)
-	sky.sky_horizon_color = Color(0.74, 0.76, 0.78)
-	sky.ground_bottom_color = Color(0.16, 0.15, 0.14)
-	sky.ground_horizon_color = Color(0.50, 0.50, 0.50)
+	var sky := ShaderMaterial.new()
+	sky.shader = load("res://assets/shaders/review_sky.gdshader")
 	env.sky.sky_material = sky
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_512
+	env.ssr_enabled = false
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.9
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX

@@ -84,8 +84,8 @@ class Graph:
             self.link(s, name, i)
         return name
 
-    def scratches(self, name, density=.5):
-        """Fine bent lines in both tile directions, kept only inside random patches."""
+    def scratches(self, name, density=.5, bend=.10, thin=.90):
+        """Fine lines in both tile directions, kept only inside random patches."""
         self.fbm(name + "_bend", 3, it=3, p=.5)
         self.fbm(name + "_where", 5, it=4, p=.55)
         self.ramp(name + "_mask", name + "_where", [(.56 - .1 * density, 0), (.66 - .1 * density, 1)])
@@ -99,8 +99,8 @@ class Graph:
                 self.add(n + "_r", "rotate", cx=0, cy=0, rotate=90)
                 self.link(src, n + "_r")
                 src = n + "_r"
-            self.warp(n + "_w", src, name + "_bend", .10 + .05 * k)
-            self.ramp(n + "_l", n + "_w", [(.90, 0), (.965, 1)])
+            self.warp(n + "_w", src, name + "_bend", bend * (1 + .5 * k))
+            self.ramp(n + "_l", n + "_w", [(thin, 0), (thin + .055, 1)])
             out = n + "_l" if out is None else self.mix(name + "_both", out, n + "_l", 1, LIGHTEN)
         return self.mix(name, out, name + "_mask", 1, MULT)
 
@@ -141,7 +141,7 @@ class Graph:
 
 # ------------------------------------------------------------------ data layers for the mech shader
 def detail_enamel(g):
-    """Brushed enamel paint: cloudy tone, soot specks, chip field, hairline scratches (1.25 m tile)."""
+    """Sprayed and baked paint: faint tone, settled soot, chip field, hairlines (1.25 m tile)."""
     g.fbm("big", 3, it=7, p=.58)
     g.ramp("tone", "big", [(.30, 0), (.70, 1)], 2)
     g.fbm("speck", 26, it=6, p=.68)
@@ -149,48 +149,54 @@ def detail_enamel(g):
     g.ramp("streak_r", "streak", [(.45, 0), (.75, 1)])
     g.ramp("speck_r", "speck", [(.32, 0), (.72, 1)])
     g.mix("grime", "speck_r", "streak_r", .45)
-    g.fbm("chip_a", 24, it=8, p=.72)
-    g.fbm("chip_b", 7, it=5, p=.6)
-    g.mix("chip_m", "chip_a", "chip_b", .40)
+    g.fbm("chip_a", 34, it=8, p=.74)
+    g.fbm("chip_b", 6, it=5, p=.6)
+    g.mix("chip_m", "chip_a", "chip_b", .38)
     g.ramp("chips", "chip_m", [(.26, 0), (.76, 1)])
-    g.scratches("scr", .5)
+    g.scratches("scr", .25, bend=.025, thin=.93)
     g.rgb("data", "tone", "grime", "chips")
-    g.ramp("ro_a", "speck", [(.25, .36), (.75, .62)])
-    g.const("ro_s", .80)
-    g.mix("rough", "ro_a", "ro_s", .8, NORMAL, "scr")
-    g.fbm("peel", 90, it=3, p=.5)
-    g.ramp("h_peel", "peel", [(0, .485), (1, .515)])
-    g.ramp("h_wave", "big", [(0, .46), (1, .54)])
+    g.fbm("wipe", 6, 9, it=7, p=.66)
+    g.mix("ro_m", "speck", "wipe", .6)
+    g.ramp("ro_a", "ro_m", [(.30, .22), (.70, .74)])
+    g.const("ro_s", .85)
+    g.mix("rough", "ro_a", "ro_s", .55, NORMAL, "scr")
+    g.fbm("peel", 120, it=2, p=.5)
+    g.ramp("h_peel", "peel", [(0, .490), (1, .510)])
+    g.ramp("h_wave", "big", [(0, .47), (1, .53)])
     g.mix("h0", "h_peel", "h_wave", .5)
-    g.ramp("pits", "chips", [(.90, 0), (.94, 1)])
-    g.ramp("pits_i", "pits", [(0, 1), (1, .72)])
-    g.ramp("scr_i", "scr", [(0, 1), (1, .80)])
+    g.ramp("pits_i", "chips", [(.90, 1), (.93, .93)])
+    g.ramp("scr_i", "scr", [(0, 1), (1, .985)])
     g.mix("h1", "h0", "pits_i", 1, MULT)
     g.mix("height", "h1", "scr_i", 1, MULT)
     g.material("data", "rough", "height", .50)
 
 
 def detail_metal(g):
-    """Cast and polished metal: tarnish clouds, soot, polish field, many scratches (0.9 m tile)."""
-    g.fbm("big", 5, it=7, p=.6)
+    """Machined and handled metal: tarnish clouds, soot, rubbed field, hairlines (0.9 m tile)."""
+    g.fbm("big", 4, it=8, p=.62)
     g.fbm("fine", 40, it=5, p=.66)
-    g.mix("t0", "big", "fine", .28)
-    g.ramp("tone", "t0", [(.36, 0), (.66, 1)], 2)
-    g.ramp("grime", "fine", [(.30, 0), (.72, 1)])
-    g.fbm("pol", 9, it=7, p=.68)
+    g.mix("t0", "big", "fine", .22)
+    g.ramp("tone", "t0", [(.34, 0), (.68, 1)], 2)
+    g.ramp("grime", "fine", [(.34, 0), (.76, 1)])
+    g.fbm("pol", 7, it=8, p=.70)
     g.ramp("polish", "pol", [(.30, 0), (.70, 1)])
     g.rgb("data", "tone", "grime", "polish")
-    g.scratches("scr", .9)
-    g.ramp("ro_a", "t0", [(.30, .20), (.70, .78)])
-    g.const("ro_s", .12)
-    g.mix("rough", "ro_a", "ro_s", .6, NORMAL, "scr")
-    g.cells("dent", 26)
-    g.ramp("dent_r", "dent", [(0, .46), (1, .54)], 2)
-    g.ramp("h_f", "fine", [(0, .45), (1, .55)])
-    g.mix("h0", "dent_r", "h_f", .6)
-    g.ramp("scr_i", "scr", [(0, 1), (1, .92)])
-    g.mix("height", "h0", "scr_i", 1, MULT)
-    g.material("data", "rough", "height", .40)
+    g.scratches("scr", .8, bend=.02, thin=.92)
+    g.fbm("smear", 5, 11, it=7, p=.68)
+    g.mix("ro_m", "t0", "smear", .55)
+    g.ramp("ro_a", "ro_m", [(.32, .12), (.68, .86)])
+    g.const("ro_s", .80)
+    g.mix("rough", "ro_a", "ro_s", .35, NORMAL, "scr")
+    g.fbm("grain", 150, it=2, p=.5)
+    g.ramp("h_g", "grain", [(0, .485), (1, .515)])
+    g.ramp("h_b", "big", [(0, .48), (1, .52)])
+    g.mix("h0", "h_g", "h_b", .5)
+    g.fbm("pit_n", 60, it=3, p=.6)
+    g.ramp("pit", "pit_n", [(.17, .975), (.23, 1)])
+    g.mix("h1", "h0", "pit", 1, MULT)
+    g.ramp("scr_i", "scr", [(0, 1), (1, .988)])
+    g.mix("height", "h1", "scr_i", 1, MULT)
+    g.material("data", "rough", "height", .28)
 
 
 def detail_soft(g):
@@ -229,27 +235,32 @@ def detail_cloth(g):
 
 
 def detail_wood(g):
-    """Worn oiled timber, grain along U (1.0 m tile)."""
+    """Old oiled oak, grain along U (1.0 m tile): fine pores, soft year rings, few drying cracks."""
     g.fbm("bend", 2, 3, it=4, p=.5)
-    g.fbm("rings_raw", 1, 9, it=3, p=.5)
-    g.warp("rings", "rings_raw", "bend", .10)
-    g.fbm("fibre_raw", 3, 90, it=5, p=.62)
-    g.warp("fibre", "fibre_raw", "bend", .05)
-    g.fbm("pore_raw", 14, 150, it=3, p=.6)
-    g.ramp("tone", "rings", [(.28, 0), (.46, .55), (.52, .25), (.72, 1)], 2)
+    g.fbm("rings_raw", 1, 16, it=4, p=.55)
+    g.warp("rings", "rings_raw", "bend", .07)
+    g.fbm("fibre_raw", 5, 190, it=4, p=.60)
+    g.warp("fibre", "fibre_raw", "bend", .03)
+    g.fbm("pore_raw", 22, 300, it=2, p=.6)
+    g.fbm("split_raw", 2, 46, it=5, p=.58)
+    g.warp("split", "split_raw", "bend", .05)
+    g.ramp("tone", "rings", [(.28, .15), (.50, .55), (.72, .9)], 2)
     g.ramp("fib", "fibre", [(.28, 0), (.72, 1)])
-    g.mix("tone2", "tone", "fib", .38)
-    g.ramp("crack", "fibre", [(.12, 1), (.28, 0)])
-    g.ramp("pore", "pore_raw", [(.20, 1), (.36, 0)])
-    g.mix("grime", "crack", "pore", .55)
-    g.fbm("rub", 5, it=6, p=.62)
+    g.mix("tone2", "tone", "fib", .30)
+    g.ramp("crack", "split", [(.17, 1), (.215, 0)])
+    g.ramp("pore", "pore_raw", [(.22, .7), (.36, 0)])
+    g.mix("grime", "pore", "crack", 1, LIGHTEN)
+    g.fbm("rub", 4, 7, it=7, p=.64)
     g.ramp("rubbed", "rub", [(.30, 0), (.70, 1)])
     g.rgb("data", "tone2", "grime", "rubbed")
-    g.ramp("h_f", "fibre", [(.18, 0), (.34, .62), (.80, 1)])
-    g.ramp("h_p", "pore_raw", [(.20, 0), (.36, 1)])
-    g.mix("height", "h_f", "h_p", .30)
-    g.ramp("rough", "fib", [(0, .74), (1, .46)])
-    g.material("data", "rough", "height", .20)
+    g.ramp("h_f", "fibre", [(.20, .88), (.60, 1)])
+    g.ramp("h_p", "pore_raw", [(.22, .90), (.36, 1)])
+    g.ramp("h_c", "split", [(.17, .55), (.215, 1)])
+    g.mix("h1", "h_f", "h_p", 1, MULT)
+    g.mix("height", "h1", "h_c", 1, MULT)
+    g.mix("ro_m", "fib", "rub", .5)
+    g.ramp("rough", "ro_m", [(.25, .85), (.75, .25)])
+    g.material("data", "rough", "height", .22)
 
 
 RECIPES = {f.__name__: f for f in (detail_enamel, detail_metal, detail_soft, detail_cloth, detail_wood)}
