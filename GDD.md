@@ -1,15 +1,16 @@
 # AEGIS — The Thirteenth Strike
-## Game Design Document v0.1
+## Game Design Document v0.2
 
 **Genre**: Mech Action / Musou Hybrid  
-**Engine**: Godot 4 (fork: [github.com/Noa3/Godot-Noa](https://github.com/Noa3/Godot-Noa))  
+**Engine**: GodotN 4.9.0-dev (fork: [github.com/Noa3/Godot-Noa](https://github.com/Noa3/Godot-Noa))  
 **Repo**: [github.com/Noa3/AsmonGameJam](https://github.com/Noa3/AsmonGameJam)  
 **Target platforms**: Windows, Linux  
 **Players**: 1 (3-player co-op stretch goal)  
 **Languages**: English, German, French, Spanish  
 **Build budget**: 512 MB packed / 2,048 MB unpacked  
 **Minimum playtime**: 30 min at full quality  
-**Version date**: 2027-01-01  
+**Target FPS**: 50 (baseline); quality scales up at higher frame-rate budgets  
+**Version date**: 2027-01-01 (v0.1) — 2027-01-01 (v0.2, engine + audio + FPS resolved)  
 
 ---
 
@@ -320,19 +321,27 @@ players see what's possible before they can make it (avoids "invisible content" 
 
 ## 11. Audio Design
 
-| Layer | Implementation |
+> **Audio decision (v0.2)**: Own original composition + ElevenLabs voices in a later pass.
+> GodotN's `audio_mixer` module (snapshots + named parameters) replaces a custom MusicController.
+> Music streams from disk (`Load Mode: Streamed From Disk`) — keeps install size small.
+
+| Layer | GodotN implementation |
 |---|---|
-| **Adaptive music** | 3 stems: exploration (ambient + light), combat (adds rhythm + percussion), boss (full orchestral). Crossfade trigger: enemy within 30 m → combat; boss in scene → boss. Crossfade ≤ 2 s, no pop. |
-| **Spatial audio / HRTF** | Godot `AudioStreamPlayer3D`, HRTF toggle in Accessibility settings |
-| **Doppler** | `doppler_tracking = DOPPLER_TRACKING_PHYSICS_STEP` on projectiles and self |
-| **Reverb zones** | Valley (wide diffuse), ruins (stone chamber), airship interior (metal resonance) |
-| **Occlusion** | Behind terrain/walls: LPF filter on AudioStreamPlayer3D |
-| **Hit feedback** | Impact body + spark high + bass thud. Randomized pitch ±5 % per hit |
-| **Thruster** | Continuous AudioStreamPlayer3D loop, pitch tied to THRUST bar level |
-| **Voice limiting** | Pool of 32 AudioStreamPlayer3D. Priority: boss SFX > player hit > player attack > enemy mob |
-| **Audio LOD** | Distant crowd (>40 m): simplified single-voice crowd ambience; individual voices drop off |
-| **Ambient beds** | Wind, river, insects; cross-fade per zone on entry |
-| **Randomized variation** | Every SFX: ±5 % pitch, 3–4 alternating samples to avoid repetition |
+| **Adaptive music** | `AudioMixerSnapshot` per zone: `exploration`, `combat`, `boss`. Call `snapshot.blend_to(2.0)` on proximity/trigger. No pop, no custom crossfade code. |
+| **Music streaming** | OGG imported with `Load Mode = Streamed From Disk`. Saves ~100 MB from install vs. in-memory. WAV only for short SFX. |
+| **Spatial audio / HRTF** | `AudioStreamPlayer3D` (standard) + `AudioShapePlayer3D` (module `spatial_audio`) for area sources (river, rain, ambient forest) — one node per zone, not hundreds of point sources. |
+| **Doppler** | `AudioStreamPlayer3D.doppler_tracking = DOPPLER_TRACKING_PHYSICS_STEP` |
+| **Reverb zones** | Godot's built-in `AudioStreamPlayer3D` area reverb: valley (wide diffuse), ruins (stone chamber), airship (metal resonance) |
+| **Occlusion** | Module `spatial_audio` `AudioOcclusion3D`: LPF behind terrain/walls, built-in raycasting |
+| **Hit feedback** | Pool of 32 `AudioStreamPlayer3D`. Priority queue. Pitch ±5 % random. Layered: impact body + spark high + bass thud. |
+| **Thruster** | Continuous `AudioStreamPlayer3D` loop, pitch tied to THRUST bar level |
+| **Voice limiting** | Pool of 32 voices. Priority: boss SFX > player hit > player attack > enemy mob |
+| **Audio LOD** | Distant crowd (>40 m): `AudioShapePlayer3D` single crowd ambience; individual voices drop off |
+| **Ambient beds** | `AudioShapePlayer3D` per zone (river zone, forest zone, etc.); cross-fade on entry via mixer snapshot |
+| **SFX variation** | Every SFX: ±5 % pitch, 3–4 alternating samples via `AudioMixer` named parameter |
+| **Voices (later pass)** | ElevenLabs generated, imported as OGG streamed, triggered by cutscene/dialogue events |
+
+
 
 ---
 
@@ -438,12 +447,112 @@ Based on `art/concept/gameplay-flight.png` and `gameplay-combat.png`.
 ### 14.1 Engine & repo
 
 ```
-Godot 4.4+  fork: github.com/Noa3/Godot-Noa
-Game repo:        github.com/Noa3/AsmonGameJam
-Language:         GDScript primary; GDExtension for C++ if crowd AI or physics needs it
+GodotN 4.9.0-dev  fork: github.com/Noa3/Godot-Noa  (heavily modified from upstream Godot 4.9)
+Game repo:              github.com/Noa3/AsmonGameJam
+Language:               GDScript primary; GDExtension if C++ perf needed
 ```
 
-### 14.2 Project structure
+### 14.2 GodotN-specific modules used in AEGIS
+
+GodotN 4.9 ships built-in modules that replace several systems that would need custom code in
+standard Godot. Use these directly:
+
+| Module | Node / API | Used for |
+|---|---|---|
+| `bb_mesh` | `BBMeshInstance`, `BBMeshData` | GPU-driven cluster LOD for complex static meshes, forests, ruins |
+| `bb_mesh` GPU path | indirect draws + compute cull | Crowd rendering (replaces MultiMesh for non-uniform enemies) |
+| `terrain` | `BBTerrain`, `BBTerrainData`, `BBTerrainFoliage` | Mission 1 Valley terrain with LOD, 4 texture layers, grass foliage |
+| `water` | `BBWater` | River in Mission 1 (waves, refraction, sky reflection, foam) |
+| `atmosphere` | `AtmosphereSkyMaterial` | Physical sky — Rayleigh + Mie + ozone, multiple scattering, Hillaire 2020 |
+| `audio_mixer` | `AudioMixer`, `AudioMixerSnapshot` | Adaptive music: `exploration` / `combat` / `boss` snapshots, `blend_to(2.0)` |
+| `spatial_audio` | `AudioShapePlayer3D`, `AudioOcclusion3D` | Area-based ambient sources (river, forest); wall occlusion LPF |
+| `shader_warmup` | `ShaderWarmupScreen` | First-run shader warmup behind loading screen; PSO trace cache |
+| `texture_streaming` | Import setting `Texture2D Streamed` | VRAM budget-controlled mip streaming for terrain + environment textures |
+| `weather` | `SurfaceWeather` | Wetness / snow on all meshes below the node; rain rings on puddles |
+| `room_culling` | `RoomCulling3D` | Airship interior — portal culling so exterior level never renders inside |
+| `dynamic_resolution` | module | Maintain 50 FPS target by scaling resolution; scale back up when budget allows |
+| `render_quality` | `HardwareTier` | Auto-detect quality tier on first run; set default presets |
+| `post_process` | nodes | Post-processing stack (tone map, bloom, CA, vignette, grain) |
+| `bblight` | `BBLight` | Real-time indirect light; no lightmap baking needed for mission areas |
+
+> **For crowd rendering specifically**: Tier-0 mob soldiers that are identical use MultiMesh (fast).
+> Tier-1+ enemies that have varied parts use `BBMeshInstance` GPU path for culling.
+> Profile at Task 2.2 to confirm the 50 FPS budget holds at 100 enemies.
+
+### 14.3 Physics tick rate
+
+Set `physics_ticks_per_second = 50` in `project.godot`.  
+This perfectly aligns physics with the render target so there is no frame-interpolation jitter.  
+Parry window: 0.20 s = exactly **10 frames** at 50 Hz (clean integer, easier to tune and test).  
+Input buffer: 10-frame window at 50 FPS (previously 8 at 60 FPS) — keeps the same 0.20 s feel.
+
+### 14.4 FPS scaling strategy
+
+| Setting | Resolution scale | Shadow cascades | Grass density | Expected GPU |
+|---|---|---|---|---|
+| 50 FPS baseline | 1.0 | 3 | 100 % | GTX 1080 / RX 580 |
+| 60 FPS (High) | 1.0 | 3 | 100 % | RTX 2070 / RX 6700 |
+| 120 FPS (Ultra) | 0.75 + FSR2 upscale | 3 | 100 % | RTX 3080+ |
+| Low (<50 FPS) | DynamicResolution auto | 2 | 50 % | drops to 0.67 scale |
+
+`DynamicResolution` module auto-adjusts render scale to maintain ≥50 FPS. When above budget,
+the quality manager scales up in increments.
+
+### 14.5 Project structure
+
+```
+AsmonGameJam/
+├── GDD.md
+├── art/                            ← NOT in export (reference only)
+│   ├── characters/
+│   ├── mechs/
+│   └── concept/
+├── game/                           ← GodotN project root
+│   ├── project.godot               ← physics_ticks_per_second = 50
+│   ├── export_presets.cfg
+│   ├── src/
+│   │   ├── player/                 ← MechBody.gd, MechCamera.gd, MechCombat.gd
+│   │   ├── mechs/                  ← Klinge.gd, Falke.gd, Bastion.gd
+│   │   ├── enemies/                ← MobSoldier.gd, GruntMech.gd, IronPaladin.gd
+│   │   ├── ui/                     ← MechHUD.gd, WorkshopUI.gd, MainMenu.gd
+│   │   ├── mission/                ← WaveDirector.gd, MissionState.gd
+│   │   ├── audio/                  ← SFXPool.gd  (AudioMixer replaces MusicController)
+│   │   └── systems/                ← InventorySystem.gd, CraftingSystem.gd, SaveSystem.gd, QualityManager.gd
+│   ├── assets/
+│   │   ├── models/                 ← .glb (classical modelling; Blender → glTF export)
+│   │   ├── textures/               ← BC7/BC5/BC4 compressed; terrain = Texture2D Streamed
+│   │   ├── audio/                  ← music: OGG streamed-from-disk; sfx: WAV in-memory
+│   │   ├── shaders/
+│   │   └── ui/
+│   ├── scenes/
+│   │   ├── ui/
+│   │   ├── cutscenes/
+│   │   └── mission_01/             ← BBTerrain, BBWater, AtmosphereSkyMaterial
+│   └── i18n/
+│       ├── strings.en.csv
+│       ├── strings.de.csv
+│       ├── strings.fr.csv
+│       └── strings.es.csv
+├── exports/
+└── docs/
+```
+
+### 14.6 Build & size constraints
+
+| Constraint | Rule |
+|---|---|
+| ≤ 512 MB packed | PCK archive with texture compression; OGG music streamed-from-disk; no uncompressed audio |
+| ≤ 2,048 MB unpacked | All runtime-decompressed textures in VRAM budget; TextureStreaming handles spikes |
+| External data | Saves, cached shaders (PSO trace), streaming audio → `user://` — NEVER in game install dir |
+| First-run shader warmup | `ShaderWarmupScreen` node + GodotN's PSO trace cache (`shader_warmup` module). Shows mech-schematic loading screen. Second boot skips it. |
+| Texture formats | BC7 for color maps, BC5 for normals, BC4 for grayscale; terrain textures use `Texture2D Streamed` |
+| Audio | Music: OGG 160 kbps streamed-from-disk (~80 MB for all music vs ~200 MB in-memory); Short SFX: WAV 44100 Hz 16-bit |
+| Crowd rendering | MultiMesh for identical Tier-0 mob units; BBMeshInstance GPU path for Tier-1+ |
+| LOD | BBMesh cluster LOD for environments; manual LOD meshes for mechs (3 levels) |
+| Mech models | Classical modelling in Blender → glTF export → import into GodotN. No AI pipeline. |
+| Co-op ready | Game state deterministic from day 1; P2P co-op as a separate milestone |
+
+
 
 ```
 AsmonGameJam/
@@ -781,30 +890,44 @@ du -sh ../exports/linux/
 
 ---
 
-## 17. Risks & Open Questions
+## 17. Resolved Decisions (v0.2)
 
-| # | Risk | Likelihood | Mitigation |
-|---|---|---|---|
-| R1 | 100+ enemy crowd hits FPS target | High | GPU instancing + MultiMesh; AI LOD (far enemies simple state machine); profile early on Task 2.2 |
-| R2 | 512 MB size constraint too tight for 3 mechs + environment | High | 512 px mob textures; texture atlases per zone; mech LOD assets at lower resolution |
-| R3 | Cloth cape physics expensive | Medium | Bone-chain physics first; upgrade to GPU cloth shader only if needed |
-| R4 | Godot-Noa fork diverges from upstream | Medium | Pin to specific commit; shim layer for Noa-specific APIs; merge upstream quarterly |
-| R5 | Parry timing feels bad at 30 FPS | Medium | 8-frame buffer at 60 FPS, 12 frames at 30 FPS; test on `Engine.time_scale=0.5` |
-| R6 | Bastion (9 m) through 8 m airship door | Design | Rear cargo bay boarding (adds character to faction + lore) — deliberate design choice |
-| R7 | Boss phase transition abrupt | Medium | 1 s time-scale slowdown + camera pull-back; shield-break shrapnel VFX |
-| R8 | Co-op added mid-development breaks architecture | High | Deterministic game state from day 1; co-op as a separate milestone with peer review |
+| # | Question | Answer |
+|---|---|---|
+| Q1 | Engine version? | **GodotN 4.9.0-dev** — heavily modified fork; ships BBMesh GPU, BBTerrain, BBWater, AtmosphereSky, AudioMixer, spatial_audio, shader_warmup, texture_streaming, weather, room_culling, dynamic_resolution, bblight, render_quality modules. |
+| Q2 | Mech 3D models: AI pipeline or classical? | **Classical modelling** — Blender → glTF export → GodotN import. Full artist control over topology, UVs and LOD meshes. |
+| Q3 | Audio: original, licensed, or AI? | **Own composition** for music. **ElevenLabs voices** in a later pass for Kite and NPCs. |
+| Q4 | Target FPS? | **50 FPS baseline**, scalable up. `physics_ticks_per_second = 50`. DynamicResolution module maintains target. |
 
-### Open Questions
-
-1. **Godot-Noa fork**: Which Godot 4.x version is it based on? Does it support Forward+ / SDFGI fully?
-2. **Mech 3D models**: AI-generated (via Blender/GameForge pipeline) or traditional modelling?
-3. **Audio**: Original composition, licensed tracks, or AI-generated (ElevenLabs Music)?
-4. **Target FPS**: 60 or 30? Significantly affects shadow cascade count and crowd AI budget.
-5. **Co-op networking**: Peer-to-peer or relay server? Must decide before any multiplayer systems.
-6. **Mission 1 Boss cutscene**: Should Kite appear on screen during the drop cutscene, requiring a 3D character model?
-7. **Pilot sprite integration**: 2D sprite on a Spatial/Billboard node — which Godot 4 technique for best depth sorting with 3D world?
-8. **Cape simulation**: Bone chain (cheap, ~5 bones) or GPU cloth shader (quality but cost)?
+> Remaining open: Q5 (co-op networking architecture), Q6 (boss cutscene 3D character model),
+> Q7 (2D pilot sprite depth sorting technique), Q8 (cape simulation budget).
 
 ---
 
-*AEGIS — The Thirteenth Strike · GDD v0.1 · Hermes + Noa3 · 2027-01-01*
+## 18. Risks & Open Questions
+
+| # | Risk | Likelihood | Mitigation |
+|---|---|---|---|
+| R1 | 100+ enemy crowd hits 50 FPS target | Medium (lower than at 60 FPS) | BBMeshInstance GPU path for Tier-1+ enemies; MultiMesh for Tier-0 mobs; AI LOD far enemies; profile early Task 2.2 |
+| R2 | 512 MB size constraint too tight for 3 mechs + environment | Medium (lower: OGG disk streaming saves ~100 MB) | 512 px mob textures; terrain uses TextureStreaming; mech LOD assets |
+| R3 | Cape cloth physics expensive | Medium | Bone-chain physics first; GPU cloth shader only if needed |
+| R4 | GodotN fork diverges from upstream or breaks API | Medium | Pin to specific commit SHA; shim layer for any Noa-specific APIs that differ |
+| R5 | Parry timing feels bad at 50 FPS | Low (10 frames = 0.20 s, clean integer) | 10-frame buffer; test by setting `Engine.time_scale = 0.83` |
+| R6 | Bastion (9 m) through 8 m airship door | Design decision | Rear cargo bay boarding — already a deliberate design/lore choice |
+| R7 | Boss phase transition abrupt | Medium | 1 s time-scale 0.05 slowdown + camera pull-back + shield-break shrapnel VFX |
+| R8 | Co-op added mid-development breaks architecture | High | Deterministic game state from day 1; co-op as a post-MVP milestone |
+
+### Open Questions
+
+1. ~~Godot version?~~ → **Resolved: GodotN 4.9.0-dev** (see §17)
+2. ~~Mech 3D models: AI or classical?~~ → **Resolved: classical modelling** (see §17)
+3. ~~Audio: original/licensed/AI?~~ → **Resolved: own composition + ElevenLabs voices** (see §17)
+4. ~~Target FPS?~~ → **Resolved: 50 FPS baseline, scalable** (see §17)
+5. **Co-op networking**: Peer-to-peer or relay server? Must decide before any multiplayer systems.
+6. **Mission 1 Boss cutscene**: Should Kite appear in the drop cutscene, requiring a 3D character model?
+7. **Pilot sprite depth sorting**: 2D sprite on Billboard or Spatial node — which GodotN technique for correct depth sorting with 3D world?
+8. **Cape simulation budget**: Bone chain (5 bones, cheap) or GPU cloth shader (quality but costs ~0.5 ms/frame)?
+
+---
+
+*AEGIS — The Thirteenth Strike · GDD v0.2 · Hermes + Noa3 · 2027-01-01*
