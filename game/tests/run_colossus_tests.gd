@@ -68,7 +68,7 @@ func _run() -> void:
 	_check(sp < 1.0, "broken knee slows the Colossus (%.2f)" % sp)
 	boss.ap = float(boss.max_ap)
 	var before := boss.ap
-	boss.take_damage(50.0, knee.global_position + Vector3(-3.5, -2.5, -2.0))
+	boss.take_damage(50.0, knee.global_position + Vector3(-5.0, -2.5, -2.0))
 	_check(is_equal_approx(before - boss.ap, 50.0 * boss.recover_bonus), "broken weak point no longer gives the bonus")
 
 	# --- tells
