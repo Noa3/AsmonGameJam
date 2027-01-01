@@ -22,6 +22,7 @@ mm_renderer="*res://addons/noa_textures/engine/multi_renderer.gd"
 mm_preprocessor="*res://addons/noa_textures/engine/preprocessor.gd"
 TextureGraphs="*res://addons/noa_textures/runtime/texture_graphs.gd"
 SurfaceLibrary="*res://src/systems/SurfaceLibrary.gd"
+SaveSystem="*res://src/systems/SaveSystem.gd"
 
 [display]
 

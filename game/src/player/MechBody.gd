@@ -45,6 +45,9 @@ var gravity: float = 24.0
 var state: State = State.GROUND
 var state_time: float = 0.0
 var thrust: float = 0.0
+var ap: float = 1000.0
+var max_ap: float = 1000.0
+var parts: MechParts
 var view_yaw: float = 0.0           ## set by MechCamera; movement is camera relative
 var view_pitch: float = 0.0
 
@@ -59,6 +62,10 @@ func _ready() -> void:
 	thrust = max_thrust
 	MechInput.ensure_actions()
 	add_to_group(&"player")
+	ap = max_ap
+	parts = MechParts.new()
+	parts.name = "Parts"
+	add_child(parts)
 	_build_placeholder()
 
 ## Override in subclasses.
@@ -66,20 +73,32 @@ func _configure() -> void:
 	pass
 
 ## Hook for enemy attacks. AP/health arrives with the HUD task.
-func take_damage(_amount: float, _from: Vector3 = Vector3.ZERO) -> void:
-	pass
+func take_damage(amount: float, _from: Vector3 = Vector3.ZERO) -> void:
+	ap = maxf(0.0, ap - amount)
+	if parts != null:
+		parts.damage_part(parts.pick_slot(), amount * 1.5)
 
 # ---------------------------------------------------------------- loop
 func _physics_process(delta: float) -> void:
 	if not external_input:
 		_read_input()
 	state_time += delta
+	if parts != null:
+		_update_repair(delta)
 	_update_state()
 	var vy_before := velocity.y
 	_apply_motion(delta)
 	_update_thrust(delta)
 	move_and_slide()
 	_after_move(vy_before)
+
+func _update_repair(delta: float) -> void:
+	if not external_input and InputMap.has_action(&"repair"):
+		if Input.is_action_just_pressed(&"repair") and state == State.GROUND:
+			parts.start_repair()
+		elif Input.is_action_just_released(&"repair") or state != State.GROUND:
+			parts.cancel_repair()
+	parts.tick(delta)
 
 func _read_input() -> void:
 	in_move = Input.get_vector(&"move_left", &"move_right", &"move_back", &"move_forward")
@@ -145,26 +164,27 @@ func _update_state() -> void:
 # ---------------------------------------------------------------- motion
 func _apply_motion(delta: float) -> void:
 	var wish := _wish_dir()
+	var sm: float = parts.speed_mult() if parts != null else 1.0
 	var horiz := Vector3(velocity.x, 0.0, velocity.z)
 	match state:
 		State.GROUND:
-			horiz = horiz.move_toward(wish * run_speed, run_speed * 6.0 * delta)
+			horiz = horiz.move_toward(wish * run_speed * sm, run_speed * 6.0 * delta)
 			velocity.y = -0.5 if is_on_floor() else velocity.y - gravity * delta
 		State.LAUNCH:
 			velocity.y = move_toward(velocity.y, launch_speed, thruster_power * delta)
 			horiz = horiz.move_toward(wish * glide_speed * 0.5, 20.0 * delta)
 		State.GLIDE:
 			var dir := wish if wish.length() > 0.05 else _flat_heading(horiz)
-			horiz = horiz.move_toward(dir * glide_speed, (glide_speed / glide_drag) * delta)
+			horiz = horiz.move_toward(dir * glide_speed * sm, (glide_speed / glide_drag) * delta)
 			velocity.y = move_toward(velocity.y, -glide_sink * mass_kg, 12.0 * delta)
 		State.BOOST:
 			var bdir := wish if wish.length() > 0.05 else _flat_heading(horiz, _view_forward_flat())
 			# move_toward on the vector = gentle redirect, never an instant snap (GDD §6.2)
-			horiz = horiz.move_toward(bdir * max_boost_speed, 30.0 * delta)
+			horiz = horiz.move_toward(bdir * max_boost_speed * sm, 30.0 * delta)
 			var climb := 4.0 if in_thrust else -1.0
 			velocity.y = move_toward(velocity.y, climb, 10.0 * delta)
 		State.HOVER:
-			horiz = horiz.move_toward(wish * hover_speed, 15.0 * delta)
+			horiz = horiz.move_toward(wish * hover_speed * sm, 15.0 * delta)
 			velocity.y = move_toward(velocity.y, -hover_sink * mass_kg, 20.0 * delta)
 		State.LAND:
 			horiz = horiz.move_toward(Vector3.ZERO, run_speed * 8.0 * delta)
@@ -188,7 +208,7 @@ func _update_thrust(delta: float) -> void:
 		State.GLIDE: thrust -= cost_glide * delta
 		State.BOOST: thrust -= cost_boost * delta
 		State.GROUND, State.LAND: thrust += regen_ground * delta
-	thrust = clampf(thrust, 0.0, max_thrust)
+	thrust = clampf(thrust, 0.0, max_thrust * (parts.thrust_mult() if parts != null else 1.0))
 
 func _after_move(vy_before: float) -> void:
 	if _air() and is_on_floor() and state_time > 0.05:

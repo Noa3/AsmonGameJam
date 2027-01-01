@@ -137,6 +137,8 @@ func _sweep(d: Dictionary) -> void:
 	var reach: float = d["reach"] * body.height_m * 0.5 + 1.5
 	var cos_half := cos(deg_to_rad(float(d["arc"]) * 0.5))
 	var dmg_base: float = d["dmg"] * (AERIAL_MULT[attack] if aerial else 1.0)
+	if body.parts != null:
+		dmg_base *= body.parts.attack_mult()
 	for e: Node in body.get_tree().get_nodes_in_group(&"enemy"):
 		var en := e as Node3D
 		if en == null or _hit_this_attack.has(en):

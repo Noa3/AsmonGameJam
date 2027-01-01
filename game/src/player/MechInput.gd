@@ -35,6 +35,9 @@ static func ensure_actions() -> void:
 	_add_action(&"attack_heavy")
 	_add_mouse(&"attack_heavy", MOUSE_BUTTON_RIGHT)
 	_add_button(&"attack_heavy", JOY_BUTTON_Y)
+	_add_action(&"repair")        # hold to use repair gel
+	_add_key(&"repair", KEY_R)
+	_add_button(&"repair", JOY_BUTTON_DPAD_DOWN)
 	_add_action(&"special")
 	_add_key(&"special", KEY_Q)
 	_add_button(&"special", JOY_BUTTON_B)

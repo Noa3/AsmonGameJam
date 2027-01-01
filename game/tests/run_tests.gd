@@ -159,5 +159,85 @@ func _run() -> void:
 	_check(mob.state == MobSoldier.State.DEAD and gs.ko_count == ko0 + 1, "mob died, K.O. counter +1")
 	cm.queue_free()
 
+	# --- part damage and repair gel
+	var pm := Falke.new()
+	_world(pm)
+	await _ticks(3)
+	var pp: MechParts = pm.parts
+	_check(pp.condition(MechPartData.SlotType.L_ARM) == MechParts.Condition.INTACT, "part starts INTACT")
+	pp.damage_part(MechPartData.SlotType.L_ARM, 60.0)
+	_check(pp.condition(MechPartData.SlotType.L_ARM) == MechParts.Condition.DAMAGED, "part below 50 HP is DAMAGED")
+	pp.damage_part(MechPartData.SlotType.L_ARM, 60.0)
+	_check(pp.condition(MechPartData.SlotType.L_ARM) == MechParts.Condition.BROKEN, "part at 0 HP is BROKEN")
+	_check(pp.attack_mult() < 1.0, "broken arm lowers attack (%.2f)" % pp.attack_mult())
+	pp.damage_part(MechPartData.SlotType.L_LEG, 200.0)
+	_check(pp.speed_mult() < 1.0, "broken leg lowers speed (%.2f)" % pp.speed_mult())
+	pp.start_repair()
+	pm.external_input = true
+	for i in 100:
+		pp.tick(0.02)
+	var all_ok := true
+	for sl in MechParts.SLOT_COUNT:
+		all_ok = all_ok and pp.condition(sl) == MechParts.Condition.INTACT
+	_check(pp.gel == 2 and all_ok, "one gel repairs ALL parts (left %d)" % pp.gel)
+	pp.damage_part(MechPartData.SlotType.L_ARM, 10.0)
+	pp.start_repair()
+	pp.damage_part(MechPartData.SlotType.R_ARM, 5.0)
+	_check(not pp.repairing and pp.gel == 2, "hit during repair cancels it without using gel")
+	for i in 2:
+		pp.damage_part(MechPartData.SlotType.TORSO, 20.0)
+		pp.start_repair()
+		for j in 100:
+			pp.tick(0.02)
+	_check(pp.gel == 0, "gel is limited (0 left)")
+	pp.damage_part(MechPartData.SlotType.HELM, 30.0)
+	_check(not pp.start_repair(), "no repair without gel")
+	pp.refill_gel()
+	_check(pp.gel == pp.max_gel, "checkpoint refills gel")
+	pm.queue_free()
+
+	# --- save system
+	var ss := root.get_node("SaveSystem")
+	ss.save_path = "user://test_save.json"
+	DirAccess.remove_absolute(ss.save_path)
+	DirAccess.remove_absolute(ss.save_path + ".bak")
+	ss.reset()
+	_check(ss.is_unlocked(&"m1_valley") and not ss.is_unlocked(&"m2_foundry"), "only mission 1 unlocked at start")
+	ss.reach_checkpoint(&"m1_valley", &"before_boss")
+	_check(ss.has_save(), "checkpoint autosaves to disk")
+	ss.mark_boss_seen(&"iron_paladin")
+	ss.data["gel"] = 1
+	ss.save_game()
+	ss.reset()
+	ss.load_game()
+	_check(ss.current_checkpoint(&"m1_valley") == &"before_boss" and ss.data["gel"] == 1, "checkpoint and gel survive reload")
+	_check(ss.can_skip_boss_entrance(&"iron_paladin"), "boss entrance skippable after first watch")
+	ss.complete_mission(&"m1_valley")
+	ss.reset()
+	ss.load_game()
+	_check(ss.is_mission_done(&"m1_valley") and ss.is_unlocked(&"m2_foundry") and ss.data["current_mission"] == "m2_foundry", "finished mission and unlock persist")
+	_check(ss.current_checkpoint(&"m1_valley") == &"", "checkpoint cleared after mission done")
+	ss.mark_boss_seen(&"foundry_colossus")
+	_check(ss.reward_pending(&"foundry_colossus"), "reward pending after boss")
+	_check(not ss.choose_reward(&"foundry_colossus", &"boss_spark_shoulder"), "part from another boss is refused")
+	_check(ss.choose_reward(&"foundry_colossus", &"boss_ember_arm"), "reward choice accepted")
+	_check(not ss.choose_reward(&"foundry_colossus", &"boss_boiler_torso"), "choice is final")
+	_check(ss.is_ability_active(&"ember_edge"), "ability active while part equipped")
+	ss.unequip_slot(MechPartData.SlotType.R_ARM)
+	_check(not ss.is_ability_active(&"ember_edge") and ss.owns_part(&"boss_ember_arm"), "ability off when unequipped, part stays owned")
+	ss.equip(&"boss_ember_arm")
+	ss.reset()
+	ss.load_game()
+	_check(ss.is_ability_active(&"ember_edge") and not ss.is_ability_active(&"boiler_pressure") and not ss.reward_pending(&"foundry_colossus"), "reward and equip state persist")
+	ss.save_game()   # .bak now holds the state above; the next line corrupts the main file
+	var bad := FileAccess.open(ss.save_path, FileAccess.WRITE)
+	bad.store_string("{broken")
+	bad.close()
+	_check(ss.load_game() and ss.is_ability_active(&"ember_edge") and ss.is_mission_done(&"m1_valley"), "corrupt save falls back to the backup copy")
+	DirAccess.remove_absolute(ss.save_path)
+	DirAccess.remove_absolute(ss.save_path + ".bak")
+	ss.save_path = "user://save.json"
+	ss.reset()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)
