@@ -6,6 +6,11 @@ from acestep.handler import AceStepHandler
 from acestep.inference import GenerationParams, GenerationConfig, generate_music
 
 PROMPTS = {
+    "boss_v2": dict(
+        caption="modern cinematic hybrid action score, tight and crisp, punchy sidechained sub bass, hard-hitting industrial "
+                "drums, sharp staccato synth ostinato, distorted metallic percussion, dark cold minor key, aggressive, "
+                "tense, AAA game boss fight, trailer impact hits, instrumental",
+        bpm=140, keyscale="E minor", duration=64, seed=2077),
     "boss": dict(
         caption="epic orchestral boss battle, driving taiko and low brass ostinato, aggressive staccato strings, "
                 "choir stabs, dark heroic mecha anime action, intense and relentless, instrumental",
