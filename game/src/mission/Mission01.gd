@@ -48,6 +48,7 @@ func _ready() -> void:
 	terrain.name = "Terrain"
 	add_child(terrain)
 	terrain.build()
+	terrain.apply_realistic_materials()
 	_build_triggers()
 	_spawn_player()
 	MissionHud.attach(self)   # HUD, pause menu, goal banner (src/ui/MissionHud.gd)
@@ -86,6 +87,7 @@ func _build_triggers() -> void:
 	add_child(camp)
 	camp.reached.connect(func(_i): _on_camp())
 	camp.set_meta(&"no_save", true)
+	camp_done = bool(SaveSystem.data.get("flags", {}).get("m1_camp_looted", false))
 	spawner_a = _spawner(Vector3(0, 0, ValleyTerrain.ZONE_A_Z), ZONE_A_WAVES, FTUE_PASSIVE_SECONDS)
 	spawner_b = _spawner(Vector3(0, 0, ValleyTerrain.ZONE_B_Z), ZONE_B_WAVES, 0.0)
 	spawner_a.cleared.connect(func(): _enter(Section.TRAVERSE))
@@ -166,6 +168,11 @@ func _on_camp() -> void:
 	if camp_done:
 		return
 	camp_done = true
+	# Loot (blue-tier chest, GDD 8.3): a full Aether Gel refill, remembered in the save.
+	if player.parts != null:
+		player.parts.refill_gel()
+	SaveSystem.data["flags"]["m1_camp_looted"] = true
+	SaveSystem.save_game()
 	camp_looted.emit()
 
 func boss_defeated() -> void:

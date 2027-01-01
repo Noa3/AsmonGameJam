@@ -59,6 +59,9 @@ func _run() -> void:
 		if m.section != Mission01.Section.ZONE_B:
 			break
 	_check(m.section == Mission01.Section.BOSS, "Zone B cleared -> BOSS (killed %d)" % total_killed)
+	m.player.parts.gel = 0
+	m._on_camp()
+	_check(m.player.parts.gel == m.player.parts.max_gel and ss.data["flags"].get("m1_camp_looted", false), "camp chest refills Aether Gel and is remembered")
 	var requested := [false]
 	m.boss_fight_requested.connect(func(_s, _a): requested[0] = true)
 	m.player.global_position = Vector3(0, 0.3, ValleyTerrain.BOSS_Z + 60)

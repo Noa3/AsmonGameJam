@@ -40,9 +40,9 @@ func build() -> void:
 
 func _floor(parent: Node, n: String, z_from: float, z_to: float, color: Color) -> void:
 	var len := absf(z_from - z_to)
-	_box(parent, n, Vector3(0, -1, (z_from + z_to) * 0.5), Vector3(WIDTH, 2, len), color)
+	_box(parent, n, Vector3(0, -1, (z_from + z_to) * 0.5), Vector3(WIDTH, 2, len), color, true, &"earth")
 
-func _box(parent: Node, n: String, pos: Vector3, size: Vector3, color: Color = Color(0.5, 0.5, 0.5), collide := true) -> StaticBody3D:
+func _box(parent: Node, n: String, pos: Vector3, size: Vector3, color: Color = Color(0.5, 0.5, 0.5), collide := true, role: StringName = &"") -> StaticBody3D:
 	var b := StaticBody3D.new()
 	b.name = n
 	b.position = pos
@@ -59,6 +59,7 @@ func _box(parent: Node, n: String, pos: Vector3, size: Vector3, color: Color = C
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	mi.material_override = m
+	mi.set_meta(&"role", role)
 	b.add_child(mi)
 	parent.add_child(b)
 	return b
@@ -70,8 +71,12 @@ func _river() -> void:
 	pm.size = Vector2(WIDTH, 40)
 	river.mesh = pm
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.2, 0.45, 0.7, 0.85)
+	m.albedo_color = Color(0.12, 0.33, 0.4, 0.78)   # clear green-blue river, not a cartoon blue
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.05
+	m.metallic_specular = 0.9
+	m.refraction_enabled = true
+	m.refraction_scale = 0.03
 	river.material_override = m
 	river.position = Vector3(0, -2.5, RIVER_Z)
 	add_child(river)
@@ -83,9 +88,9 @@ func _cliffs() -> void:
 	g.name = "Cliffs"
 	add_child(g)
 	for side in [-1, 1]:
-		_box(g, "Cliff%d" % side, Vector3(side * (WIDTH * 0.5 + 25), 40, -LENGTH * 0.5 + 60), Vector3(50, 90, LENGTH + 120), Color(0.45, 0.42, 0.4))
-	_box(g, "CliffBack", Vector3(0, 40, BOSS_Z - 110), Vector3(WIDTH + 100, 90, 40), Color(0.45, 0.42, 0.4))
-	_box(g, "CliffFront", Vector3(0, 40, 90), Vector3(WIDTH + 100, 90, 40), Color(0.45, 0.42, 0.4))
+		_box(g, "Cliff%d" % side, Vector3(side * (WIDTH * 0.5 + 25), 40, -LENGTH * 0.5 + 60), Vector3(50, 90, LENGTH + 120), Color(0.45, 0.42, 0.4), true, &"rock")
+	_box(g, "CliffBack", Vector3(0, 40, BOSS_Z - 110), Vector3(WIDTH + 100, 90, 40), Color(0.45, 0.42, 0.4), true, &"rock")
+	_box(g, "CliffFront", Vector3(0, 40, 90), Vector3(WIDTH + 100, 90, 40), Color(0.45, 0.42, 0.4), true, &"rock")
 
 func _ruins() -> void:
 	var g := Node3D.new()
@@ -97,7 +102,7 @@ func _ruins() -> void:
 		var pos := Vector3(rng.randf_range(-150, 150), 0, ZONE_B_Z + rng.randf_range(-90, 90))
 		var sz := Vector3(rng.randf_range(2, 14), rng.randf_range(3, 12), rng.randf_range(2, 6))
 		pos.y = sz.y * 0.5
-		var b := _box(g, "Wall%d" % i, pos, sz, Color(0.62, 0.6, 0.55))
+		var b := _box(g, "Wall%d" % i, pos, sz, Color(0.62, 0.6, 0.55), true, &"stone")
 		b.rotation.y = rng.randf() * PI
 	for i in 4:   # broken mech hulks (environmental storytelling, GDD 8.3)
 		_box(g, "Hulk%d" % i, Vector3(-70 + i * 45, 3, ZONE_B_Z + 40 - i * 12), Vector3(6, 6, 9), Color(0.3, 0.32, 0.36))
@@ -107,20 +112,20 @@ func _hill_castle() -> void:
 	var g := Node3D.new()
 	g.name = "HillCastle"
 	add_child(g)
-	_box(g, "Hill", Vector3(0, 30, BOSS_Z - 70), Vector3(120, 60, 60), Color(0.35, 0.4, 0.28))
-	_box(g, "Keep", Vector3(0, 75, BOSS_Z - 70), Vector3(40, 30, 30), Color(0.6, 0.58, 0.55))
+	_box(g, "Hill", Vector3(0, 30, BOSS_Z - 70), Vector3(120, 60, 60), Color(0.35, 0.4, 0.28), true, &"rock")
+	_box(g, "Keep", Vector3(0, 75, BOSS_Z - 70), Vector3(40, 30, 30), Color(0.6, 0.58, 0.55), true, &"stone")
 	for x in [-18, 18]:
-		_box(g, "Tower%d" % x, Vector3(x, 95, BOSS_Z - 70), Vector3(8, 40, 8), Color(0.6, 0.58, 0.55))
+		_box(g, "Tower%d" % x, Vector3(x, 95, BOSS_Z - 70), Vector3(8, 40, 8), Color(0.6, 0.58, 0.55), true, &"stone")
 
 func _boss_arena() -> void:
 	var g := Node3D.new()
 	g.name = "BossArena"
 	add_child(g)
 	# slightly raised ring so the fight space reads, 100 m across
-	_box(g, "ArenaFloor", Vector3(0, -0.4, BOSS_Z), Vector3(100, 0.8, 100), Color(0.5, 0.48, 0.44))
+	_box(g, "ArenaFloor", Vector3(0, -0.4, BOSS_Z), Vector3(100, 0.8, 100), Color(0.5, 0.48, 0.44), true, &"stone")
 	for i in 8:
 		var a := float(i) / 8.0 * TAU
-		_box(g, "ArenaPillar%d" % i, Vector3(cos(a) * 52, 5, BOSS_Z + sin(a) * 52), Vector3(3, 10, 3), Color(0.65, 0.62, 0.58))
+		_box(g, "ArenaPillar%d" % i, Vector3(cos(a) * 52, 5, BOSS_Z + sin(a) * 52), Vector3(3, 10, 3), Color(0.65, 0.62, 0.58), true, &"stone")
 
 func _props() -> void:
 	var g := Node3D.new()
@@ -151,17 +156,74 @@ func _props() -> void:
 
 func _sky() -> void:
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-45, 25, 0)
-	sun.light_energy = 0.9
+	sun.rotation_degrees = Vector3(-38, 28, 0)
+	sun.light_color = Color(1.0, 0.92, 0.8)   # warm, low sun behind overcast
+	sun.light_energy = 1.4
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 220.0
 	add_child(sun)
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.36, 0.45, 0.58)
+	sky_mat.sky_horizon_color = Color(0.72, 0.7, 0.66)
+	sky_mat.ground_horizon_color = Color(0.62, 0.6, 0.55)
+	sky_mat.ground_bottom_color = Color(0.25, 0.25, 0.22)
+	sky_mat.sun_angle_max = 25.0
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
 	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color(0.62, 0.66, 0.72)   # warm overcast
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color(0.75, 0.75, 0.78)
-	env.environment.fog_enabled = true
-	env.environment.fog_light_color = Color(0.7, 0.72, 0.76)
-	env.environment.fog_density = 0.0012
+	env.name = "Environment"
+	var e := Environment.new()
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_white = 6.0
+	e.ssao_enabled = true
+	e.glow_enabled = true
+	e.glow_intensity = 0.5
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.68, 0.7, 0.72)
+	e.fog_density = 0.0016
+	e.fog_aerial_perspective = 0.5
+	e.adjustment_enabled = true
+	e.adjustment_saturation = 0.92
+	env.environment = e
 	add_child(env)
+
+## Realistic materials: PNGs baked from noa_textures recipes (tools/texture_bake/README.md).
+## Baked on purpose: the runtime generator failed in the Linux export (see README).
+const TEX := "res://assets/textures/valley/"
+const MATERIALS := {   # role -> [file prefix, world scale, tint]
+	&"earth": ["earth", 0.08, Color(0.62, 0.7, 0.42)],   # tinted toward valley grass
+	&"rock": ["rock", 0.05, Color.WHITE],
+	&"stone": ["stone", 0.12, Color.WHITE],
+}
+signal materials_ready
+
+func apply_realistic_materials() -> void:
+	var mats := {}
+	for role in MATERIALS:
+		var pre: String = TEX + MATERIALS[role][0]
+		if not ResourceLoader.exists(pre + "_albedo.png"):
+			continue
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load(pre + "_albedo.png")
+		m.albedo_color = MATERIALS[role][2]
+		m.normal_enabled = true
+		m.normal_texture = load(pre + "_normal.png")
+		m.orm_texture = null
+		m.ao_enabled = true
+		m.ao_texture = load(pre + "_orm.png")
+		m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		m.roughness_texture = load(pre + "_orm.png")
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		var sc: float = MATERIALS[role][1]
+		m.uv1_scale = Vector3(sc, sc, sc)
+		mats[role] = m
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var role: StringName = mi.get_meta(&"role", &"")
+		if mats.has(role):
+			mi.material_override = mats[role]
+	materials_ready.emit.call_deferred()
