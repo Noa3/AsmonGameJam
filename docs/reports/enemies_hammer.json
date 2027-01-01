@@ -1,16 +1,24 @@
 [
  {
   "file": "game/assets/models/enemies/hammer_captain.glb",
-  "bytes": 3999856,
-  "tris": 29412,
-  "verts": 56101,
-  "surfaces": 1,
+  "bytes": 5057264,
+  "tris": 30289,
+  "verts": 57668,
+  "surfaces": 11,
   "images": 0,
   "bones": [
+   "apron_1",
+   "apron_2",
+   "apron_3",
+   "chain_L",
+   "chain_R",
+   "cloak_1",
+   "cloak_2",
    "foot.L",
    "foot.R",
    "forearm.L",
    "forearm.R",
+   "grate_door",
    "hand.L",
    "hand.R",
    "head",
@@ -21,6 +29,9 @@
    "shin.R",
    "shoulder.L",
    "shoulder.R",
+   "socket_fire",
+   "socket_smoke_L",
+   "socket_smoke_R",
    "socket_weapon_R",
    "spine_lower",
    "spine_upper",
@@ -28,29 +39,40 @@
    "thigh.R",
    "toe.L",
    "toe.R",
+   "tongs",
+   "trophy_sword",
    "upper_arm.L",
-   "upper_arm.R"
+   "upper_arm.R",
+   "valve"
   ],
   "size": [
-   3.933,
-   3.907,
-   2.001
+   3.902,
+   3.831,
+   2.615
   ],
   "min": [
-   -1.966,
+   -1.752,
    0.0,
-   -0.821
+   -0.942
   ],
   "max": [
-   1.966,
-   3.907,
-   1.179
+   2.15,
+   3.831,
+   1.674
   ],
   "used_bones": [
+   "apron_1",
+   "apron_2",
+   "apron_3",
+   "chain_L",
+   "chain_R",
+   "cloak_1",
+   "cloak_2",
    "foot.L",
    "foot.R",
    "forearm.L",
    "forearm.R",
+   "grate_door",
    "hand.L",
    "hand.R",
    "head",
@@ -66,37 +88,58 @@
    "thigh.R",
    "toe.L",
    "toe.R",
+   "tongs",
+   "trophy_sword",
    "upper_arm.L",
-   "upper_arm.R"
+   "upper_arm.R",
+   "valve"
   ],
   "budget": 30000,
+  "parts": {
+   "torso": 9611,
+   "head_part": 1329,
+   "anvil": 1859,
+   "grate": 584,
+   "arm_l": 2119,
+   "arm_r": 4843,
+   "leg_l": 2714,
+   "leg_r": 2714,
+   "anvil_broken": 2055,
+   "grate_broken": 1112,
+   "head_broken": 1349
+  },
   "flags": []
  },
  {
   "file": "game/assets/models/enemies/hammer_captain_hammer.glb",
-  "bytes": 331724,
-  "tris": 3354,
-  "verts": 6459,
-  "surfaces": 1,
+  "bytes": 628996,
+  "tris": 5062,
+  "verts": 9279,
+  "surfaces": 3,
   "images": 0,
   "bones": [],
   "size": [
-   0.747,
-   3.708,
-   1.354
+   0.869,
+   4.121,
+   2.409
   ],
   "min": [
-   -0.373,
-   -0.93,
-   -0.677
+   -0.435,
+   -1.008,
+   -1.116
   ],
   "max": [
-   0.373,
-   2.778,
-   0.677
+   0.434,
+   3.113,
+   1.293
   ],
   "used_bones": [],
-  "budget": 4000,
+  "budget": 5000,
+  "parts": {
+   "hammer_captain_hammer": 3302,
+   "ram": 728,
+   "tether": 1032
+  },
   "flags": []
  }
 ]

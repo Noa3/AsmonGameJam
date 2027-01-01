@@ -4,8 +4,10 @@ extends Node3D
 ## SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir [views=mech,castle,...]
 ## Options: soot=0..1 moss=0..1 wet=0..1 size=1600x900
 ## hulks=1 (or lod1) adds the wrecks of ENM-HULK with living mechs for scale, views=hulks,hulk_klinge,hulk_falke,hulk_bastion
+## captain=14 puts the Hammer Captain with Klinge and two soldiers that many metres in front of view mobs_near
 ## mobs=40 adds that many mixed iron soldiers 15 to 60 m in front of the camera of view mobs; mobs_lod=metres (default 30)
 ##          is the distance where the _lod1 mesh takes over, mobs_dir= takes them from another folder. bench=mobs measures them.
+## guests=steam_lancer:5,wasp_drone:6 adds other enemies to the same ground (drones fly), with the same mobs_lod
 
 const ENV := "res://assets/models/env/%s.glb"
 ## name: [camera position, target, field of view]. 5 m mech: the camera floats at 6 m behind it.
@@ -63,6 +65,10 @@ func _ready() -> void:
 		_hulks("_lod1" if opt["hulks"] == "lod1" else "")
 	if opt.has("mobs"):
 		_mobs(int(opt["mobs"]))
+	if opt.has("guests"):
+		_guests(str(opt["guests"]))
+	if opt.has("captain"):
+		_captain(float(opt["captain"]))
 	# props: draw distance by size, shadows only where they can be seen (see ViewBudget.gd)
 	ViewBudget.apply(stage, {
 		"castle": [700.0, true], "windmill": [380.0, true], "cliff_": [700.0, true],
@@ -270,12 +276,70 @@ func _mobs(count: int) -> void:
 		var kind := "commander" if i % 20 == 6 else ("shield" if i % 5 == 1 else ("spear" if i % 3 == 0 else "soldier"))
 		var o: Node3D = (load("%smob_%s.glb" % [dir, kind]) as PackedScene).instantiate()
 		stage.add_child(o)
+		o.add_to_group(&"crowd")
 		o.position = Vector3(p.x, height(p.x, p.y), p.y)
 		o.rotation.y = atan2(eye.x - p.x, eye.z - p.y) + r.randf_range(-0.5, 0.5)
 		_far_version(o, "%smob_%s_lod1.glb" % [dir, kind], float(opt.get("mobs_lod", "30")))
 		var look := r.randf()
 		for mi: MeshInstance3D in o.find_children("*", "MeshInstance3D", true, false):
 			mi.set_instance_shader_parameter("variant", look)
+
+
+## Hammer Captain `metres` in front of view "mobs_near" with Klinge (5 m) and two soldiers for scale.
+func _captain(metres: float) -> void:
+	var eye: Vector3 = VIEWS["mobs_near"][0]
+	var ahead: Vector3 = ((VIEWS["mobs_near"][1] - eye) * Vector3(1, 0, 1)).normalized()
+	var right := ahead.cross(Vector3.UP)
+	var builder: Node3D = load("res://scenes/test/ModelReview.gd").new()
+	builder.opt = {}
+	builder.material = load("res://assets/materials/mech_part.tres")
+	var dir := "res://assets/models/enemies/"
+	var captain: Node3D = (load(dir + "hammer_captain.glb") as PackedScene).instantiate()
+	var grip := BoneAttachment3D.new()
+	(captain.find_children("*", "Skeleton3D", true, false)[0] as Node).add_child(grip)
+	grip.bone_name = "socket_weapon_R"
+	grip.add_child((load(dir + "hammer_captain_hammer.glb") as PackedScene).instantiate())
+	for mi: Node in captain.find_children("*_broken*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).visible = false
+	for row in [[captain, 0.0, 0.0, 12.0], [builder.build_mech("klinge", "default"), 4.2, 0.8, -14.0],
+			[(load(dir + "mob_soldier.glb") as PackedScene).instantiate(), -3.0, -0.6, 10.0], [(load(dir + "mob_spear.glb") as PackedScene).instantiate(), -4.3, 1.2, 20.0]]:
+		var o: Node3D = row[0]
+		stage.add_child(o)
+		var p: Vector3 = eye + ahead * (metres + row[2]) + right * row[1]
+		o.position = Vector3(p.x, height(p.x, p.z), p.z)
+		o.rotation.y = atan2(-ahead.x, -ahead.z) + deg_to_rad(row[3])
+	builder.free()
+
+
+## guests=file:count,...: other enemies among the crowd, 14 to 42 m in front of the camera; files with "drone" hover.
+func _guests(spec: String) -> void:
+	var eye: Vector3 = VIEWS["mobs"][0]
+	var r := RandomNumberGenerator.new()
+	r.seed = 5
+	for row in spec.split(",", false):
+		var file := "res://assets/models/enemies/%s.glb" % row.get_slice(":", 0)
+		var flies := "drone" in file
+		var left := int(row.get_slice(":", 1))
+		for tries in 6000:
+			if left == 0:
+				break
+			var d := lerpf(14.0, 42.0, r.randf())
+			var p := Vector3(eye.x + d * r.randf_range(-0.26, 0.46), 0.0, eye.z - d)
+			p.y = height(p.x, p.z) + (r.randf_range(2.2, 7.5) if flies else 0.0)
+			if _bank(p.x, p.z) < 13.0 or get_tree().get_nodes_in_group(&"crowd").any(func(n: Node3D) -> bool: return n.position.distance_to(p) < 2.7):
+				continue
+			left -= 1
+			var o: Node3D = (load(file) as PackedScene).instantiate()
+			stage.add_child(o)
+			o.add_to_group(&"crowd")
+			o.position = p
+			o.rotation.y = atan2(eye.x - p.x, eye.z - p.z) + r.randf_range(-0.6, 0.6)
+			var near: Array[Node] = o.find_children("*", "MeshInstance3D", true, false)
+			for mi: MeshInstance3D in near:
+				mi.visible = not String(mi.name).trim_suffix("_part").ends_with("_broken")
+			_far_version(o, file.replace(".glb", "_lod1.glb"), float(opt.get("mobs_lod", "30")))
+			for mi: MeshInstance3D in near:
+				mi.visibility_range_end = float(opt.get("mobs_lod", "30"))
 
 
 ## Hangs the mesh of the _lod1 file on the skeleton of the near figure: same bones, same bind pose, one pose for both.

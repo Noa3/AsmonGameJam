@@ -211,6 +211,15 @@ Fragments that fly apart belong in `extra={"ao_apart": [{names}]}`, or their fra
 - Far version: hang the mesh of `_lod1` on the near skeleton (`_far_version` in `ValleyReview.gd`), switch at 30 m by visibility range.
 - Surfaces `oxblood`, `harness`, `old_plate`, `mail`, `coal`: calm grain for man-sized figures; `leather`, `old_iron`, `rubber` look speckled there.
 
+## Hammer Captain (`blender/enemies/hammer.py`)
+
+- Parts: `torso`, `head_part`, `anvil`, `grate`, `arm_l`, `arm_r`, `leg_l`, `leg_r`; hidden until broken: `anvil_broken`, `grate_broken`, `head_broken`. The game must hide the three `_broken` meshes at spawn.
+- The stance (hammer on the shoulder) is the pose in the node transforms, as with the iron soldiers; `reset_bone_poses()` returns to it.
+- Hammer on `socket_weapon_R` without offset. Hot face = engine -Z. Node `ram` is the piston: back along +Z by up to 0.17 m, out along -Z by up to 0.15 m. Node `tether` (hose, chain) ends at the fist: hide it on a dropped hammer.
+- Extra bones: `grate_door` (+100 degrees about Y opens it), `valve`, `apron_1..3`, `cloak_1..2`, `chain_L/R`, `tongs`, `trophy_sword`, `socket_smoke_L/R`, `socket_fire`.
+- Attack keys without cuts through the body, as `turns=` from the stance: wind-up `spine_upper:-8;-14;0,upper_arm.L:-30;0;8,forearm.L:-25;0;0,upper_arm.R:-37;-58;0,forearm.R:-27;20;10,hand.R:51;57;55`; strike on the ground `spine_upper:20;10;0,upper_arm.L:20;0;8,upper_arm.R:-2;-3;2,forearm.R:17;-19;-14,hand.R:73;-126;-144`.
+- `captain=14 views=mobs_near` in `ValleyReview` shows him 14 m away beside Klinge and two soldiers.
+
 ## Wrecks of player mechs
 
 `blender/enemies/hulks.py` (ENM-HULK) poses the part functions of a mech module into one static mesh of 15,000 triangles.
