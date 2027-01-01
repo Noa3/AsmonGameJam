@@ -97,5 +97,67 @@ func _run() -> void:
 		_check(absf(sp - pair[1]) < 0.5, "%s boost top speed %.1f m/s (want %.0f)" % [b.mech_name, sp, pair[1]])
 		b.queue_free()
 
+	# --- combat: combo chain L,L,R,M completes at 30 FPS without hanging (Task 2.1)
+	var cm := Klinge.new()
+	_world(cm)
+	var combat := MechCombat.new()
+	combat.body = cm
+	combat.external_input = true
+	cm.add_child(combat)
+	await _ticks(10)
+	var started: Array = []
+	combat.attack_started.connect(func(k, _a, step): started.append([k, step]))
+	var dt := 1.0 / 30.0
+	var seq := [MechCombat.Kind.LIGHT, MechCombat.Kind.LIGHT, MechCombat.Kind.HEAVY, MechCombat.Kind.SPECIAL]
+	var si := 0
+	combat.press(seq[si])
+	si += 1
+	for i in 150:
+		combat.tick(dt)
+		if si < seq.size() and started.size() == si and combat.attack != MechCombat.Kind.NONE and combat.attack_time >= 0.05:
+			combat.press(seq[si])   # buffered while attacking
+			si += 1
+	_check(started.size() == 4, "combo L,L,R,M: 4 attacks started (%d)" % started.size())
+	_check(started.size() == 4 and started[3][1] == 4, "combo step counts up to 4")
+	_check(not combat.is_attacking(), "combat returns to idle, no hang")
+	for i in 30:
+		combat.tick(dt)
+	_check(combat.combo_step == 0, "combo resets after chain window")
+	# heavy cannot cancel into itself
+	started.clear()
+	combat.press(MechCombat.Kind.HEAVY)
+	for i in 5:
+		combat.tick(dt)
+	combat.press(MechCombat.Kind.HEAVY)
+	for i in 60:
+		combat.tick(dt)
+	_check(started.size() == 1, "heavy does not chain into heavy (%d starts)" % started.size())
+
+	# --- hit + kill + feedback layers in the same physics frame (Task 2.3)
+	var hf := root.get_node("HitFeedback")
+	var gs := root.get_node("GameState")
+	var mob := MobSoldier.new()
+	mob.passive = true
+	root.add_child(mob)
+	mob.global_position = cm.global_position + Vector3(0, 0, -2.0)
+	cm.rotation.y = 0.0
+	mob.set_physics_process(false)
+	var ko0: int = gs.ko_count
+	var hits0: int = hf.visual_count
+	combat.press(MechCombat.Kind.HEAVY)
+	for i in 30:
+		combat.tick(dt)
+	_check(mob.ap < 50, "heavy hit damaged the mob (AP %d)" % mob.ap)
+	_check(hf.visual_count == hits0 + 1 and hf.camera_count == hf.visual_count and hf.audio_count == hf.visual_count,
+			"one hit fired visual + camera + audio layers")
+	_check(hf.last_frame_visual == hf.last_frame_camera and hf.last_frame_camera == hf.last_frame_audio,
+			"all three feedback layers fired in the same frame")
+	for i in 3:
+		combat.press(MechCombat.Kind.LIGHT)
+		for j in 20:
+			combat.tick(dt)
+	_check(mob.state == MobSoldier.State.DEAD and gs.ko_count == ko0 + 1, "mob died, K.O. counter +1")
+	cm.queue_free()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)

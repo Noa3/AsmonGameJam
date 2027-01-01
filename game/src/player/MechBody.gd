@@ -54,10 +54,15 @@ func _ready() -> void:
 	_configure()
 	thrust = max_thrust
 	MechInput.ensure_actions()
+	add_to_group(&"player")
 	_build_placeholder()
 
 ## Override in subclasses.
 func _configure() -> void:
+	pass
+
+## Hook for enemy attacks. AP/health arrives with the HUD task.
+func take_damage(_amount: float, _from: Vector3 = Vector3.ZERO) -> void:
 	pass
 
 # ---------------------------------------------------------------- loop

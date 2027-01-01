@@ -14,6 +14,10 @@ func _ready() -> void:
 	cam = MechCamera.new()
 	add_child(cam)
 	_spawn(0)
+	for i in 12:
+		var mob := MobSoldier.new()
+		add_child(mob)
+		mob.global_position = Vector3(-18 + i * 3.2, 0.2, -30 - (i % 3) * 3)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	label = Label.new()
@@ -67,6 +71,9 @@ func _spawn(index: int) -> void:
 	mech = MECHS[index].new()
 	add_child(mech)
 	mech.global_position = pos
+	var combat := MechCombat.new()
+	combat.body = mech
+	mech.add_child(combat)
 	cam.target = mech
 
 func _process(_delta: float) -> void:
@@ -74,6 +81,6 @@ func _process(_delta: float) -> void:
 		if Input.is_action_just_pressed(StringName("select_mech_%d" % (i + 1))):
 			_spawn(i)
 	var hspeed := Vector2(mech.velocity.x, mech.velocity.z).length()
-	label.text = "%s  |  %s\nTHRUST %3d / %d\nspeed %4.1f m/s   alt %4.1f m\n[1/2/3] mech  [WASD] move  [Space] thrust  [Shift] boost  [C] recenter" % [
+	label.text = "%s  |  %s\nTHRUST %3d / %d\nspeed %4.1f m/s   alt %4.1f m\n[1/2/3] mech  [WASD] move  [Space] thrust  [Shift] boost  [C] recenter\n[LMB] light  [RMB] heavy  [Q] special   K.O. %d" % [
 		mech.mech_name, MechBody.State.keys()[mech.state], mech.thrust, mech.max_thrust,
-		hspeed, mech.global_position.y]
+		hspeed, mech.global_position.y, GameState.ko_count]

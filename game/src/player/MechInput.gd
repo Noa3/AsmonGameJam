@@ -29,6 +29,15 @@ static func ensure_actions() -> void:
 			[&"camera_up", JOY_AXIS_RIGHT_Y, -1.0], [&"camera_down", JOY_AXIS_RIGHT_Y, 1.0]]:
 		_add_action(a[0])
 		_add_axis(a[0], a[1], a[2])
+	_add_action(&"attack_light")
+	_add_mouse(&"attack_light", MOUSE_BUTTON_LEFT)
+	_add_button(&"attack_light", JOY_BUTTON_X)
+	_add_action(&"attack_heavy")
+	_add_mouse(&"attack_heavy", MOUSE_BUTTON_RIGHT)
+	_add_button(&"attack_heavy", JOY_BUTTON_Y)
+	_add_action(&"special")
+	_add_key(&"special", KEY_Q)
+	_add_button(&"special", JOY_BUTTON_B)
 	for i in 3:
 		_add_action(StringName("select_mech_%d" % (i + 1)))
 		_add_key(StringName("select_mech_%d" % (i + 1)), KEY_1 + i)
@@ -51,4 +60,9 @@ static func _add_axis(action: StringName, axis: JoyAxis, value: float) -> void:
 	var ev := InputEventJoypadMotion.new()
 	ev.axis = axis
 	ev.axis_value = value
+	InputMap.action_add_event(action, ev)
+
+static func _add_mouse(action: StringName, button: MouseButton) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
 	InputMap.action_add_event(action, ev)

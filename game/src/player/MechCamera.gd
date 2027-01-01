@@ -21,6 +21,7 @@ var _shake_total: float = 0.0
 var _shake_intensity: float = 0.0
 
 func _ready() -> void:
+	add_to_group(&"mech_camera")
 	_arm = SpringArm3D.new()
 	_arm.spring_length = arm_default
 	_arm.margin = 0.3

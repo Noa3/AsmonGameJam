@@ -10,6 +10,11 @@ config/description="AEGIS - The Thirteenth Strike (Game Jam)"
 run/main_scene="res://scenes/test/FlightTest.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
+[autoload]
+
+GameState="*res://src/systems/GameState.gd"
+HitFeedback="*res://src/systems/HitFeedback.gd"
+
 [display]
 
 window/size/viewport_width=1920
