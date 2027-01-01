@@ -18,7 +18,14 @@ The PARRY prompt shows for Klinge within 4 m of an enemy once an input action `p
 ## Readability
 Font ≥ 18, dark backing + outline on everything, 5 % safe margin, damage states use shapes (hatching, cross), not only color; colorblind palette in Settings.
 
-## Not done yet
-Key remapping, reward choice screen (2 parts side by side), Workshop UI, resolution list, cutscene subtitles (setting exists).
+## Added later
+- `MissionHud.attach(mission)` wires a mission scene (HUD, pause menu, goal from `objective_changed`, K.O. progress, checkpoint toast). Mission 1 calls it.
+- `RewardChoice.open(self, &"iron_paladin")` then `await rc.chosen`: two parts side by side, saved and equipped at once, final.
+- `Workshop`: slot list with standard part vs owned boss parts (max 4), colour swatches, 3D preview. Reachable from the main menu. Saves through SaveSystem.
+- Controls: Settings > Controls. Keyboard/mouse and gamepad buttons can be rebound, conflicts swap, saved in settings.cfg (`Remap`). `MechInput.ensure_actions` now returns early when actions exist, so rebinding survives scene changes.
+- Subtitles: `Objectives.subtitle("Kite", "text", duration)` from any scene (queued, respects the Subtitles setting), `Objectives.clear_subtitles()` when a cutscene is skipped. Lives in `SubtitleLayer`, no HUD needed.
 
-Tests: `tests/run_ui_tests.gd`. Screenshot helper: `tests/shot.gd` (needs a display).
+## Not done yet
+Resolution list, Workshop for changing the mech class, hooking `RewardChoice` after the boss (boss task calls it), `Settings.shake_scale()` in the camera.
+
+Tests: `tests/run_ui_tests.gd`. Screenshot helpers: `tests/shot.gd`, `tests/shot2.gd` (need a display).

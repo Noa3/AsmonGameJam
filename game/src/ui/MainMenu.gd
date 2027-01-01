@@ -59,6 +59,7 @@ func _ready() -> void:
 		_button(_menu, Loc.t("MENU_NEW_GAME"), _ask_new)
 	else:
 		_first = _button(_menu, Loc.t("MENU_START"), func(): _start(true))
+	_button(_menu, Loc.t("MENU_WORKSHOP"), _show_workshop)
 	_button(_menu, Loc.t("MENU_SETTINGS"), _show_settings)
 	_button(_menu, Loc.t("MENU_QUIT"), func(): get_tree().quit())
 	_confirm = VBoxContainer.new()
@@ -92,6 +93,15 @@ func _button(parent: Control, text: String, cb: Callable) -> Button:
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
+
+func _show_workshop() -> void:
+	var ws := Workshop.new()
+	ws.closed.connect(func():
+		ws.queue_free()
+		_menu.visible = true
+		_first.grab_focus())
+	_menu.visible = false
+	add_child(ws)
 
 func _show_settings() -> void:
 	_menu.visible = false

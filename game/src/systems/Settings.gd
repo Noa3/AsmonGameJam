@@ -20,11 +20,16 @@ var subtitles: bool = true
 var fullscreen: bool = false
 var quality: int = 2
 var hints_seen: Array = []
+var bindings: Dictionary = {}       ## Remap.serialize() of user changes, empty = defaults
 
 func _ready() -> void:
 	Loc.install()
+	MechInput.ensure_actions()
+	UiInput.ensure_actions()
 	load_settings()
 	apply_all()
+	if not bindings.is_empty():
+		Remap.deserialize(bindings)
 
 func load_settings() -> void:
 	var cf := ConfigFile.new()
@@ -42,6 +47,7 @@ func load_settings() -> void:
 	fullscreen = cf.get_value("video", "fullscreen", fullscreen)
 	quality = clampi(cf.get_value("video", "quality", quality), 0, 3)
 	hints_seen = cf.get_value("ui", "hints_seen", hints_seen)
+	bindings = cf.get_value("input", "bindings", bindings)
 
 func save_settings() -> void:
 	var cf := ConfigFile.new()
@@ -57,6 +63,7 @@ func save_settings() -> void:
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("video", "quality", quality)
 	cf.set_value("ui", "hints_seen", hints_seen)
+	cf.set_value("input", "bindings", bindings)
 	cf.save(path)
 
 func effective_language() -> String:
@@ -104,4 +111,18 @@ func hint_seen(id: StringName) -> bool:
 
 func reset_hints() -> void:
 	hints_seen.clear()
+	save_settings()
+
+## Call after the player changed a binding in the controls screen.
+func store_bindings() -> void:
+	bindings = Remap.serialize()
+	save_settings()
+
+func reset_bindings() -> void:
+	bindings = {}
+	for a in Remap.ACTIONS:
+		InputMap.action_erase_events(a)
+	InputMap.load_from_project_settings()
+	MechInput.ensure_actions()
+	UiInput.ensure_actions()
 	save_settings()

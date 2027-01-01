@@ -11,6 +11,8 @@ const ACTIONS := {
 }
 
 static func ensure_actions() -> void:
+	if InputMap.has_action(&"select_mech_3"):
+		return   # already registered (keeps player rebinding intact)
 	for action: StringName in ACTIONS:
 		var d: Array = ACTIONS[action]
 		_add_action(action)
