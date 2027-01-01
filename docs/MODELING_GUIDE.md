@@ -421,6 +421,11 @@ SCENE=res://scenes/test/ValleyReview.tscn tools/review_surfaces.sh out=/abs/dir 
   The apron bones are children of the thighs, so a raised knee lifts the leather without a script; sitting needs `apron_l_2` and `apron_r_2` at +70 degrees about X.
 - From `npc_mechanic.py` for other people: `decal()` (stains, burns, emblems thrown onto any cloth), `sewn()` and `stitches()`, `soften()` (no triangles at the shoulder),
   `rewind()`: Kite's finger tips, soles and toe caps are partly wound inside out and show dark spots; run it over `hands()` and `boots()`.
+- Hangar crew (`npc_crew.py`, `crew_a.glb` marshaller 1.78 m, `crew_b.glb` line hand 1.71 m, background figures without dialogue): `KiteModel.create(path)`, then
+  `CrewPoses.apply(skeleton, CrewPoses.MARSHALLER_STAND | MARSHALLER_SIGNAL | LINEHAND_STAND | LINEHAND_HOOK)`; third argument `false` or `CrewPoses.show_tools(skeleton, false)` puts
+  away `npc_paddle_l`, `npc_paddle_r`, `npc_hook`. `KitePose` fits too (put the tools away). Both wear one `smock()`; face numbers: `FACES`. The marshaller has no ears below his ear protectors.
+- From `npc_crew.py` for other people: `cut()` and `part()` (sharp coloured band without a second layer of cloth), `rope()` (three strands), `stain()`, `scarf()`: folds of a small tight cloth
+  read best as drawn strokes on a shell with calm normals, soft vertex paint looks like smudges.
 - **CHR-CAPTAIN** (`npc_captain.py`, Aurelie Voss): `captain.glb` has Kite's humanoid bones, clips `stand`, `talk`, `walk` (loops) and `point` (once, holds), 13 face keys on `captain_head`.
   Coat, empty sleeves and braid hang on own bones (`coat_*`, `braid_*`) that only the clips move; with `KitePose` they follow the chest, and the coat stays behind the arms.
   The trumpet is the mesh `captain_trumpet` on `socket_trumpet`: hide it for `KitePose`, her hand is open there. `captain_trumpet.glb` is the same piece with its origin in the socket.
