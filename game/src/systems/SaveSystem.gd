@@ -10,6 +10,7 @@ extends Node
 
 signal saved
 signal checkpoint_reached(mission: StringName, checkpoint: StringName)
+signal equipment_changed
 
 const VERSION := 1
 const MISSIONS: Array[StringName] = [&"m1_valley", &"m2_foundry", &"m3_fortress"]
@@ -140,11 +141,13 @@ func equip(part_id: StringName) -> bool:
 		return false
 	data["equipped"][str(int(info["slot"]))] = String(part_id)
 	save_game()
+	equipment_changed.emit()
 	return true
 
 func unequip_slot(slot: MechPartData.SlotType) -> void:
 	data["equipped"].erase(str(int(slot)))
 	save_game()
+	equipment_changed.emit()
 
 ## True only while the part that grants the ability is equipped.
 func is_ability_active(ability: StringName) -> bool:

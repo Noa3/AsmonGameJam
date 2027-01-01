@@ -516,5 +516,24 @@ func _run() -> void:
 	sv.save_path = "user://save.json"
 	sv.reset()
 
+	# --- real 3D models replace the placeholder (when the files exist)
+	for cid in ["klinge", "falke", "bastion"]:
+		var mm: MechBody = {"klinge": Klinge, "falke": Falke, "bastion": Bastion}[cid].new()
+		_world(mm)
+		mm.global_position = Vector3(1500, 0.1, 1500)
+		await _ticks(3)
+		_check(mm.model != null and mm.model.meshes.size() >= 8, "%s: real model with %d parts" % [cid, mm.model.meshes.size() if mm.model != null else 0])
+		if mm.model != null:
+			var sk := mm.model.skeleton
+			var toe := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("toe.L")).origin
+			var foot := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("foot.L")).origin
+			_check(toe.z < foot.z - 0.1, "%s: model faces forward (-Z), toe z %.2f foot z %.2f" % [cid, toe.z, foot.z])
+			mm.set_colors(Color(1, 0, 0), Color(0, 1, 0))
+			_check(mm.model.material.get_shader_parameter("primary_color") == Color(1, 0, 0), "%s: recolour reaches the shader" % cid)
+			mm.parts.damage_part(MechPartData.SlotType.L_ARM, 80.0)
+			mm.model.sync_wear(mm.parts)
+			_check(absf(float(mm.model.meshes["l_arm"].get_instance_shader_parameter("part_wear")) - 0.8) < 0.01, "%s: part damage reaches the shader" % cid)
+		mm.queue_free()
+
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)

@@ -55,6 +55,7 @@ var ap: float = 1000.0
 var last_spark_spent: bool = false   ## Last Spark works once per mission (a new player node = new mission)
 var max_ap: float = 1000.0
 var parts: MechParts
+var model: MechModel   ## real 3D model; null while only the placeholder is shown
 var view_yaw: float = 0.0           ## set by MechCamera; movement is camera relative
 var view_pitch: float = 0.0
 
@@ -105,10 +106,14 @@ func take_damage(amount: float, _from: Vector3 = Vector3.ZERO) -> void:
 		last_spark_used.emit()
 		if parts != null:
 			parts.damage_part(parts.pick_slot(), amount * 1.5)
+		if model != null:
+			model.sync_wear(parts)
 		return
 	ap = maxf(0.0, ap - amount)
 	if parts != null:
 		parts.damage_part(parts.pick_slot(), amount * 1.5)
+		if model != null:
+			model.sync_wear(parts)
 
 # ---------------------------------------------------------------- loop
 func _physics_process(delta: float) -> void:
@@ -252,6 +257,8 @@ func _update_thrust(delta: float) -> void:
 		State.BOOST: thrust -= cost_boost * delta
 		State.GROUND, State.LAND: thrust += regen_ground * delta
 	thrust = clampf(thrust, 0.0, max_thrust * (parts.thrust_mult() if parts != null else 1.0))
+	if model != null:
+		model.set_thrust(1.0 if state == State.BOOST else (0.5 if state == State.LAUNCH else (0.25 if state == State.GLIDE else 0.0)))
 
 func _after_move(vy_before: float) -> void:
 	_leave_trail(vy_before)
@@ -276,10 +283,42 @@ func _landing_slam(impact: float) -> void:
 	if hf != null:
 		hf.on_hit(global_position, 2.0)
 
+func _build_model(cls_id: String) -> bool:
+	var col := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = height_m * 0.2
+	shape.height = height_m
+	col.shape = shape
+	col.position.y = height_m * 0.5
+	add_child(col)
+	var vis := Node3D.new()
+	vis.name = "Visual"
+	add_child(vis)
+	var m := MechModel.new()
+	m.name = "Model"
+	vis.add_child(m)
+	if not m.build(cls_id):
+		vis.queue_free()
+		col.queue_free()
+		m.free()
+		return false
+	model = m
+	model.set_colors(primary_color, accent_color)
+	model.refresh_trophies()
+	var ss := get_node_or_null("/root/SaveSystem")
+	if ss != null:
+		ss.equipment_changed.connect(model.refresh_trophies)
+	if parts != null:
+		parts.repaired.connect(func(_g): model.sync_wear(parts))
+		parts.condition_changed.connect(func(_s, _c): model.sync_wear(parts))
+	return true
+
 ## Player recolouring. Later this drives the mech_part shader parameters instead.
 func set_colors(primary: Color, accent: Color) -> void:
 	primary_color = primary
 	accent_color = accent
+	if model != null:
+		model.set_colors(primary, accent)
 	if _primary_mat != null:
 		_primary_mat.albedo_color = primary
 	if _accent_mat != null:
@@ -290,6 +329,9 @@ func _build_placeholder() -> void:
 	if has_node("Visual"):
 		return
 	var body_h := height_m
+	var cls_id := String(mech_name).to_lower()
+	if MechModel.available(cls_id) and _build_model(cls_id):
+		return
 	var col := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = body_h * 0.2
