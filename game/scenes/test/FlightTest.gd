@@ -7,6 +7,7 @@ var MECHS: Array = [Klinge, Falke, Bastion]
 var mech: MechBody
 var cam: MechCamera
 var label: Label
+var hud: MechHUD
 
 func _ready() -> void:
 	MechInput.ensure_actions()
@@ -21,9 +22,15 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	label = Label.new()
-	label.position = Vector2(20, 20)
-	label.add_theme_font_size_override("font_size", 22)
+	label.position = Vector2(20, 120)
+	label.add_theme_font_size_override("font_size", 18)
 	layer.add_child(label)
+	hud = MechHUD.new()
+	add_child(hud)
+	add_child(PauseMenu.new())
+	Objectives.set_sector("VALLEY", 7)
+	Objectives.set_objective("Defeat the soldiers")
+	hud.bind(mech, mech.get_child(mech.get_child_count() - 1) as MechCombat)
 
 func _build_world() -> void:
 	var floor_body := StaticBody3D.new()
@@ -75,6 +82,8 @@ func _spawn(index: int) -> void:
 	combat.body = mech
 	mech.add_child(combat)
 	cam.target = mech
+	if hud != null:
+		hud.bind(mech, combat)
 
 func _process(_delta: float) -> void:
 	for i in 3:
