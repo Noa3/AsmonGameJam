@@ -478,6 +478,19 @@ shrapnel (VFX). This is the "oh shit" moment that defines the first mission's na
 - **Environmental storytelling**: war-damaged windmill in Zone A, broken mech hulks in Zone B
   (whose mechs? foreshadowing of the enemy faction's power)
 
+### 8.4 Level layouts (all three missions)
+
+Plans, beat tables, measured movement limits and known problems: [`docs/LEVEL_LAYOUTS.md`](docs/LEVEL_LAYOUTS.md).
+Missions 2 and 3 are described in [`docs/MISSIONS.md`](docs/MISSIONS.md).
+
+**Rules for every level** *(proposal)*: on the critical path gaps are at most 25 m and steps at most
+8 m, so every mech (Bastion included) passes by holding thrust; longer gaps are class shortcuts; no
+fall ends in a dead end; zone gates span the full width.
+
+![Mission 1](docs/levels/mission-1.svg)
+![Mission 2](docs/levels/mission-2.svg)
+![Mission 3](docs/levels/mission-3.svg)
+
 ---
 
 ## 9. FTUE / Intro Sequence
